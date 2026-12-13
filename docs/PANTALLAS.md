@@ -1,318 +1,180 @@
-# Pantallas y flujos — AlquiLibre
+# Pantallas — AlquiLibre
 
-> Guía de interfaz para construir cada pantalla: ruta, contenido, estados y bosquejo. Complementa la sección 5 de [SPEC.md](SPEC.md).
+## Mapa de navegación
+```
+app/index.tsx  (Lista principal)
+├── app/nuevo.tsx  (Alta)
+├── app/detalle/[id].tsx  (Detalle)
+├── app/inmuebles-e-inquilinos.tsx  (HU-01, propuesta)
+├── app/contrato-y-garantia.tsx  (HU-02, propuesta)
+├── app/acta-fotos.tsx  (HU-03, propuesta)
+├── app/cobro-mensual-y-recibos.tsx  (HU-04, propuesta)
+└── app/avisos-mora.tsx  (HU-05, propuesta)
+```
+Las rutas marcadas como propuesta son sugeridas; algunas pueden quedar como sección del detalle.
 
-## 1. Mapa de rutas
+## Elementos comunes
+- Encabezado con título y botón volver.
+- Botón principal abajo, visible con el teclado cerrado.
+- Estado **cargando**, estado **vacío** con la acción para empezar y estado **error** con «Reintentar».
+- Confirmación antes de borrar o anular.
 
-| Pantalla | Archivo (Expo Router) | Tipo |
-|---|---|---|
-| Inicio | `app/index.tsx` | Inicio |
-| Propiedades | `app/propiedades.tsx` | Lista / vista |
-| Detalle de propiedad | `app/detalle-de-propiedad.tsx` | Detalle |
-| Formulario de inquilino | `app/formulario-de-inquilino.tsx` | Formulario |
-| Registrar pago | `app/registrar-pago.tsx` | Lista / vista |
-| Morosos | `app/morosos.tsx` | Lista / vista |
-| Resumen mensual | `app/resumen-mensual.tsx` | Detalle |
+## Pantallas ya programadas
 
-**Convenciones de interfaz**
+### Lista principal — `app/index.tsx`
+- **Objetivo:** Ver registros y abrir uno.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-- Una acción principal por pantalla, en un botón grande abajo o en un botón flotante.
-- Los formularios se abren como pantalla completa, validan al enviar y muestran el error junto al campo.
-- Toda lista tiene estado vacío con una frase y un botón que lleva a la acción.
-- Las acciones que borran piden confirmación explícita con el nombre del registro.
-- El botón atrás nunca pierde datos sin avisar: si el formulario tiene cambios, se pregunta antes de salir.
-- Textos en español de Bolivia (voseo opcional, siempre claros); montos como `Bs 1.250,00`.
+### Alta — `app/nuevo.tsx`
+- **Objetivo:** Cargar un registro nuevo con validación.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-## 2. Detalle por pantalla
+### Detalle — `app/detalle/[id].tsx`
+- **Objetivo:** Ver el registro, sus movimientos y el total.
+- **Estado vacío:** «Todavía no hay registros».
+- **Pendiente:** editar, borrar y buscar.
 
-### 2.1 Inicio
+## Pantallas de la propuesta
 
-- **Archivo:** `app/index.tsx`
-- **Qué muestra:** Cobrado del mes, pendiente, morosos y próximos vencimientos
-- **Acciones:** Registrar pago, ver morosos
+### HU-01 Inmuebles e inquilinos — `app/inmuebles-e-inquilinos.tsx`
 
-**Bosquejo**
+**Qué muestra:** Fichas y ocupación.
+
+**Objetivo:** tener todo ordenado.
 
 ```
 ┌──────────────────────────────┐
-│ AlquiLibre                   │
+│ ← Inmuebles e inquilinos     │
 ├──────────────────────────────┤
-│ [ Resumen y alertas ]        │
-│                              │
-│  ▸ Propiedades              │
-│  ▸ Detalle de propiedad     │
-│  ▸ Registrar pago           │
-│  ▸ Morosos                  │
-│                              │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** asigno un inquilino a un inmueble → veo ocupante actual e historial.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Cobrado del mes, pendiente, morosos y próximos vencimientos |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Un inmueble no tiene dos contratos vigentes.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-02 Contrato y garantía — `app/contrato-y-garantia.tsx`
 
-### 2.2 Propiedades
+**Qué muestra:** Contrato y aviso de fin.
 
-- **Archivo:** `app/propiedades.tsx`
-- **Qué muestra:** Lista con estado (libre u ocupada) y alquiler
-- **Acciones:** Crear, editar
-- **Historias relacionadas:** HU-01 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** saber qué se pactó.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Propiedades                 │
+│ ← Contrato y garantía        │
 ├──────────────────────────────┤
-│ nombre · monto_mensual       │
-│ nombre · monto_mensual       │
-│ nombre · monto_mensual       │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** cargo vigencia, monto y garantía → veo estado y vencimiento.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay propiedades. Tocá «Crear» para empezar. |
-| Con datos | Lista con estado (libre u ocupada) y alquiler |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Cerrar exige registrar qué pasó con la garantía.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-03 Acta con fotos — `app/acta-fotos.tsx`
 
-### 2.3 Detalle de propiedad
+**Qué muestra:** Acta por ambiente.
 
-- **Archivo:** `app/detalle-de-propiedad.tsx`
-- **Qué muestra:** Inquilino actual, historial de pagos, garantía
-- **Acciones:** Asignar o dar de baja inquilino
-- **Historias relacionadas:** HU-01, HU-02, HU-03 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** probar el estado del inmueble.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Detalle de propiedad        │
+│ ← Acta con fotos             │
 ├──────────────────────────────┤
-│ nombre                       │
-│ Resumen / totales            │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
 ├──────────────────────────────┤
-│ • registro 1                 │
-│ • registro 2                 │
-│ • registro 3                 │
-│                         (+)  │
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** tomo fotos al entregar y devolver → se comparan lado a lado.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay propiedades. Tocá «Asignar o dar de baja inquilino» para empezar. |
-| Con datos | Inquilino actual, historial de pagos, garantía |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Un acta firmada no se modifica.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-04 Cobro mensual y recibos — `app/cobro-mensual-y-recibos.tsx`
 
-### 2.4 Formulario de inquilino
+**Qué muestra:** Cobros del mes.
 
-- **Archivo:** `app/formulario-de-inquilino.tsx`
-- **Qué muestra:** Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato
-- **Acciones:** Guardar
-- **Historias relacionadas:** HU-02, HU-05, HU-06 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Campos del formulario**
-
-| Campo | Control | Obligatorio | Validación |
-|---|---|---|---|
-| propiedad id | Selector de propiedades | No | Debe existir en `propiedades` |
-| nombre | Texto | Sí | Texto de 1 a 80 caracteres sin espacios sobrantes |
-| telefono | Teléfono | No | Solo dígitos, 7 a 15 caracteres (se ignoran espacios y guiones) |
-| dia cobro | Numérico entero | Sí | Entero mayor o igual a 0 |
-| fecha ingreso | Fecha | No | Fecha real en formato AAAA-MM-DD |
-| garantia | Numérico decimal | Sí | Mayor o igual a 0; Hasta 2 decimales |
-
-**Bosquejo**
+**Objetivo:** cobrar con respaldo.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Formulario de inquilino     │
+│ ← Cobro mensual y recibos    │
 ├──────────────────────────────┤
-│ propiedad id                 │
-│ [____________________]       │
-│ nombre                       │
-│ [____________________]       │
-│ telefono                     │
-│ [____________________]       │
-│ dia cobro                    │
-│ [____________________]       │
-│ fecha ingreso                │
-│ [____________________]       │
-│                              │
-│ [        Guardar        ]    │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** registro el pago del mes → genero el recibo en PDF.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay inquilinos. Tocá «Guardar» para empezar. |
-| Con datos | Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «No se crea dos veces el cargo del mismo mes.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
+### HU-05 Avisos de mora — `app/avisos-mora.tsx`
 
-### 2.5 Registrar pago
+**Qué muestra:** Lista de mora con WhatsApp.
 
-- **Archivo:** `app/registrar-pago.tsx`
-- **Qué muestra:** Período, monto, fecha, nota
-- **Acciones:** Guardar y emitir recibo
-- **Historias relacionadas:** HU-01, HU-02, HU-03, HU-04, HU-05 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
+**Objetivo:** actuar a tiempo.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Registrar pago              │
+│ ← Avisos de mora             │
 ├──────────────────────────────┤
-│ periodo · inquilino_id       │
-│ periodo · inquilino_id       │
-│ periodo · inquilino_id       │
-│                              │
-│                         (+)  │
+│ Resumen o búsqueda           │
+│ Lista / formulario           │
+│ Avisos de validación         │
+├──────────────────────────────┤
+│      [ Acción principal ]    │
 └──────────────────────────────┘
 ```
 
-**Estados**
+**Flujo:** pasa el día de pago → el alquiler aparece en mora.
 
-| Estado | Qué ve el usuario |
+| Estado | Qué se ve |
 |---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay pagos. Tocá «Guardar y emitir recibo» para empezar. |
-| Con datos | Período, monto, fecha, nota |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
+| Cargando | Indicador sin bloquear el botón volver |
+| Vacío | Explicación corta y botón para empezar |
+| Éxito | «Guardado correctamente.» |
+| Error | «No se pudo guardar. Intentá de nuevo.» |
+| Regla incumplida | «Un pago parcial mantiene el saldo en mora.» |
 
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-### 2.6 Morosos
-
-- **Archivo:** `app/morosos.tsx`
-- **Qué muestra:** Inquilinos atrasados con días de atraso y saldo
-- **Acciones:** Cobrar por WhatsApp
-- **Historias relacionadas:** HU-02, HU-03, HU-04 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
-
-```
-┌──────────────────────────────┐
-│ ←  Morosos                     │
-├──────────────────────────────┤
-│ nombre · fecha               │
-│ nombre · fecha               │
-│ nombre · fecha               │
-│                              │
-│                         (+)  │
-└──────────────────────────────┘
-```
-
-**Estados**
-
-| Estado | Qué ve el usuario |
-|---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Inquilinos atrasados con días de atraso y saldo |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
-
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-### 2.7 Resumen mensual
-
-- **Archivo:** `app/resumen-mensual.tsx`
-- **Qué muestra:** Cobrado vs esperado por mes
-- **Acciones:** Cambiar mes, exportar
-- **Historias relacionadas:** HU-06 (sugerido por coincidencia de temas; confirmar al construir).
-
-**Bosquejo**
-
-```
-┌──────────────────────────────┐
-│ ←  Resumen mensual             │
-├──────────────────────────────┤
-│ nombre                       │
-│ Resumen / totales            │
-├──────────────────────────────┤
-│ • registro 1                 │
-│ • registro 2                 │
-│ • registro 3                 │
-│                         (+)  │
-└──────────────────────────────┘
-```
-
-**Estados**
-
-| Estado | Qué ve el usuario |
-|---|---|
-| Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay información para mostrar. |
-| Con datos | Cobrado vs esperado por mes |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
-| Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
-
-**Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
-
-## 3. Flujos principales
-
-**HU-01 — Registrar propiedades**
-
-```
-abro la app  →  veo el estado vacío con «Agregar propiedad»
-```
-
-**HU-02 — Registrar inquilinos y contrato**
-
-```
-asigno un inquilino  →  queda ocupada y aparece en la lista con su día de cobro
-```
-
-**HU-03 — Registrar pagos y ver morosos**
-
-```
-es día 8 y no hay pago del mes  →  aparece en «Morosos» con los días de atraso
-```
-
-**HU-04 — Emitir recibos en PDF**
-
-```
-toco «Recibo»  →  se genera un PDF con número correlativo, fecha, inquilino, propiedad, período y monto
-```
-
-**HU-05 — Recibir recordatorios**
-
-```
-llega la fecha del aviso  →  recibo una notificación local con inquilino y fecha
-```
-
-**HU-06 — Ver el resumen de ingresos por mes**
-
-```
-abro Resumen  →  veo cobrado, pendiente y morosos por mes
-```

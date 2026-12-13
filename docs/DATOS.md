@@ -1,194 +1,184 @@
 # Modelo de datos — AlquiLibre
 
-> Diseño detallado de la base SQLite: campos, validaciones, consultas y migraciones. Complementa la sección 6 de [SPEC.md](SPEC.md).
+Base SQLite local (expo-sqlite). La parte 1 describe **las tablas que ya existen en el código**; la parte 2, los **cambios propuestos** para la propuesta.
 
-## 1. Convenciones
+## Convenciones
+- Claves `id INTEGER PRIMARY KEY AUTOINCREMENT`; referencias `<entidad>_id`.
+- Fechas como texto ISO 8601. Importes como `REAL`, redondeados a 2 decimales al calcular.
+- Las migraciones van en `src/db/schema.ts`: se agrega una al final y **nunca se edita una publicada**.
+- Activar `PRAGMA foreign_keys = ON` y usar transacciones cuando se escriben varias tablas.
+- Consultas siempre con parámetros, sin concatenar texto del usuario.
 
-- Base local `SQLite` con `expo-sqlite`; versión del esquema en `PRAGMA user_version`.
-- Claves primarias `INTEGER AUTOINCREMENT` llamadas `id`.
-- Fechas como texto ISO `AAAA-MM-DD` (y `AAAA-MM-DDTHH:MM` cuando hay hora). Nunca se guardan textos como «hoy».
-- Montos como `REAL` en bolivianos; se redondean a 2 decimales al guardar y se formatean al mostrar.
-- Booleanos como `INTEGER` 0/1.
-- Los textos se guardan sin espacios sobrantes (`trim()`).
-- Todas las consultas usan parámetros (`?`), nunca concatenan texto del usuario.
-- Las claves foráneas se activan con `PRAGMA foreign_keys = ON` al abrir la base.
+## 1. Tablas actuales
 
-## 2. Relaciones
+### `propiedades`
 
-| Campo | Apunta a | Comportamiento |
+| Campo | Tipo | Descripción |
 |---|---|---|
-| `inquilinos.propiedad_id` | `propiedades` | Sin borrado en cascada |
-| `pagos.inquilino_id` | `inquilinos` | Al borrar el padre se borran los hijos |
+| id | INTEGER | Clave primaria |
+| nombre | TEXT | Texto |
+| direccion | TEXT | Texto |
+| monto_mensual | REAL | Importe en Bs, mayor o igual a 0 |
 
-```
-propiedades  ──<  inquilinos
-inquilinos  ──<  pagos
-pagos
-```
+### `inquilinos`
 
-## 3. Detalle por tabla
-
-### 3.1 `propiedades`
-
-Inmuebles con su alquiler mensual y garantía.
-
-| Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
-|---|---|---|---|---|
-| `id` | INTEGER | Automático | Clave primaria | — |
-| `nombre` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí nombre» |
-| `direccion` | TEXT → `string \| null` | Texto | Opcional; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí direccion» |
-| `monto_mensual` | REAL → `number` | Numérico decimal | Obligatorio; Mayor a 0; Hasta 2 decimales | «Ingresá un monto mayor a 0» |
-
-**Consultas base** (en `src/db/propiedades.ts`):
-
-```ts
-listar(): Promise<Propiedad[]>            // SELECT * FROM propiedades ORDER BY id DESC
-obtener(id: number): Promise<Propiedad | null>   // SELECT * FROM propiedades WHERE id = ?
-crear(datos: NuevoPropiedad): Promise<number>   // INSERT INTO propiedades (nombre, direccion, monto_mensual) VALUES (?, ?, ?)
-actualizar(id: number, datos: NuevoPropiedad): Promise<void>   // UPDATE propiedades SET nombre = ?, direccion = ?, monto_mensual = ? WHERE id = ?
-eliminar(id: number): Promise<void>      // DELETE FROM propiedades WHERE id = ?
-```
-
-### 3.2 `inquilinos`
-
-Quién ocupa cada propiedad, día de cobro y vigencia del contrato.
-
-| Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
-|---|---|---|---|---|
-| `id` | INTEGER | Automático | Clave primaria | — |
-| `propiedad_id` | INTEGER → `number \| null` | Selector de propiedades | Opcional; Debe existir en `propiedades` | «Elegí un registro» |
-| `nombre` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí nombre» |
-| `telefono` | TEXT → `string \| null` | Teléfono | Opcional; Solo dígitos, 7 a 15 caracteres (se ignoran espacios y guiones) | «Teléfono no válido» |
-| `dia_cobro` | INTEGER → `number` | Numérico entero | Obligatorio; Entero mayor o igual a 0; Valor inicial `1` | «Ingresá un número entero» |
-| `fecha_ingreso` | TEXT → `string \| null` | Fecha | Opcional; Fecha real en formato AAAA-MM-DD | «Fecha no válida» |
-| `garantia` | REAL → `number` | Numérico decimal | Obligatorio; Mayor o igual a 0; Hasta 2 decimales; Valor inicial `0` | «Ingresá un número válido» |
-
-**Índices recomendados** (agregarlos en la migración si aún no existen):
-
-```sql
-CREATE INDEX IF NOT EXISTS idx_inquilinos_propiedad_id ON inquilinos(propiedad_id);
-CREATE INDEX IF NOT EXISTS idx_inquilinos_fecha_ingreso ON inquilinos(fecha_ingreso);
-```
-
-**Consultas base** (en `src/db/inquilinos.ts`):
-
-```ts
-listar(): Promise<Inquilino[]>            // SELECT * FROM inquilinos ORDER BY id DESC
-obtener(id: number): Promise<Inquilino | null>   // SELECT * FROM inquilinos WHERE id = ?
-crear(datos: NuevoInquilino): Promise<number>   // INSERT INTO inquilinos (propiedad_id, nombre, telefono, dia_cobro, fecha_ingreso, garantia) VALUES (?, ?, ?, ?, ?, ?)
-actualizar(id: number, datos: NuevoInquilino): Promise<void>   // UPDATE inquilinos SET propiedad_id = ?, nombre = ?, telefono = ?, dia_cobro = ?, fecha_ingreso = ?, garantia = ? WHERE id = ?
-eliminar(id: number): Promise<void>      // DELETE FROM inquilinos WHERE id = ?
-listarPorPropiedad(propiedad_id: number): Promise<Inquilino[]>   // WHERE propiedad_id = ?
-```
-
-### 3.3 `pagos`
-
-Cada pago por período con su número de recibo.
-
-| Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
-|---|---|---|---|---|
-| `id` | INTEGER | Automático | Clave primaria | — |
-| `inquilino_id` | INTEGER → `number` | Selector de inquilinos | Obligatorio; Debe existir en `inquilinos` | «Elegí un registro» |
-| `periodo` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí periodo» |
-| `monto` | REAL → `number` | Numérico decimal | Obligatorio; Mayor a 0; Hasta 2 decimales | «Ingresá un monto mayor a 0» |
-| `fecha` | TEXT → `string` | Fecha | Obligatorio; Fecha real en formato AAAA-MM-DD | «Fecha no válida» |
-| `recibo_nro` | INTEGER → `number \| null` | Numérico entero | Opcional; Entero mayor o igual a 0 | «Ingresá un número entero» |
-
-**Índices recomendados** (agregarlos en la migración si aún no existen):
-
-```sql
-CREATE INDEX IF NOT EXISTS idx_pagos_inquilino_id ON pagos(inquilino_id);
-CREATE INDEX IF NOT EXISTS idx_pagos_fecha ON pagos(fecha);
-```
-
-**Consultas base** (en `src/db/pagos.ts`):
-
-```ts
-listar(): Promise<Pago[]>            // SELECT * FROM pagos ORDER BY id DESC
-obtener(id: number): Promise<Pago | null>   // SELECT * FROM pagos WHERE id = ?
-crear(datos: NuevoPago): Promise<number>   // INSERT INTO pagos (inquilino_id, periodo, monto, fecha, recibo_nro) VALUES (?, ?, ?, ?, ?)
-actualizar(id: number, datos: NuevoPago): Promise<void>   // UPDATE pagos SET inquilino_id = ?, periodo = ?, monto = ?, fecha = ?, recibo_nro = ? WHERE id = ?
-eliminar(id: number): Promise<void>      // DELETE FROM pagos WHERE id = ?
-listarPorInquilino(inquilino_id: number): Promise<Pago[]>   // WHERE inquilino_id = ?
-```
-
-## 4. Tipos TypeScript
-
-Copiar a `src/db/tipos.ts`:
-
-```ts
-export interface Propiedad {
-  id: number;
-  nombre: string;
-  direccion: string | null;
-  monto_mensual: number;
-}
-export type NuevoPropiedad = Omit<Propiedad, 'id'>;
-
-export interface Inquilino {
-  id: number;
-  propiedad_id: number | null;
-  nombre: string;
-  telefono: string | null;
-  dia_cobro: number;
-  fecha_ingreso: string | null;
-  garantia: number;
-}
-export type NuevoInquilino = Omit<Inquilino, 'id'>;
-
-export interface Pago {
-  id: number;
-  inquilino_id: number;
-  periodo: string;
-  monto: number;
-  fecha: string;
-  recibo_nro: number | null;
-}
-export type NuevoPago = Omit<Pago, 'id'>;
-
-```
-
-## 5. Valores permitidos (enumeraciones)
-
-Esta app no usa columnas con valores cerrados.
-
-## 6. Migraciones
-
-Migración 1 = esquema inicial (ya en `src/db/schema.ts`). Cada cambio posterior es una migración nueva al final de la lista; nunca se edita una ya publicada.
-
-| Versión | Fase | Motivo |
+| Campo | Tipo | Descripción |
 |---|---|---|
-| 2 | 2 | Fecha de fin de contrato para los avisos de vencimiento (nula si es indefinido). |
-| 3 | 5 | Plantilla de mensaje y preferencias de aviso. |
+| id | INTEGER | Clave primaria |
+| propiedad_id | INTEGER | Referencia a la tabla relacionada |
+| nombre | TEXT | Texto |
+| telefono | TEXT | Teléfono con código de país para WhatsApp |
+| dia_cobro | TEXT | Texto |
+| fecha_ingreso | TEXT | Fecha en formato ISO 8601 |
+| garantia | REAL | Número |
 
-**Migración 2** (fase 2)
+### `pagos`
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| id | INTEGER | Clave primaria |
+| inquilino_id | INTEGER | Referencia a la tabla relacionada |
+| periodo | TEXT | Texto |
+| monto | REAL | Importe en Bs, mayor o igual a 0 |
+| fecha | TEXT | Fecha en formato ISO 8601 |
+| recibo_nro | TEXT | Texto |
+
+## 2. Cambios propuestos
+
+El SQL es una guía. Antes de aplicarlo, comparalo con las tablas actuales: si un concepto ya existe con otro nombre, reutilizalo en lugar de duplicarlo, y definí las referencias y valores por defecto.
+
+### HU-01 Inmuebles e inquilinos
+
+Tabla nueva `inmuebles`:
 
 ```sql
-ALTER TABLE inquilinos ADD COLUMN fin_contrato TEXT;
+CREATE TABLE inmuebles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT,
+  direccion TEXT
+);
 ```
 
-**Migración 3** (fase 5)
+- `nombre`: texto.
+- `direccion`: texto.
+
+La tabla `inquilinos` ya tiene los campos necesarios (nombre, telefono).
+
+Regla a respetar: Un inmueble no tiene dos contratos vigentes.
+
+### HU-02 Contrato y garantía
+
+Tabla nueva `contratos`:
 
 ```sql
-CREATE TABLE ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
+CREATE TABLE contratos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  inmueble_id INTEGER,
+  inquilino_id INTEGER,
+  desde TEXT,
+  hasta TEXT,
+  monto REAL,
+  garantia REAL
+);
 ```
 
-## 7. Esquema inicial completo
+- `inmueble_id`: referencia a la tabla relacionada.
+- `inquilino_id`: referencia a la tabla relacionada.
+- `desde`: fecha en formato iso 8601.
+- `hasta`: fecha en formato iso 8601.
+- `monto`: importe en bs, mayor o igual a 0.
+- `garantia`: número.
+
+Regla a respetar: Cerrar exige registrar qué pasó con la garantía.
+
+### HU-03 Acta con fotos
+
+Tabla nueva `actas`:
 
 ```sql
-CREATE TABLE propiedades (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, direccion TEXT, monto_mensual REAL NOT NULL);
-CREATE TABLE inquilinos (id INTEGER PRIMARY KEY AUTOINCREMENT, propiedad_id INTEGER REFERENCES propiedades(id) ON DELETE SET NULL, nombre TEXT NOT NULL, telefono TEXT, dia_cobro INTEGER NOT NULL DEFAULT 1, fecha_ingreso TEXT, garantia REAL NOT NULL DEFAULT 0);
-CREATE TABLE pagos (id INTEGER PRIMARY KEY AUTOINCREMENT, inquilino_id INTEGER NOT NULL REFERENCES inquilinos(id) ON DELETE CASCADE, periodo TEXT NOT NULL, monto REAL NOT NULL, fecha TEXT NOT NULL, recibo_nro INTEGER);
+CREATE TABLE actas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  contrato_id INTEGER,
+  tipo TEXT
+);
 ```
 
-## 8. Reglas de integridad que NO delega a la base
+- `contrato_id`: referencia a la tabla relacionada.
+- `tipo`: texto.
 
-- **RN-01** Cada propiedad puede tener un solo inquilino vigente a la vez.
-- **RN-02** El período de un pago es un mes (formato AAAA-MM) y no puede registrarse dos veces completo.
-- **RN-03** Un pago puede ser parcial: el saldo del período queda pendiente hasta completar el monto mensual.
-- **RN-04** Un inquilino está moroso cuando pasó su día de cobro y el período actual no está completo.
-- **RN-05** Los recibos se numeran de forma correlativa y no se reutilizan.
-- **RN-06** La garantía es informativa: se registra, no se descuenta automáticamente.
-- **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
+Tabla nueva `acta_fotos`:
 
-Estas reglas se implementan en `src/lib/` como funciones puras y se prueban de forma automática (ver [PRUEBAS.md](PRUEBAS.md)).
+```sql
+CREATE TABLE acta_fotos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  acta_id INTEGER,
+  uri TEXT,
+  ambiente TEXT
+);
+```
+
+- `acta_id`: referencia a la tabla relacionada.
+- `uri`: ruta local del archivo.
+- `ambiente`: texto.
+
+Regla a respetar: Un acta firmada no se modifica.
+
+### HU-04 Cobro mensual y recibos
+
+Tabla nueva `cargos`:
+
+```sql
+CREATE TABLE cargos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  contrato_id INTEGER,
+  mes TEXT,
+  monto REAL
+);
+```
+
+- `contrato_id`: referencia a la tabla relacionada.
+- `mes`: texto.
+- `monto`: importe en bs, mayor o igual a 0.
+
+Columnas nuevas en `pagos`:
+
+```sql
+ALTER TABLE pagos ADD COLUMN cargo_id INTEGER;
+```
+
+- `cargo_id`: referencia a la tabla relacionada.
+
+Regla a respetar: No se crea dos veces el cargo del mismo mes.
+
+### HU-05 Avisos de mora
+
+Tabla nueva `contratos`:
+
+```sql
+CREATE TABLE contratos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  dia_pago TEXT,
+  aviso_id INTEGER
+);
+```
+
+- `dia_pago`: texto.
+- `aviso_id`: referencia a la tabla relacionada.
+
+Regla a respetar: Un pago parcial mantiene el saldo en mora.
+
+## 3. Integridad y validaciones
+- RP-01: Un inmueble no tiene dos contratos vigentes. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-02: Cerrar exige registrar qué pasó con la garantía. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-03: Un acta firmada no se modifica. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-04: No se crea dos veces el cargo del mismo mes. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+- RP-05: Un pago parcial mantiene el saldo en mora. Validar en `src/lib/` y, si se puede, también con una restricción o transacción en la base.
+
+## 4. Índices recomendados
+- Un índice por cada columna `_id` usada en listados.
+- Un índice por las fechas que se filtran.
+
+## 5. Respaldo y privacidad
+- Exportar todas las tablas a un archivo con fecha y permitir restaurarlo en una instalación limpia.
+- No guardar datos que ninguna pantalla use.
+- Borrar un registro borra también sus fotos y archivos.

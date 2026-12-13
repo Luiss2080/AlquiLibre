@@ -1,299 +1,208 @@
-# Especificación del MVP — AlquiLibre
+# Especificación — AlquiLibre
 
 > Documento vivo. Si una decisión cambia, se actualiza acá primero y después en el código.
 
 ## 1. Resumen
 
-**Propuesta de valor:** Que el dueño sepa quién pagó el alquiler, quién está atrasado y cuándo vence cada contrato.
+**Propuesta de valor:** Contrato, garantía, acta de entrega con fotos y cobranza en un solo historial.
 
-**Problema:** Los cobros de alquiler se llevan de memoria o en cuadernos; es fácil olvidar un mes impago, perder la garantía de vista o dejar vencer un contrato.
+**Cliente objetivo:** Propietarios y administradores. **Usuario principal:** propietario o administrador.
 
-**Cómo se resuelve hoy:** Cuaderno, planilla de Excel y recibos hechos a mano.
+**Problema (por validar con entrevistas):** hoy se resuelve con cuaderno, planillas o mensajes sueltos, y cuesta:
+- Tener todo ordenado.
+- Saber qué se pactó.
+- Probar el estado del inmueble.
+- Cobrar con respaldo.
+- Actuar a tiempo.
 
-**Usuario objetivo:** Propietario de 2 a 15 cuartos, departamentos o locales que cobra mensualmente y entrega recibos.
+**Métricas de éxito**
+- Cargar un registro nuevo en menos de 1 minuto.
+- Encontrar un registro existente en menos de 10 segundos.
+- Al menos un cliente del piloto acepta pagar después de dos semanas de uso.
 
-**Métricas de éxito del MVP:**
+## 2. Alcance
 
-- Ver los morosos del mes en una sola pantalla.
-- Emitir un recibo numerado en PDF en menos de 15 segundos.
-- No dejar vencer ningún contrato sin aviso.
+### Ya programado
+- Lista principal: ver registros y abrir uno.
+- Alta: cargar un registro nuevo con validación.
+- Detalle: ver el registro, sus movimientos y el total.
 
-## 2. Alcance del MVP
+### Incluido en la 1.0
+- Editar y borrar registros.
+- Inmuebles e inquilinos.
+- Contrato y garantía.
+- Acta con fotos.
+- Cobro mensual y recibos.
+- Avisos de mora.
+- Respaldo y restauración de la base.
 
-### Incluido
-
-- Propiedades con monto mensual y garantía.
-- Inquilinos con día de cobro y fecha de ingreso.
-- Registro de pagos por período y control de morosos.
-- Recibos numerados en PDF para compartir por WhatsApp.
-- Recordatorios de cobro y de vencimiento de contrato.
-- Resumen de ingresos por mes.
-
-### Fuera del MVP
-
-- Cuentas de usuario, inicio de sesión y multiusuario.
-- Servidor propio, nube o sincronización entre dispositivos.
-- Pagos en línea o pasarelas de cobro.
-- Publicación en App Store (iOS).
-- Cualquier servicio de pago o con costo recurrente.
+### Fuera de la 1.0
+- Facturación fiscal.
+- Cobros o pagos en línea dentro de la app.
+- Publicación en App Store.
+- Varios negocios en una misma instalación.
 
 ## 3. Reglas de negocio
 
-Reglas que el código **debe** cumplir. Cada una se cubre con pruebas automáticas cuando es lógica pura.
+### Generales
+- **RB-01** Ningún registro se guarda sin sus campos obligatorios.
+- **RB-02** Los montos son números mayores o iguales a cero, en bolivianos.
+- **RB-03** Las fechas se guardan en formato ISO y se muestran en formato local.
+- **RB-04** Toda acción que borra o anula pide confirmación.
+- **RB-05** Los totales y saldos se calculan desde los movimientos; no se escriben a mano.
 
-- **RN-01** Cada propiedad puede tener un solo inquilino vigente a la vez.
-- **RN-02** El período de un pago es un mes (formato AAAA-MM) y no puede registrarse dos veces completo.
-- **RN-03** Un pago puede ser parcial: el saldo del período queda pendiente hasta completar el monto mensual.
-- **RN-04** Un inquilino está moroso cuando pasó su día de cobro y el período actual no está completo.
-- **RN-05** Los recibos se numeran de forma correlativa y no se reutilizan.
-- **RN-06** La garantía es informativa: se registra, no se descuenta automáticamente.
-- **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
+### De la propuesta
+- **RP-01** Un inmueble no tiene dos contratos vigentes.
+- **RP-02** Cerrar exige registrar qué pasó con la garantía.
+- **RP-03** Un acta firmada no se modifica.
+- **RP-04** No se crea dos veces el cargo del mismo mes.
+- **RP-05** Un pago parcial mantiene el saldo en mora.
 
 ## 4. Historias de usuario y criterios de aceptación
 
 Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pasa algo verificable.
 
-### HU-01 — Registrar propiedades
+### HU-01 — Inmuebles e inquilinos
 
-**Como** propietario **quiero** cargar mis inmuebles con alquiler y garantía **para** tener todo en un solo lugar.
+**Como** propietario o administrador **quiero** inmuebles e inquilinos **para** tener todo ordenado.
 
-**Fase:** 2 — Propiedades e inquilinos
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-**Criterios de aceptación:**
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando asigno un inquilino a un inmueble, entonces veo ocupante actual e historial.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-01, entonces la app lo impide o lo avisa: «Un inmueble no tiene dos contratos vigentes».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-1. **Dado:** no tengo propiedades. **Cuando:** abro la app. **Entonces:** veo el estado vacío con «Agregar propiedad».
-2. **Dado:** el formulario de propiedad. **Cuando:** ingreso un alquiler negativo. **Entonces:** no guarda y avisa el error.
+### HU-02 — Contrato y garantía
 
-Criterios comunes a toda historia:
+**Como** propietario o administrador **quiero** contrato y garantía **para** saber qué se pactó.
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-### HU-02 — Registrar inquilinos y contrato
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando cargo vigencia, monto y garantía, entonces veo estado y vencimiento.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-02, entonces la app lo impide o lo avisa: «Cerrar exige registrar qué pasó con la garantía».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-**Como** propietario **quiero** asignar un inquilino con día de cobro y fecha de ingreso **para** saber cuándo cobrar a cada uno.
+### HU-03 — Acta con fotos
 
-**Fase:** 2 — Propiedades e inquilinos
+**Como** propietario o administrador **quiero** acta con fotos **para** probar el estado del inmueble.
 
-**Criterios de aceptación:**
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-1. **Dado:** una propiedad libre. **Cuando:** asigno un inquilino. **Entonces:** queda ocupada y aparece en la lista con su día de cobro.
-2. **Dado:** una propiedad ocupada. **Cuando:** intento asignar otro inquilino. **Entonces:** la app pide dar de baja al actual primero.
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando tomo fotos al entregar y devolver, entonces se comparan lado a lado.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-03, entonces la app lo impide o lo avisa: «Un acta firmada no se modifica».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-Criterios comunes a toda historia:
+### HU-04 — Cobro mensual y recibos
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+**Como** propietario o administrador **quiero** cobro mensual y recibos **para** cobrar con respaldo.
 
-### HU-03 — Registrar pagos y ver morosos
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-**Como** propietario **quiero** anotar cada pago y ver quién está atrasado **para** cobrar a tiempo.
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando registro el pago del mes, entonces genero el recibo en PDF.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-04, entonces la app lo impide o lo avisa: «No se crea dos veces el cargo del mismo mes».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
-**Fase:** 3 — Pagos y morosos
+### HU-05 — Avisos de mora
 
-**Criterios de aceptación:**
+**Como** propietario o administrador **quiero** avisos de mora **para** actuar a tiempo.
 
-1. **Dado:** un inquilino con día de cobro 5. **Cuando:** es día 8 y no hay pago del mes. **Entonces:** aparece en «Morosos» con los días de atraso.
-2. **Dado:** pago parcial de 300 de 500 Bs. **Cuando:** lo registro. **Entonces:** el período queda con saldo 200 Bs pendiente.
+**Fase:** ver [PLANNING.md](PLANNING.md). **Funciona sin conexión.**
 
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
-
-### HU-04 — Emitir recibos en PDF
-
-**Como** propietario **quiero** generar un recibo numerado y enviarlo por WhatsApp **para** dar constancia sin hacerlo a mano.
-
-**Fase:** 4 — Recibos en PDF
-
-**Criterios de aceptación:**
-
-1. **Dado:** un pago registrado. **Cuando:** toco «Recibo». **Entonces:** se genera un PDF con número correlativo, fecha, inquilino, propiedad, período y monto.
-2. **Dado:** dos recibos del mismo día. **Cuando:** los emito. **Entonces:** tienen números distintos y consecutivos.
-
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
-
-### HU-05 — Recibir recordatorios
-
-**Como** propietario **quiero** recibir avisos de cobro y de vencimiento de contrato **para** no olvidar fechas.
-
-**Fase:** 5 — Recordatorios y resumen mensual
-
-**Criterios de aceptación:**
-
-1. **Dado:** un contrato que vence en 30 días. **Cuando:** llega la fecha del aviso. **Entonces:** recibo una notificación local con inquilino y fecha.
-2. **Dado:** permiso de notificaciones denegado. **Cuando:** abro Ajustes. **Entonces:** veo cómo activarlo y la app sigue funcionando.
-
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
-
-### HU-06 — Ver el resumen de ingresos por mes
-
-**Como** propietario **quiero** ver cuánto cobré y cuánto me falta por mes **para** saber cómo voy.
-
-**Fase:** 5 — Recordatorios y resumen mensual
-
-**Criterios de aceptación:**
-
-1. **Dado:** pagos de tres meses. **Cuando:** abro Resumen. **Entonces:** veo cobrado, pendiente y morosos por mes.
-
-Criterios comunes a toda historia:
-
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [ ] **Flujo principal:** Dado que la app tiene datos cargados, cuando pasa el día de pago, entonces el alquiler aparece en mora.
+- [ ] **Caso borde:** Dado el mismo contexto, cuando se intenta lo contrario de la regla RP-05, entonces la app lo impide o lo avisa: «Un pago parcial mantiene el saldo en mora».
+- [ ] **Persistencia:** Dado que terminé la acción, cuando cierro y abro la app, entonces el resultado sigue ahí.
+- [ ] **Validación:** Dado un dato obligatorio vacío, cuando intento guardar, entonces veo qué falta y no se guarda nada.
 
 ## 5. Pantallas y navegación
+- `app/index.tsx` — Lista principal.
+- `app/nuevo.tsx` — Alta.
+- `app/detalle/[id].tsx` — Detalle.
+- HU-01: Fichas y ocupación.
+- HU-02: Contrato y aviso de fin.
+- HU-03: Acta por ambiente.
+- HU-04: Cobros del mes.
+- HU-05: Lista de mora con WhatsApp.
 
-| Pantalla | Qué muestra | Acciones principales |
-|---|---|---|
-| Inicio | Cobrado del mes, pendiente, morosos y próximos vencimientos | Registrar pago, ver morosos |
-| Propiedades | Lista con estado (libre u ocupada) y alquiler | Crear, editar |
-| Detalle de propiedad | Inquilino actual, historial de pagos, garantía | Asignar o dar de baja inquilino |
-| Formulario de inquilino | Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato | Guardar |
-| Registrar pago | Período, monto, fecha, nota | Guardar y emitir recibo |
-| Morosos | Inquilinos atrasados con días de atraso y saldo | Cobrar por WhatsApp |
-| Resumen mensual | Cobrado vs esperado por mes | Cambiar mes, exportar |
-
-**Navegación:** la pantalla de inicio es el punto de partida; desde ahí se llega a cada sección con un toque y se vuelve con el botón atrás. Las acciones frecuentes (nuevo registro) están siempre a la vista. La navegación se implementa con Expo Router (rutas por archivo en `app/`).
+Detalle en [PANTALLAS.md](PANTALLAS.md).
 
 ## 6. Modelo de datos
-
-Base SQLite local versionada con `PRAGMA user_version`. Las fechas se guardan como texto ISO 8601 y los montos como números reales (en bolivianos).
-
-### `propiedades`
-
-Inmuebles con su alquiler mensual y garantía.
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `id` | INTEGER | Clave primaria autoincremental |
-| `nombre` | TEXT | Obligatorio |
-| `direccion` | TEXT | Opcional |
-| `monto_mensual` | REAL | Obligatorio |
-
-### `inquilinos`
-
-Quién ocupa cada propiedad, día de cobro y vigencia del contrato.
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `id` | INTEGER | Clave primaria autoincremental |
-| `propiedad_id` | INTEGER | Referencia a propiedades |
-| `nombre` | TEXT | Obligatorio |
-| `telefono` | TEXT | Opcional |
-| `dia_cobro` | INTEGER | Obligatorio; Por defecto 1 |
-| `fecha_ingreso` | TEXT | Opcional |
-| `garantia` | REAL | Obligatorio; Por defecto 0 |
-
-### `pagos`
-
-Cada pago por período con su número de recibo.
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `id` | INTEGER | Clave primaria autoincremental |
-| `inquilino_id` | INTEGER | Obligatorio; Referencia a inquilinos (se borra en cascada) |
-| `periodo` | TEXT | Obligatorio |
-| `monto` | REAL | Obligatorio |
-| `fecha` | TEXT | Obligatorio |
-| `recibo_nro` | INTEGER | Opcional |
-
-Detalle de la política de migraciones: nunca editar una migración publicada; agregar una nueva al final de la lista en `src/db/schema.ts`.
+Tablas actuales: `propiedades`, `inquilinos`, `pagos`. Cambios previstos y SQL en [DATOS.md](DATOS.md).
 
 ## 7. Casos borde a contemplar
-
-- Contrato sin fecha de fin (indefinido): no genera aviso de vencimiento.
-- Día de cobro 31 en meses cortos: se usa el último día del mes.
-- Pago adelantado de varios meses: se registra un pago por período.
-- Cambio de alquiler a mitad de contrato: aplica al próximo período.
+- Base vacía en el primer uso.
+- Nombres repetidos, textos muy largos y caracteres especiales.
+- Permiso de cámara, ubicación o avisos denegado.
+- La app se cierra en medio de un guardado.
+- Cambio de fecha o zona horaria del teléfono.
+- Un inmueble no tiene dos contratos vigentes.
+- Cerrar exige registrar qué pasó con la garantía.
+- Un acta firmada no se modifica.
+- No se crea dos veces el cargo del mismo mes.
+- Un pago parcial mantiene el saldo en mora.
 
 ## 8. Requisitos no funcionales
+- Uso sin conexión en todo lo que no dependa de un servidor.
+- Textos en español.
+- Listas fluidas con 1.000 registros.
+- Botones táctiles de al menos 44 puntos y buen contraste.
+- Datos personales mínimos y borrables.
 
-- **Offline total:** ninguna función del MVP requiere internet.
-- **Rendimiento:** la app abre en menos de 2 segundos; las listas responden de inmediato con cientos de registros (consultas con índices y listas virtualizadas).
-- **Privacidad:** los datos nunca salen del teléfono, salvo lo que el usuario comparte a propósito.
-- **Idioma y formato:** español de Bolivia, montos en bolivianos (Bs) con dos decimales, fechas día/mes/año.
-- **Usabilidad:** botones grandes, formularios cortos y flujos de pocos toques; pensado para usarse de pie y con una mano.
-- **Accesibilidad básica:** contraste suficiente, etiquetas de accesibilidad en botones y tamaño de texto que respeta el ajuste del sistema.
-- **Calidad:** `npm run lint`, `npx tsc --noEmit` y `npm test` pasan en cada commit (CI en GitHub Actions).
-- **Compatibilidad:** Android 8 o superior (probado con Expo Go y con el APK).
-
-### Capacidades de Expo que usa
-
-| Paquete | Para qué | Permiso |
-|---|---|---|
-| `expo-notifications` | Recordatorios locales (programados en el teléfono, sin servidor) | Notificaciones |
-| `expo-print` | Generar PDF desde HTML | — |
-| `expo-sharing` | Compartir PDF, CSV o respaldos con otras apps | — |
+### Capacidades que usa
+| Módulo | Para qué |
+|---|---|
+| expo-sqlite | Datos locales |
+| expo-print | Generar PDF |
+| expo-sharing | Compartir archivos |
+| expo-camera | Fotos y lectura de códigos |
+| expo-notifications | Avisos locales |
+| Linking | Abrir WhatsApp con mensaje |
 
 ## 9. Riesgos y mitigaciones
-
 | Riesgo | Mitigación |
 |---|---|
-| Reclamos sobre recibos | Numeración correlativa inmutable y reimpresión idéntica. |
-| Datos personales del inquilino | Todo queda en el teléfono; el PDF solo incluye lo necesario. |
-| Cambios de esquema que rompan datos | Migraciones con `PRAGMA user_version`; nunca editar una migración publicada |
-| El alcance crece | Todo lo que no esté en la sección 2 va a «Después del MVP» en el [ROADMAP](ROADMAP.md) |
+| El problema no es lo bastante importante | Entrevistar antes de construir |
+| Cargar datos a mano cansa | Medir el tiempo de carga en el piloto |
+| Se pierde o daña el teléfono | Respaldo y restauración |
+| Permiso denegado | Alternativa manual en cada función |
 
-## 10. Criterios para lanzar el MVP (v1.0.0)
-
-- [ ] Todas las historias de la sección 4 cumplen sus criterios de aceptación.
-- [ ] Todas las reglas de negocio de la sección 3 tienen pruebas o verificación manual.
-- [ ] Probado en un teléfono Android real, en modo avión.
-- [ ] APK generado con `npm run build:apk` e instalado en un teléfono limpio.
-- [ ] README con capturas de pantalla y CHANGELOG actualizado.
-- [ ] Release v1.0.0 publicado con el APK adjunto.
+## 10. Criterios para lanzar la 1.0.0
+- [ ] Todas las historias aceptadas.
+- [ ] `npx tsc --noEmit` y `npm test` sin errores.
+- [ ] APK probado en un teléfono limpio y en modo avión.
+- [ ] Respaldo y restauración probados.
+- [ ] Piloto de dos semanas sin errores que impidan trabajar.
 
 ## 11. Glosario
-
-| Término | Significado en AlquiLibre |
-|---|---|
-| `propiedades` | Inmuebles con su alquiler mensual y garantía. |
-| `inquilinos` | Quién ocupa cada propiedad, día de cobro y vigencia del contrato. |
-| `pagos` | Cada pago por período con su número de recibo. |
+- **propiedades**: tabla con nombre, direccion, monto mensual.
+- **inquilinos**: tabla con propiedad id, nombre, telefono, dia cobro, fecha ingreso, garantia.
+- **pagos**: tabla con inquilino id, periodo, monto, fecha, recibo nro.
 
 ## 12. Mensajes estándar
-
 | Situación | Mensaje |
 |---|---|
-| Campo obligatorio vacío | Completá este campo |
-| Número inválido | Ingresá un número válido |
-| Monto cero o negativo | El monto debe ser mayor a 0 |
-| Fecha inválida | Fecha no válida |
-| Guardado correcto | Guardado |
-| Error al guardar | No se pudo guardar. Intentá de nuevo |
-| Confirmar borrado | ¿Borrar «{nombre}»? No se puede deshacer |
-| Lista vacía | Todavía no hay nada acá. Tocá «+» para empezar |
+| Guardado | Guardado correctamente. |
+| Error al guardar | No se pudo guardar. Intentá de nuevo. |
+| Campo vacío | Completá este campo. |
+| Lista vacía | Todavía no hay registros. |
+| Confirmar borrado | ¿Seguro que querés borrarlo? Esta acción no se puede deshacer. |
+| RP-01 | Un inmueble no tiene dos contratos vigentes. |
+| RP-02 | Cerrar exige registrar qué pasó con la garantía. |
+| RP-03 | Un acta firmada no se modifica. |
+| RP-04 | No se crea dos veces el cargo del mismo mes. |
+| RP-05 | Un pago parcial mantiene el saldo en mora. |
 
 ## 13. Trazabilidad
-
-| Historia | Fase | Casos de prueba |
-|---|---|---|
-| HU-01 Registrar propiedades | 2 | CP-01-1, CP-01-2 |
-| HU-02 Registrar inquilinos y contrato | 2 | CP-02-1, CP-02-2 |
-| HU-03 Registrar pagos y ver morosos | 3 | CP-03-1, CP-03-2 |
-| HU-04 Emitir recibos en PDF | 4 | CP-04-1, CP-04-2 |
-| HU-05 Recibir recordatorios | 5 | CP-05-1, CP-05-2 |
-| HU-06 Ver el resumen de ingresos por mes | 5 | CP-06-1 |
+| Historia | Regla | Pantalla | Datos |
+|---|---|---|---|
+| HU-01 | RP-01 | Fichas y ocupación | inmuebles(nombre, direccion), inquilinos(nombre, telefono) |
+| HU-02 | RP-02 | Contrato y aviso de fin | contratos(inmueble_id, inquilino_id, desde, hasta, monto, garantia) |
+| HU-03 | RP-03 | Acta por ambiente | actas(contrato_id, tipo), acta_fotos(acta_id, uri, ambiente) |
+| HU-04 | RP-04 | Cobros del mes | cargos(contrato_id, mes, monto), pagos(cargo_id, monto) |
+| HU-05 | RP-05 | Lista de mora con WhatsApp | contratos(dia_pago, aviso_id) |
 
 ## 14. Documentos relacionados
-
-- [DATOS.md](DATOS.md) · [PANTALLAS.md](PANTALLAS.md) · [PRUEBAS.md](PRUEBAS.md) · [BACKLOG.md](BACKLOG.md) · [ROADMAP.md](ROADMAP.md) · [PLANNING.md](PLANNING.md)
+[PROPUESTA.md](PROPUESTA.md) · [PLANNING.md](PLANNING.md) · [ROADMAP.md](ROADMAP.md) · [BACKLOG.md](BACKLOG.md) · [DATOS.md](DATOS.md) · [PANTALLAS.md](PANTALLAS.md) · [PRUEBAS.md](PRUEBAS.md) · [ARQUITECTURA.md](ARQUITECTURA.md)
