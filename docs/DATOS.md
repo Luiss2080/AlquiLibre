@@ -152,14 +152,11 @@ Regla a respetar: No se crea dos veces el cargo del mismo mes.
 
 ### HU-05 Avisos de mora
 
-Tabla nueva `contratos`:
+Columnas nuevas en `contratos`:
 
 ```sql
-CREATE TABLE contratos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  dia_pago TEXT,
-  aviso_id INTEGER
-);
+ALTER TABLE contratos ADD COLUMN dia_pago INTEGER;
+ALTER TABLE contratos ADD COLUMN aviso_id INTEGER;
 ```
 
 - `dia_pago`: texto.
