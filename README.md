@@ -12,6 +12,16 @@
 
 ---
 
+## 💡 Propuesta
+
+Contrato, garantía, acta de entrega con fotos y cobranza en un solo historial.
+
+**Para:** Propietarios y administradores · **Estado:** propuesta, aún sin construir
+
+📋 [Especificación](docs/SPEC.md) · 🗺️ [Plan de trabajo](docs/PLAN.md)
+
+> La especificación y el plan amplían las características y el roadmap de abajo. Las funciones compartidas entre varios dispositivos necesitarán un servidor.
+
 ## 🚀 Características
 
 - Propiedades con monto mensual y garantía.
