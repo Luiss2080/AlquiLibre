@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, ImageBackground, Pressable, Text, View } from 'react-native';
 
 import { marcarDesbloqueado } from '../src/estado-bloqueo';
 import { LARGO_PIN, autenticarConBiometria, biometriaDisponible, verificarPin } from '../src/lib/bloqueo';
@@ -47,11 +46,13 @@ export default function Bloqueo() {
 
   return (
     <View className="flex-1 bg-surface">
-      <LinearGradient colors={[colores.profundo, colores.secundario, colores.primario]} style={{ paddingTop: 72, paddingBottom: 48, alignItems: 'center' }}>
-        <Image source={require('../assets/images/app-icon.png')} style={{ width: 84, height: 84, borderRadius: 22 }} accessibilityLabel="Logo de AlquiLibre" />
-        <Text className="text-white text-3xl font-extrabold mt-3">{NOMBRE}</Text>
-        <Text className="text-blue-100 mt-1">Tus alquileres, cobros y recibos en un solo lugar</Text>
-      </LinearGradient>
+      <ImageBackground source={require('../assets/images/login-hero.png')} resizeMode="cover" style={{ height: 300, paddingTop: 72, paddingHorizontal: 24 }}>
+        <View className="flex-row items-center gap-3">
+          <Image source={require('../assets/images/app-icon.png')} style={{ width: 64, height: 64, borderRadius: 16 }} accessibilityLabel="Logo de AlquiLibre" />
+          <Text className="text-brand-800 text-3xl font-extrabold">{NOMBRE}</Text>
+        </View>
+        <Text className="text-ink mt-3 text-base" style={{ maxWidth: 220 }}>Tus alquileres, cobros y recibos en un solo lugar</Text>
+      </ImageBackground>
 
       <View className="flex-1 bg-white -mt-6 rounded-t-card px-8 pt-8 items-center">
         <Text className="text-ink text-2xl font-bold">Ingresa tu PIN</Text>

@@ -7,6 +7,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccesoRapido } from '../../src/components/AccesoRapido';
+import { EstadoVacio } from '../../src/components/EstadoVacio';
 import { Chip } from '../../src/components/Chip';
 import { Tarjeta } from '../../src/components/Tarjeta';
 import { listarUltimosPagos, resumenDelMes, type ResumenMes } from '../../src/db/pagos';
@@ -82,7 +83,7 @@ export default function Inicio() {
             <Text className="text-ink text-lg font-bold">Últimos pagos</Text>
           </View>
           {ultimos.length === 0 ? (
-            <Text className="text-slate-500 mt-3">Todavía no hay pagos. Registra el primero con «Registrar pago»</Text>
+            <EstadoVacio imagen={require('../../assets/images/empty-pagos.png')} icono="card" mensaje="Todavía no hay pagos. Registra el primero con «Registrar pago»" />
           ) : (
             ultimos.map((g) => (
               <View key={g.id} className="flex-row justify-between items-center mt-3">

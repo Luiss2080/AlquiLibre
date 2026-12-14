@@ -1,7 +1,7 @@
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Boton } from '../../src/components/Boton';
 import { Chip } from '../../src/components/Chip';
@@ -92,13 +92,13 @@ export default function DetallePropiedad() {
       ) : (
         <Tarjeta className="gap-3">
           {pagos.map((g) => (
-            <View key={g.id} className="flex-row justify-between items-center">
+            <Pressable key={g.id} onPress={() => router.push({ pathname: '/recibo/[id]', params: { id: g.id } })} accessibilityRole="button" accessibilityLabel={`Ver recibo de ${g.periodo}`} className="flex-row justify-between items-center">
               <View>
                 <Text className="text-ink font-semibold">{g.periodo} · {g.inquilino}</Text>
                 <Text className="text-slate-500 text-sm">{g.fecha}</Text>
               </View>
-              <Text className="text-ink font-bold">{formatearMonto(g.monto)}</Text>
-            </View>
+              <Text className="text-ink font-bold">{formatearMonto(g.monto)} ›</Text>
+            </Pressable>
           ))}
         </Tarjeta>
       )}

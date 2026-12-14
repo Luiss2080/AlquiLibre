@@ -44,8 +44,8 @@ export default function RegistrarPago() {
     setErrores({});
     setGuardando(true);
     try {
-      await registrarPago(db, { inquilino_id: cobro.inquilinoId, periodo: periodo.trim(), monto: r.monto, fecha: fecha.trim(), recibo_nro: null }, cobro.montoMensual);
-      router.back();
+      const id = await registrarPago(db, { inquilino_id: cobro.inquilinoId, periodo: periodo.trim(), monto: r.monto, fecha: fecha.trim(), recibo_nro: null }, cobro.montoMensual);
+      router.replace({ pathname: '/recibo/[id]', params: { id } });
     } catch (e) {
       Alert.alert('No se pudo guardar', e instanceof Error ? e.message : 'Inténtalo de nuevo');
     } finally {
@@ -90,7 +90,7 @@ export default function RegistrarPago() {
             <Text className="text-slate-500 -mt-2">Saldo del período: {formatearMonto(saldo)}</Text>
             <Campo etiqueta="Monto (Bs)" value={monto} onChangeText={setMonto} keyboardType="decimal-pad" error={errores.monto} />
             <Campo etiqueta="Fecha (AAAA-MM-DD)" value={fecha} onChangeText={setFecha} error={errores.fecha} />
-            <Boton texto={guardando ? 'Guardando…' : 'Guardar pago'} onPress={guardar} deshabilitado={guardando} />
+            <Boton texto={guardando ? 'Guardando…' : 'Guardar y emitir recibo'} onPress={guardar} deshabilitado={guardando} />
           </>
         )}
       </ScrollView>

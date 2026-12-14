@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { siguienteNumeroRecibo, type DatosRecibo } from '../lib/recibo';
 import { estadoCobro, periodoDe, saldoPeriodo, type EstadoCobro } from '../lib/pagos';
 import type { NuevoPago, Pago } from './tipos';
 
@@ -28,13 +29,14 @@ export async function registrarPago(db: SQLiteDatabase, d: NuevoPago, montoMensu
     const saldo = await saldoDe(db, d.inquilino_id, montoMensual, d.periodo);
     if (saldo <= 0) throw new Error('Este período ya está completo');
     if (d.monto > saldo) throw new Error(`El monto supera el saldo (${saldo.toFixed(2)})`);
+    const numero = d.recibo_nro ?? (await proximoNumeroRecibo(db));
     const r = await db.runAsync(
       'INSERT INTO pagos (inquilino_id, periodo, monto, fecha, recibo_nro) VALUES (?, ?, ?, ?, ?)',
       d.inquilino_id,
       d.periodo,
       d.monto,
       d.fecha,
-      d.recibo_nro,
+      numero,
     );
     id = r.lastInsertRowId;
   });
@@ -126,4 +128,55 @@ export async function listarUltimosPagos(db: SQLiteDatabase, limite = 3): Promis
      ORDER BY g.fecha DESC, g.id DESC LIMIT ?`,
     limite,
   );
+}
+
+/** MAX(recibo_nro) + 1; se llama siempre dentro de la transacción que guarda el pago (F4-T1). */
+async function proximoNumeroRecibo(db: SQLiteDatabase): Promise<number> {
+  const f = await db.getFirstAsync<{ m: number | null }>('SELECT MAX(recibo_nro) AS m FROM pagos');
+  return siguienteNumeroRecibo(f?.m ?? null);
+}
+
+/** Pagos anteriores a la Fase 4 no tienen número: se les asigna al emitir su primer recibo. */
+export async function asegurarNumeroRecibo(db: SQLiteDatabase, pagoId: number): Promise<number> {
+  let numero = 0;
+  await db.withTransactionAsync(async () => {
+    const p = await db.getFirstAsync<{ recibo_nro: number | null }>('SELECT recibo_nro FROM pagos WHERE id = ?', pagoId);
+    if (!p) throw new Error('Pago no encontrado');
+    if (p.recibo_nro !== null) {
+      numero = p.recibo_nro;
+      return;
+    }
+    numero = await proximoNumeroRecibo(db);
+    await db.runAsync('UPDATE pagos SET recibo_nro = ? WHERE id = ?', numero, pagoId);
+  });
+  return numero;
+}
+
+export async function datosDeRecibo(db: SQLiteDatabase, pagoId: number): Promise<DatosRecibo & { telefono: string | null }> {
+  const numero = await asegurarNumeroRecibo(db, pagoId);
+  const f = await db.getFirstAsync<{
+    fecha: string; periodo: string; monto: number; telefono: string | null; inquilino: string;
+    propiedad: string | null; monto_mensual: number | null; inquilino_id: number;
+  }>(
+    `SELECT g.fecha, g.periodo, g.monto, g.inquilino_id, i.nombre AS inquilino, i.telefono,
+            p.nombre AS propiedad, p.monto_mensual
+     FROM pagos g JOIN inquilinos i ON i.id = g.inquilino_id LEFT JOIN propiedades p ON p.id = i.propiedad_id
+     WHERE g.id = ?`,
+    pagoId,
+  );
+  if (!f) throw new Error('Pago no encontrado');
+  const pagado = await db.getFirstAsync<{ t: number }>(
+    'SELECT COALESCE(SUM(monto), 0) AS t FROM pagos WHERE inquilino_id = ? AND periodo = ? AND id <= ?',
+    f.inquilino_id, f.periodo, pagoId,
+  );
+  return {
+    numero,
+    fecha: f.fecha,
+    inquilino: f.inquilino,
+    telefono: f.telefono,
+    propiedad: f.propiedad ?? '—',
+    periodo: f.periodo,
+    monto: f.monto,
+    saldoPendiente: Math.max(0, Math.round(((f.monto_mensual ?? 0) - (pagado?.t ?? 0)) * 100) / 100),
+  };
 }

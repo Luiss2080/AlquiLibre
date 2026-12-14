@@ -33,7 +33,7 @@ export default function Propiedades() {
       {error ? (
         <EstadoVacio icono="alert-circle" mensaje="No se pudo cargar. Inténtalo de nuevo" accion="Reintentar" onAccion={() => { setError(false); cargar(); }} />
       ) : lista === null ? null : lista.length === 0 ? (
-        <EstadoVacio icono="business" mensaje="Todavía no hay propiedades. Toca «+» para empezar" accion="Agregar propiedad" onAccion={() => router.push('/propiedad-form')} />
+        <EstadoVacio imagen={require('../../assets/images/empty-propiedades.png')} icono="business" mensaje="Todavía no hay propiedades. Toca «+» para empezar" accion="Agregar propiedad" onAccion={() => router.push('/propiedad-form')} />
       ) : (
         <FlatList
           data={lista}

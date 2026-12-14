@@ -12,7 +12,11 @@
       "bundleIdentifier": "com.luiss2080.alquilibre"
     },
     "android": {
-      "package": "com.luiss2080.alquilibre"
+      "package": "com.luiss2080.alquilibre",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/app-icon.png",
+        "backgroundColor": "#FFFFFF"
+      }
     },
     "plugins": [
       "expo-router",
@@ -20,6 +24,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "icon": "./assets/images/app-icon.png",
+    "splash": {
+      "image": "./assets/images/app-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
     }
   }
 }
