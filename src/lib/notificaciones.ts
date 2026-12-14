@@ -21,6 +21,7 @@ export async function pedirPermiso(): Promise<EstadoPermiso> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('alquileres', {
       name: 'Cobros y vencimientos',
+      // eslint-disable-next-line import/namespace -- el enum sí se exporta (export *), el linter no lo resuelve
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }
