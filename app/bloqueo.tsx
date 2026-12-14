@@ -92,14 +92,14 @@ export default function Login() {
       <ScrollView contentContainerClassName="pb-8" keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={{ height: 270, overflow: 'hidden' }}>
           <Image source={require('../assets/images/login-hero.png')} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, height: 270, width: 270 * 1.929 }} accessibilityElementsHidden />
-          <View style={{ paddingTop: 64, paddingHorizontal: 20 }}>
+          <View className="bg-white/85 rounded-2xl p-3 self-start" style={{ marginTop: 56, marginLeft: 16 }}>
             <View className="flex-row items-center gap-3">
               <Image source={require('../assets/images/app-icon.png')} style={{ width: 60, height: 60, borderRadius: 16 }} accessibilityLabel="Logo de AlquiLibre" />
               <Text className="text-brand-800 text-3xl font-extrabold">
-                Alqui<Text className="text-white">Libre</Text>
+                Alqui<Text className="text-brand-500">Libre</Text>
               </Text>
             </View>
-            <Text className="text-ink mt-2 text-sm font-semibold" style={{ maxWidth: 200 }}>Tus alquileres, cobros y recibos en un solo lugar</Text>
+            <Text className="text-ink mt-1 text-xs font-semibold" style={{ maxWidth: 200 }}>Tus alquileres, cobros y recibos en un solo lugar</Text>
           </View>
         </View>
 
