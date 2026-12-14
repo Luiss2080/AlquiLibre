@@ -13,6 +13,8 @@
 | Registrar pago | `app/registrar-pago.tsx` | Lista / vista |
 | Morosos | `app/morosos.tsx` | Lista / vista |
 | Resumen mensual | `app/resumen-mensual.tsx` | Detalle |
+| Bloqueo / Bienvenida | `app/bloqueo.tsx` | Solo si el PIN está activo (RN-09); sin registro ni cuentas |
+| Ajustes | `app/ajustes.tsx` | Formulario (PIN, notificaciones, plantilla) |
 
 **Convenciones de interfaz**
 
@@ -24,6 +26,8 @@
 - Textos en español de Bolivia (voseo opcional, siempre claros); montos como `Bs 1.250,00`.
 
 ## 2. Detalle por pantalla
+
+> **Estilo:** NativeWind; la maqueta visual de Inicio y Bloqueo está en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md). La pantalla de «Iniciar sesión» del mockup es el **bloqueo local**: sin correo, Google ni «Crear cuenta».
 
 ### 2.1 Inicio
 
@@ -54,7 +58,7 @@
 | Cargando | Indicador breve; la base es local, rara vez se nota |
 | Vacío | Todavía no hay información para mostrar. |
 | Con datos | Cobrado del mes, pendiente, morosos y próximos vencimientos |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
+| Error | Mensaje «No se pudo guardar/cargar. Inténtalo de nuevo» con botón de reintento; el error técnico va a la consola |
 | Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
 
 **Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
@@ -85,9 +89,9 @@
 | Estado | Qué ve el usuario |
 |---|---|
 | Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay propiedades. Tocá «Crear» para empezar. |
+| Vacío | Todavía no hay propiedades. Toca «Crear» para empezar. |
 | Con datos | Lista con estado (libre u ocupada) y alquiler |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
+| Error | Mensaje «No se pudo guardar/cargar. Inténtalo de nuevo» con botón de reintento; el error técnico va a la consola |
 | Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
 
 **Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
@@ -120,9 +124,9 @@
 | Estado | Qué ve el usuario |
 |---|---|
 | Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay propiedades. Tocá «Asignar o dar de baja inquilino» para empezar. |
+| Vacío | Todavía no hay propiedades. Toca «Asignar o dar de baja inquilino» para empezar. |
 | Con datos | Inquilino actual, historial de pagos, garantía |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
+| Error | Mensaje «No se pudo guardar/cargar. Inténtalo de nuevo» con botón de reintento; el error técnico va a la consola |
 | Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
 
 **Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
@@ -171,9 +175,9 @@
 | Estado | Qué ve el usuario |
 |---|---|
 | Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay inquilinos. Tocá «Guardar» para empezar. |
+| Vacío | Todavía no hay inquilinos. Toca «Guardar» para empezar. |
 | Con datos | Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
+| Error | Mensaje «No se pudo guardar/cargar. Inténtalo de nuevo» con botón de reintento; el error técnico va a la consola |
 | Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
 
 **Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
@@ -204,9 +208,9 @@
 | Estado | Qué ve el usuario |
 |---|---|
 | Cargando | Indicador breve; la base es local, rara vez se nota |
-| Vacío | Todavía no hay pagos. Tocá «Guardar y emitir recibo» para empezar. |
+| Vacío | Todavía no hay pagos. Toca «Guardar y emitir recibo» para empezar. |
 | Con datos | Período, monto, fecha, nota |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
+| Error | Mensaje «No se pudo guardar/cargar. Inténtalo de nuevo» con botón de reintento; el error técnico va a la consola |
 | Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
 
 **Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
@@ -239,7 +243,7 @@
 | Cargando | Indicador breve; la base es local, rara vez se nota |
 | Vacío | Todavía no hay información para mostrar. |
 | Con datos | Inquilinos atrasados con días de atraso y saldo |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
+| Error | Mensaje «No se pudo guardar/cargar. Inténtalo de nuevo» con botón de reintento; el error técnico va a la consola |
 | Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
 
 **Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.
@@ -274,7 +278,7 @@
 | Cargando | Indicador breve; la base es local, rara vez se nota |
 | Vacío | Todavía no hay información para mostrar. |
 | Con datos | Cobrado vs esperado por mes |
-| Error | Mensaje «No se pudo guardar/cargar. Intentá de nuevo» con botón de reintento; el error técnico va a la consola |
+| Error | Mensaje «No se pudo guardar/cargar. Inténtalo de nuevo» con botón de reintento; el error técnico va a la consola |
 | Sin cambios (formularios) | El botón guardar queda deshabilitado hasta que haya cambios válidos |
 
 **Accesibilidad:** cada botón con `accessibilityLabel`, áreas táctiles de 48 px o más, no depender solo del color para indicar estado.

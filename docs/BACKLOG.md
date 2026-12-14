@@ -35,9 +35,9 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 |---|---|---|---|---|---|
 | `F1-T1` | Instalar dependencias y abrir la app en Expo Go | — | tarea | Alta | 2 |
 | `F1-T2` | Verificar creación y migración de la base | — | datos | Alta | 2 |
-| `F1-T3` | Definir la navegación principal | — | ui | Alta | 2 |
-| `F1-T4` | Aplicar tema y componente Pantalla | — | ui | Alta | 2 |
-| `F1-T5` | Pantalla de inicio con accesos | — | ui | Alta | 2 |
+| `F1-T3` | Configurar NativeWind y definir la navegación principal | — | ui | Alta | 2 |
+| `F1-T4` | Aplicar tokens de color y componente Pantalla | — | ui | Alta | 2 |
+| `F1-T5` | Pantalla de inicio tipo panel | — | ui | Alta | 2 |
 | `F1-T6` | Confirmar CI en verde | — | tarea | Alta | 2 |
 
 ### Fase 2 — Propiedades e inquilinos
@@ -45,9 +45,9 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 | ID | Título | Historias | Etiquetas | Prioridad | Horas |
 |---|---|---|---|---|---|
 | `F2-T1` | Consultas de propiedades e inquilinos. | HU-01, HU-02 | datos | Alta | 3 |
-| `F2-T2` | Regla de un inquilino vigente por propiedad (validación en la capa de datos). | HU-01, HU-02 | lógica | Alta | 3 |
+| `F2-T2` | Migración 2 (`fin_contrato`, `fecha_baja`) y regla de un inquilino vigente por propiedad. | HU-01, HU-02 | lógica | Alta | 3 |
 | `F2-T3` | Pantallas de lista y formulario con estados vacíos. | HU-01, HU-02 | ui | Alta | 3 |
-| `F2-T4` | Baja de inquilino conservando su historial. | HU-01, HU-02 | tarea | Alta | 3 |
+| `F2-T4` | Baja de inquilino con `fecha_baja`; no borrar con pagos (RN-08). | HU-01, HU-02 | tarea | Alta | 3 |
 | `F2-T5` | Pruebas de validación. | HU-01, HU-02 | lógica, pruebas | Alta | 3 |
 | `F2-T6` | Validaciones, estados vacíos y mensajes en español | HU-01, HU-02 | lógica | Alta | 3 |
 | `F2-T7` | Pruebas automáticas y verificación manual de criterios | HU-01, HU-02 | pruebas | Alta | 3 |
@@ -57,7 +57,7 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 
 | ID | Título | Historias | Etiquetas | Prioridad | Horas |
 |---|---|---|---|---|---|
-| `F3-T1` | Registro de pagos con período AAAA-MM y pagos parciales. | HU-03 | tarea | Alta | 3 |
+| `F3-T1` | Migración 3 (pagos sin cascada) y registro de pagos con período AAAA-MM y pagos parciales. | HU-03 | tarea | Alta | 3 |
 | `F3-T2` | Función pura de saldo y morosidad por inquilino, con pruebas. | HU-03 | lógica, pruebas | Alta | 3 |
 | `F3-T3` | Pantalla Morosos con días de atraso. | HU-03 | ui | Alta | 3 |
 | `F3-T4` | Historial de pagos por propiedad. | HU-03 | tarea | Alta | 3 |
@@ -85,7 +85,7 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 | `F5-T1` | Notificaciones locales de cobro (día de cobro) y de vencimiento (30 y 7 días antes). | HU-05, HU-06 | integración | Media | 3.5 |
 | `F5-T2` | Reprogramar notificaciones al editar o dar de baja un inquilino. | HU-05, HU-06 | integración | Media | 3.5 |
 | `F5-T3` | Pantalla Resumen mensual con cobrado, esperado y morosos. | HU-05, HU-06 | ui | Media | 3.5 |
-| `F5-T4` | Pantalla Ajustes: permisos de notificación y plantilla de mensaje. | HU-05, HU-06 | ui, integración | Media | 3.5 |
+| `F5-T4` | Pantalla Ajustes: permisos de notificación y plantilla de mensaje y bloqueo local con PIN (RN-09). | HU-05, HU-06 | ui, integración | Media | 3.5 |
 | `F5-T5` | Validaciones, estados vacíos y mensajes en español | HU-05, HU-06 | lógica | Media | 3.5 |
 | `F5-T6` | Pruebas automáticas y verificación manual de criterios | HU-05, HU-06 | pruebas | Media | 3.5 |
 | `F5-T7` | Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG | HU-05, HU-06 | pruebas | Media | 3.5 |

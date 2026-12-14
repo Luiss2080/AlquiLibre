@@ -14,7 +14,17 @@
 | `src/db/` | Esquema, migraciones y consultas SQLite |
 | `src/components/` | Componentes reutilizables de interfaz |
 | `src/lib/` | Formato de montos y fechas, exportación CSV, utilidades puras |
-| `src/theme.ts` | Colores y nombre de la app |
+| `src/theme.ts` | Nombre de la app y tokens de color (espejo de `tailwind.config.js`) |
+| `src/lib/bloqueo.ts` | PIN y biometría (`expo-secure-store`, `expo-local-authentication`) |
+| `tailwind.config.js`, `global.css` | NativeWind: estilos con clases Tailwind |
+
+## Interfaz
+
+Estilos con **NativeWind** (`className`) sobre React Native; los degradados usan `expo-linear-gradient`. Paleta y mockups en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md). Los valores de `tailwind.config.js` y `src/theme.ts` deben coincidir.
+
+## Bloqueo local
+
+No hay cuentas ni servidor. Si el usuario activa el bloqueo en Ajustes, `app/_layout.tsx` muestra la pantalla de bloqueo antes del resto. El PIN vive en `expo-secure-store`, nunca en SQLite (RN-09).
 
 ## Migraciones
 
@@ -38,6 +48,8 @@ El esquema se versiona con `PRAGMA user_version`. Cada elemento de `MIGRACIONES`
 - `dia_cobro`
 - `fecha_ingreso`
 - `garantia`
+- `fin_contrato` (migración 2)
+- `fecha_baja` (migración 2)
 
 ### `pagos`
 

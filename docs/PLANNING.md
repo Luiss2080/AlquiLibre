@@ -44,9 +44,9 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 - [ ] **F1-T1** `npm install` y `npx expo start`: la app abre en Expo Go.
 - [ ] **F1-T2** Revisar `src/db/schema.ts`: la base se crea y migra sola al primer arranque (verificar en el teléfono).
-- [ ] **F1-T3** Definir la navegación principal en `app/_layout.tsx` (inicio + una sección por entidad).
-- [ ] **F1-T4** Aplicar el tema de `src/theme.ts` y el componente `Pantalla` a todas las rutas.
-- [ ] **F1-T5** Pantalla de inicio con tarjetas de acceso a cada sección.
+- [ ] **F1-T3** Instalar y configurar NativeWind (`tailwind.config.js`, `babel.config.js`, `metro.config.js`, `global.css`) y definir la navegación principal en `app/_layout.tsx` (inicio + una sección por entidad).
+- [ ] **F1-T4** Aplicar los tokens de color (`tailwind.config.js` y `src/theme.ts`) y el componente `Pantalla` a todas las rutas.
+- [ ] **F1-T5** Pantalla de inicio tipo panel (cobrado, pendiente, morosos, accesos rápidos, tab bar) con datos en cero y estados vacíos; ver mockups en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md).
 - [ ] **F1-T6** Confirmar que el CI de GitHub Actions pasa en verde.
 
 **Criterio de salida:** la app abre, navega entre secciones vacías y no da errores; lint, tipos y tests en verde.
@@ -64,9 +64,9 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 **Tareas**
 
 - [ ] **F2-T1** Consultas de propiedades e inquilinos.
-- [ ] **F2-T2** Regla de un inquilino vigente por propiedad (validación en la capa de datos).
+- [ ] **F2-T2** Migración 2 (`fin_contrato`, `fecha_baja`) y regla de un inquilino vigente por propiedad (validación en la capa de datos, RN-01).
 - [ ] **F2-T3** Pantallas de lista y formulario con estados vacíos.
-- [ ] **F2-T4** Baja de inquilino conservando su historial.
+- [ ] **F2-T4** Baja de inquilino (`fecha_baja`) conservando su historial; no se borra un inquilino con pagos (RN-08).
 - [ ] **F2-T5** Pruebas de validación.
 - [ ] **F2-T6** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
 - [ ] **F2-T7** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
@@ -96,7 +96,7 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 **Tareas**
 
-- [ ] **F3-T1** Registro de pagos con período AAAA-MM y pagos parciales.
+- [ ] **F3-T1** Migración 3 (pagos sin borrado en cascada) y registro de pagos con período AAAA-MM y pagos parciales.
 - [ ] **F3-T2** Función pura de saldo y morosidad por inquilino, con pruebas.
 - [ ] **F3-T3** Pantalla Morosos con días de atraso.
 - [ ] **F3-T4** Historial de pagos por propiedad.
@@ -112,7 +112,8 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 **Criterio de salida:**
 
-- [ ] La lista de morosos coincide con 5 casos de prueba (al día, atrasado, parcial, sin pago, contrato vencido).
+- [ ] La lista de morosos coincide con 5 casos de prueba (al día, atrasado, parcial, sin pago, contrato vencido con saldo).
+- [ ] Un inquilino de baja no aparece en morosos y su historial sigue visible.
 - [ ] Definición de «terminado» cumplida.
 
 ---
@@ -160,7 +161,7 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 - [ ] **F5-T1** Notificaciones locales de cobro (día de cobro) y de vencimiento (30 y 7 días antes).
 - [ ] **F5-T2** Reprogramar notificaciones al editar o dar de baja un inquilino.
 - [ ] **F5-T3** Pantalla Resumen mensual con cobrado, esperado y morosos.
-- [ ] **F5-T4** Pantalla Ajustes: permisos de notificación y plantilla de mensaje.
+- [ ] **F5-T4** Pantalla Ajustes: permisos de notificación, plantilla de mensaje y bloqueo local con PIN/biometría opcional (pantalla de bloqueo, RN-09).
 - [ ] **F5-T5** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
 - [ ] **F5-T6** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
 - [ ] **F5-T7** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
@@ -208,19 +209,19 @@ Guía para no perder el hilo: cada día tiene tareas concretas. Si un día se at
 
 ### Fase 1 — Estructura base y navegación
 
-- **Día 1** (día 1 de la fase): `F1-T1` Instalar dependencias y abrir la app en Expo Go; `F1-T2` Verificar creación y migración de la base; `F1-T3` Definir la navegación principal.
-- **Día 2** (día 2 de la fase): `F1-T4` Aplicar tema y componente Pantalla; `F1-T5` Pantalla de inicio con accesos; `F1-T6` Confirmar CI en verde.
+- **Día 1** (día 1 de la fase): `F1-T1` Instalar dependencias y abrir la app en Expo Go; `F1-T2` Verificar creación y migración de la base; `F1-T3` Configurar NativeWind y definir la navegación principal.
+- **Día 2** (día 2 de la fase): `F1-T4` Aplicar tokens de color y componente Pantalla; `F1-T5` Pantalla de inicio tipo panel; `F1-T6` Confirmar CI en verde.
 
 ### Fase 2 — Propiedades e inquilinos
 
-- **Día 3** (día 1 de la fase): `F2-T1` Consultas de propiedades e inquilinos.; `F2-T2` Regla de un inquilino vigente por propiedad (validación en la capa de datos)..
-- **Día 4** (día 2 de la fase): `F2-T3` Pantallas de lista y formulario con estados vacíos.; `F2-T4` Baja de inquilino conservando su historial..
+- **Día 3** (día 1 de la fase): `F2-T1` Consultas de propiedades e inquilinos.; `F2-T2` Migración 2 y regla de un inquilino vigente por propiedad..
+- **Día 4** (día 2 de la fase): `F2-T3` Pantallas de lista y formulario con estados vacíos.; `F2-T4` Baja de inquilino con `fecha_baja`..
 - **Día 5** (día 3 de la fase): `F2-T5` Pruebas de validación.; `F2-T6` Validaciones, estados vacíos y mensajes en español.
 - **Día 6** (día 4 de la fase): `F2-T7` Pruebas automáticas y verificación manual de criterios; `F2-T8` Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
 
 ### Fase 3 — Pagos y morosos
 
-- **Día 7** (día 1 de la fase): `F3-T1` Registro de pagos con período AAAA-MM y pagos parciales.; `F3-T2` Función pura de saldo y morosidad por inquilino, con pruebas..
+- **Día 7** (día 1 de la fase): `F3-T1` Migración 3 y registro de pagos con período AAAA-MM y pagos parciales.; `F3-T2` Función pura de saldo y morosidad por inquilino, con pruebas..
 - **Día 8** (día 2 de la fase): `F3-T3` Pantalla Morosos con días de atraso.; `F3-T4` Historial de pagos por propiedad..
 - **Día 9** (día 3 de la fase): `F3-T5` Validación contra pagos duplicados del mismo período completo.; `F3-T6` Validaciones, estados vacíos y mensajes en español.
 - **Día 10** (día 4 de la fase): `F3-T7` Pruebas automáticas y verificación manual de criterios; `F3-T8` Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
@@ -234,7 +235,7 @@ Guía para no perder el hilo: cada día tiene tareas concretas. Si un día se at
 ### Fase 5 — Recordatorios y resumen mensual
 
 - **Día 14** (día 1 de la fase): `F5-T1` Notificaciones locales de cobro (día de cobro) y de vencimiento (30 y 7 días antes).; `F5-T2` Reprogramar notificaciones al editar o dar de baja un inquilino..
-- **Día 15** (día 2 de la fase): `F5-T3` Pantalla Resumen mensual con cobrado, esperado y morosos.; `F5-T4` Pantalla Ajustes: permisos de notificación y plantilla de mensaje..
+- **Día 15** (día 2 de la fase): `F5-T3` Pantalla Resumen mensual con cobrado, esperado y morosos.; `F5-T4` Pantalla Ajustes: notificaciones, plantilla y bloqueo con PIN..
 - **Día 16** (día 3 de la fase): `F5-T5` Validaciones, estados vacíos y mensajes en español; `F5-T6` Pruebas automáticas y verificación manual de criterios.
 - **Día 17** (día 4 de la fase): `F5-T7` Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
 

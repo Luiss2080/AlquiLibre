@@ -17,8 +17,8 @@
 
 | Campo | Apunta a | Comportamiento |
 |---|---|---|
-| `inquilinos.propiedad_id` | `propiedades` | Sin borrado en cascada |
-| `pagos.inquilino_id` | `inquilinos` | Al borrar el padre se borran los hijos |
+| `inquilinos.propiedad_id` | `propiedades` | Sin borrado en cascada; no se borra una propiedad con inquilinos (vigentes o de baja) |
+| `pagos.inquilino_id` | `inquilinos` | `RESTRICT`: no se puede borrar un inquilino con pagos (RN-08); se da de baja |
 
 ```
 propiedades  ──<  inquilinos
@@ -35,9 +35,9 @@ Inmuebles con su alquiler mensual y garantía.
 | Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
 |---|---|---|---|---|
 | `id` | INTEGER | Automático | Clave primaria | — |
-| `nombre` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí nombre» |
-| `direccion` | TEXT → `string \| null` | Texto | Opcional; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí direccion» |
-| `monto_mensual` | REAL → `number` | Numérico decimal | Obligatorio; Mayor a 0; Hasta 2 decimales | «Ingresá un monto mayor a 0» |
+| `nombre` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribe nombre» |
+| `direccion` | TEXT → `string \| null` | Texto | Opcional; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribe direccion» |
+| `monto_mensual` | REAL → `number` | Numérico decimal | Obligatorio; Mayor a 0; Hasta 2 decimales | «Ingresa un monto mayor a 0» |
 
 **Consultas base** (en `src/db/propiedades.ts`):
 
@@ -56,12 +56,14 @@ Quién ocupa cada propiedad, día de cobro y vigencia del contrato.
 | Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
 |---|---|---|---|---|
 | `id` | INTEGER | Automático | Clave primaria | — |
-| `propiedad_id` | INTEGER → `number \| null` | Selector de propiedades | Opcional; Debe existir en `propiedades` | «Elegí un registro» |
-| `nombre` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí nombre» |
+| `propiedad_id` | INTEGER → `number \| null` | Selector de propiedades | Opcional; Debe existir en `propiedades` | «Elige un registro» |
+| `nombre` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribe nombre» |
 | `telefono` | TEXT → `string \| null` | Teléfono | Opcional; Solo dígitos, 7 a 15 caracteres (se ignoran espacios y guiones) | «Teléfono no válido» |
-| `dia_cobro` | INTEGER → `number` | Numérico entero | Obligatorio; Entero mayor o igual a 0; Valor inicial `1` | «Ingresá un número entero» |
+| `dia_cobro` | INTEGER → `number` | Numérico entero | Obligatorio; Entero mayor o igual a 0; Valor inicial `1` | «Ingresa un número entero» |
 | `fecha_ingreso` | TEXT → `string \| null` | Fecha | Opcional; Fecha real en formato AAAA-MM-DD | «Fecha no válida» |
-| `garantia` | REAL → `number` | Numérico decimal | Obligatorio; Mayor o igual a 0; Hasta 2 decimales; Valor inicial `0` | «Ingresá un número válido» |
+| `garantia` | REAL → `number` | Numérico decimal | Obligatorio; Mayor o igual a 0; Hasta 2 decimales; Valor inicial `0` | «Ingresa un número válido» |
+| `fin_contrato` | TEXT → `string \| null` | Fecha | Opcional (nulo = indefinido); fecha real AAAA-MM-DD, igual o posterior a `fecha_ingreso`. Migración 2 | «Fecha no válida» |
+| `fecha_baja` | TEXT → `string \| null` | Automático (botón «Dar de baja») | Nulo = vigente; fecha real AAAA-MM-DD. Migración 2 | — |
 
 **Índices recomendados** (agregarlos en la migración si aún no existen):
 
@@ -75,10 +77,12 @@ CREATE INDEX IF NOT EXISTS idx_inquilinos_fecha_ingreso ON inquilinos(fecha_ingr
 ```ts
 listar(): Promise<Inquilino[]>            // SELECT * FROM inquilinos ORDER BY id DESC
 obtener(id: number): Promise<Inquilino | null>   // SELECT * FROM inquilinos WHERE id = ?
-crear(datos: NuevoInquilino): Promise<number>   // INSERT INTO inquilinos (propiedad_id, nombre, telefono, dia_cobro, fecha_ingreso, garantia) VALUES (?, ?, ?, ?, ?, ?)
-actualizar(id: number, datos: NuevoInquilino): Promise<void>   // UPDATE inquilinos SET propiedad_id = ?, nombre = ?, telefono = ?, dia_cobro = ?, fecha_ingreso = ?, garantia = ? WHERE id = ?
-eliminar(id: number): Promise<void>      // DELETE FROM inquilinos WHERE id = ?
-listarPorPropiedad(propiedad_id: number): Promise<Inquilino[]>   // WHERE propiedad_id = ?
+crear(datos: NuevoInquilino): Promise<number>   // INSERT INTO inquilinos (propiedad_id, nombre, telefono, dia_cobro, fecha_ingreso, garantia, fin_contrato) VALUES (?, ?, ?, ?, ?, ?, ?)
+actualizar(id: number, datos: NuevoInquilino): Promise<void>   // UPDATE inquilinos SET propiedad_id = ?, nombre = ?, telefono = ?, dia_cobro = ?, fecha_ingreso = ?, garantia = ?, fin_contrato = ? WHERE id = ?
+eliminar(id: number): Promise<void>      // solo si no tiene pagos (RN-08); si los tiene, lanza error y se usa darDeBaja
+darDeBaja(id: number, fecha: string): Promise<void>   // UPDATE inquilinos SET fecha_baja = ? WHERE id = ?
+vigentePorPropiedad(propiedad_id: number): Promise<Inquilino | null>   // WHERE propiedad_id = ? AND fecha_baja IS NULL (RN-01)
+listarPorPropiedad(propiedad_id: number): Promise<Inquilino[]>   // WHERE propiedad_id = ? (incluye bajas, para el historial)
 ```
 
 ### 3.3 `pagos`
@@ -88,11 +92,11 @@ Cada pago por período con su número de recibo.
 | Campo | Tipo SQL → TS | Control en formulario | Validación | Mensaje de error |
 |---|---|---|---|---|
 | `id` | INTEGER | Automático | Clave primaria | — |
-| `inquilino_id` | INTEGER → `number` | Selector de inquilinos | Obligatorio; Debe existir en `inquilinos` | «Elegí un registro» |
-| `periodo` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribí periodo» |
-| `monto` | REAL → `number` | Numérico decimal | Obligatorio; Mayor a 0; Hasta 2 decimales | «Ingresá un monto mayor a 0» |
+| `inquilino_id` | INTEGER → `number` | Selector de inquilinos | Obligatorio; Debe existir en `inquilinos` | «Elige un registro» |
+| `periodo` | TEXT → `string` | Texto | Obligatorio; Texto de 1 a 80 caracteres sin espacios sobrantes | «Escribe periodo» |
+| `monto` | REAL → `number` | Numérico decimal | Obligatorio; Mayor a 0; Hasta 2 decimales | «Ingresa un monto mayor a 0» |
 | `fecha` | TEXT → `string` | Fecha | Obligatorio; Fecha real en formato AAAA-MM-DD | «Fecha no válida» |
-| `recibo_nro` | INTEGER → `number \| null` | Numérico entero | Opcional; Entero mayor o igual a 0 | «Ingresá un número entero» |
+| `recibo_nro` | INTEGER → `number \| null` | Numérico entero | Opcional; Entero mayor o igual a 0 | «Ingresa un número entero» |
 
 **Índices recomendados** (agregarlos en la migración si aún no existen):
 
@@ -133,6 +137,8 @@ export interface Inquilino {
   dia_cobro: number;
   fecha_ingreso: string | null;
   garantia: number;
+  fin_contrato: string | null; // migración 2
+  fecha_baja: string | null; // migración 2
 }
 export type NuevoInquilino = Omit<Inquilino, 'id'>;
 
@@ -159,15 +165,29 @@ Migración 1 = esquema inicial (ya en `src/db/schema.ts`). Cada cambio posterior
 | Versión | Fase | Motivo |
 |---|---|---|
 | 2 | 2 | Fecha de fin de contrato para los avisos de vencimiento (nula si es indefinido). |
-| 3 | 5 | Plantilla de mensaje y preferencias de aviso. |
+| 3 | 3 | Proteger el historial: los pagos ya no se borran en cascada (RN-08). |
+| 4 | 5 | Ajustes: plantilla de mensaje y preferencias de aviso (el PIN va en `expo-secure-store`, no en SQLite). |
 
 **Migración 2** (fase 2)
 
 ```sql
 ALTER TABLE inquilinos ADD COLUMN fin_contrato TEXT;
+ALTER TABLE inquilinos ADD COLUMN fecha_baja TEXT;
+CREATE INDEX IF NOT EXISTS idx_inquilinos_propiedad_id ON inquilinos(propiedad_id);
 ```
 
-**Migración 3** (fase 5)
+**Migración 3** (fase 3). SQLite no cambia una clave foránea con `ALTER`; se recrea la tabla `pagos` copiando los datos:
+
+```sql
+CREATE TABLE pagos_nueva (id INTEGER PRIMARY KEY AUTOINCREMENT, inquilino_id INTEGER NOT NULL REFERENCES inquilinos(id) ON DELETE RESTRICT, periodo TEXT NOT NULL, monto REAL NOT NULL, fecha TEXT NOT NULL, recibo_nro INTEGER);
+INSERT INTO pagos_nueva SELECT * FROM pagos;
+DROP TABLE pagos;
+ALTER TABLE pagos_nueva RENAME TO pagos;
+CREATE UNIQUE INDEX idx_pagos_recibo_nro ON pagos(recibo_nro) WHERE recibo_nro IS NOT NULL;
+CREATE INDEX idx_pagos_inquilino_id ON pagos(inquilino_id);
+```
+
+**Migración 4** (fase 5)
 
 ```sql
 CREATE TABLE ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
@@ -183,12 +203,14 @@ CREATE TABLE pagos (id INTEGER PRIMARY KEY AUTOINCREMENT, inquilino_id INTEGER N
 
 ## 8. Reglas de integridad que NO delega a la base
 
-- **RN-01** Cada propiedad puede tener un solo inquilino vigente a la vez.
+- **RN-01** Cada propiedad puede tener un solo inquilino vigente a la vez (sin `fecha_baja`).
 - **RN-02** El período de un pago es un mes (formato AAAA-MM) y no puede registrarse dos veces completo.
 - **RN-03** Un pago puede ser parcial: el saldo del período queda pendiente hasta completar el monto mensual.
-- **RN-04** Un inquilino está moroso cuando pasó su día de cobro y el período actual no está completo.
+- **RN-04** Un inquilino está moroso cuando pasó su día de cobro y el período actual no está completo (contrato vencido con saldo sigue moroso; ver SPEC).
 - **RN-05** Los recibos se numeran de forma correlativa y no se reutilizan.
 - **RN-06** La garantía es informativa: se registra, no se descuenta automáticamente.
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
+- **RN-08** Un inquilino con pagos no se borra; se da de baja (`fecha_baja`).
+- **RN-09** Bloqueo local con PIN/biometría opcional; el PIN no se guarda en SQLite.
 
 Estas reglas se implementan en `src/lib/` como funciones puras y se prueban de forma automática (ver [PRUEBAS.md](PRUEBAS.md)).

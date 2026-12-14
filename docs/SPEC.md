@@ -28,10 +28,12 @@
 - Recibos numerados en PDF para compartir por WhatsApp.
 - Recordatorios de cobro y de vencimiento de contrato.
 - Resumen de ingresos por mes.
+- Bloqueo local opcional de la app con PIN o biometría (sin cuentas, sin servidor).
+- Interfaz moderna con NativeWind (Tailwind para React Native): pantalla de bloqueo/bienvenida e Inicio tipo panel.
 
 ### Fuera del MVP
 
-- Cuentas de usuario, inicio de sesión y multiusuario.
+- Cuentas de usuario, inicio de sesión con correo o redes (Google, Apple, etc.) y multiusuario. La pantalla de «login» del MVP es solo un bloqueo local; no hay registro ni recuperación de cuenta.
 - Servidor propio, nube o sincronización entre dispositivos.
 - Pagos en línea o pasarelas de cobro.
 - Publicación en App Store (iOS).
@@ -41,13 +43,15 @@
 
 Reglas que el código **debe** cumplir. Cada una se cubre con pruebas automáticas cuando es lógica pura.
 
-- **RN-01** Cada propiedad puede tener un solo inquilino vigente a la vez.
+- **RN-01** Cada propiedad puede tener un solo inquilino vigente a la vez. Vigente = sin `fecha_baja`.
 - **RN-02** El período de un pago es un mes (formato AAAA-MM) y no puede registrarse dos veces completo.
 - **RN-03** Un pago puede ser parcial: el saldo del período queda pendiente hasta completar el monto mensual.
-- **RN-04** Un inquilino está moroso cuando pasó su día de cobro y el período actual no está completo.
+- **RN-04** Un inquilino vigente está moroso cuando pasó su día de cobro y el período actual no está completo. Si el contrato ya venció (`fin_contrato` anterior a hoy) sigue contando como moroso mientras haya saldo, pero se marca «Contrato vencido». Un inquilino dado de baja no aparece en morosos.
 - **RN-05** Los recibos se numeran de forma correlativa y no se reutilizan.
 - **RN-06** La garantía es informativa: se registra, no se descuenta automáticamente.
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
+- **RN-08** Un inquilino con pagos no se borra: se da de baja (`fecha_baja`) y conserva su historial y recibos. Solo se puede borrar un inquilino sin pagos.
+- **RN-09** Si el bloqueo está activo, la app pide PIN o biometría al abrirse y al volver de segundo plano tras 1 minuto. El PIN se guarda cifrado en el dispositivo (`expo-secure-store`); si se olvida, solo se recupera reinstalando (se pierden los datos), y la app lo advierte al activarlo.
 
 ## 4. Historias de usuario y criterios de aceptación
 
@@ -170,7 +174,9 @@ Criterios comunes a toda historia:
 | Formulario de inquilino | Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato | Guardar |
 | Registrar pago | Período, monto, fecha, nota | Guardar y emitir recibo |
 | Morosos | Inquilinos atrasados con días de atraso y saldo | Cobrar por WhatsApp |
+| Bloqueo / Bienvenida | Logo, saludo y entrada por PIN o biometría (solo si está activado) | Entrar, usar biometría |
 | Resumen mensual | Cobrado vs esperado por mes | Cambiar mes, exportar |
+| Ajustes | Bloqueo con PIN, permisos de notificación, plantilla de mensaje | Activar/desactivar |
 
 **Navegación:** la pantalla de inicio es el punto de partida; desde ahí se llega a cada sección con un toque y se vuelve con el botón atrás. Las acciones frecuentes (nuevo registro) están siempre a la vista. La navegación se implementa con Expo Router (rutas por archivo en `app/`).
 
@@ -202,6 +208,8 @@ Quién ocupa cada propiedad, día de cobro y vigencia del contrato.
 | `dia_cobro` | INTEGER | Obligatorio; Por defecto 1 |
 | `fecha_ingreso` | TEXT | Opcional |
 | `garantia` | REAL | Obligatorio; Por defecto 0 |
+| `fin_contrato` | TEXT | Opcional (nulo = contrato indefinido); migración 2 |
+| `fecha_baja` | TEXT | Opcional (nulo = vigente); migración 2 |
 
 ### `pagos`
 
@@ -210,7 +218,7 @@ Cada pago por período con su número de recibo.
 | Campo | Tipo | Reglas |
 |---|---|---|
 | `id` | INTEGER | Clave primaria autoincremental |
-| `inquilino_id` | INTEGER | Obligatorio; Referencia a inquilinos (se borra en cascada) |
+| `inquilino_id` | INTEGER | Obligatorio; Referencia a inquilinos (sin borrado en cascada: `RESTRICT`, ver RN-08) |
 | `periodo` | TEXT | Obligatorio |
 | `monto` | REAL | Obligatorio |
 | `fecha` | TEXT | Obligatorio |
@@ -221,7 +229,9 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 ## 7. Casos borde a contemplar
 
 - Contrato sin fecha de fin (indefinido): no genera aviso de vencimiento.
-- Día de cobro 31 en meses cortos: se usa el último día del mes.
+- Día de cobro 31 en meses cortos: se usa el último día del mes (en febrero, 28 o 29).
+- Inquilino dado de baja y propiedad reasignada: el historial del anterior queda ligado a su `inquilino_id`; el historial de la propiedad muestra a ambos.
+- Contrato vencido con saldo: ver RN-04.
 - Pago adelantado de varios meses: se registra un pago por período.
 - Cambio de alquiler a mitad de contrato: aplica al próximo período.
 
@@ -230,7 +240,8 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 - **Offline total:** ninguna función del MVP requiere internet.
 - **Rendimiento:** la app abre en menos de 2 segundos; las listas responden de inmediato con cientos de registros (consultas con índices y listas virtualizadas).
 - **Privacidad:** los datos nunca salen del teléfono, salvo lo que el usuario comparte a propósito.
-- **Idioma y formato:** español de Bolivia, montos en bolivianos (Bs) con dos decimales, fechas día/mes/año.
+- **Interfaz:** NativeWind con tokens de color definidos en `tailwind.config.js` (ver [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md)); tema claro, modo oscuro opcional posterior al MVP.
+- **Idioma y formato:** español de Bolivia, tuteo neutro en todos los textos («Completa», «Ingresa»), montos en bolivianos (Bs) con dos decimales, fechas día/mes/año.
 - **Usabilidad:** botones grandes, formularios cortos y flujos de pocos toques; pensado para usarse de pie y con una mano.
 - **Accesibilidad básica:** contraste suficiente, etiquetas de accesibilidad en botones y tamaño de texto que respeta el ajuste del sistema.
 - **Calidad:** `npm run lint`, `npx tsc --noEmit` y `npm test` pasan en cada commit (CI en GitHub Actions).
@@ -243,6 +254,9 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 | `expo-notifications` | Recordatorios locales (programados en el teléfono, sin servidor) | Notificaciones |
 | `expo-print` | Generar PDF desde HTML | — |
 | `expo-sharing` | Compartir PDF, CSV o respaldos con otras apps | — |
+| `expo-local-authentication` | Biometría para el bloqueo local | Biometría (opcional) |
+| `expo-secure-store` | Guardar el PIN cifrado | — |
+| `nativewind` + `tailwindcss` | Estilos con clases Tailwind | — |
 
 ## 9. Riesgos y mitigaciones
 
@@ -250,6 +264,7 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 |---|---|
 | Reclamos sobre recibos | Numeración correlativa inmutable y reimpresión idéntica. |
 | Datos personales del inquilino | Todo queda en el teléfono; el PDF solo incluye lo necesario. |
+| Olvido del PIN | Advertencia al activarlo; el bloqueo es opcional y está desactivado por defecto. |
 | Cambios de esquema que rompan datos | Migraciones con `PRAGMA user_version`; nunca editar una migración publicada |
 | El alcance crece | Todo lo que no esté en la sección 2 va a «Después del MVP» en el [ROADMAP](ROADMAP.md) |
 
@@ -274,14 +289,14 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 
 | Situación | Mensaje |
 |---|---|
-| Campo obligatorio vacío | Completá este campo |
+| Campo obligatorio vacío | Completa este campo |
 | Número inválido | Ingresá un número válido |
 | Monto cero o negativo | El monto debe ser mayor a 0 |
 | Fecha inválida | Fecha no válida |
 | Guardado correcto | Guardado |
-| Error al guardar | No se pudo guardar. Intentá de nuevo |
+| Error al guardar | No se pudo guardar. Inténtalo de nuevo |
 | Confirmar borrado | ¿Borrar «{nombre}»? No se puede deshacer |
-| Lista vacía | Todavía no hay nada acá. Tocá «+» para empezar |
+| Lista vacía | Todavía no hay nada acá. Toca «+» para empezar |
 
 ## 13. Trazabilidad
 

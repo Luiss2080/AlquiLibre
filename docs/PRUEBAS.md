@@ -22,10 +22,12 @@ Crear un archivo `src/lib/<tema>.test.ts` por tema. Una prueba por regla como m�
 | RN-01 | Cada propiedad puede tener un solo inquilino vigente a la vez. | Unitaria o manual | Caso válido, caso inválido, límite |
 | RN-02 | El período de un pago es un mes (formato AAAA-MM) y no puede registrarse dos veces completo. | Unitaria (cálculo) | Valor típico, cero, redondeo a 2 decimales, valor grande |
 | RN-03 | Un pago puede ser parcial: el saldo del período queda pendiente hasta completar el monto mensual. | Unitaria (cálculo) | Valor típico, cero, redondeo a 2 decimales, valor grande |
-| RN-04 | Un inquilino está moroso cuando pasó su día de cobro y el período actual no está completo. | Unitaria (fechas) | Hoy, mañana, fin de mes, año bisiesto |
+| RN-04 | Un inquilino vigente está moroso cuando pasó su día de cobro y el período actual no está completo; contrato vencido con saldo sigue moroso; de baja no aparece. | Unitaria (fechas) | Al día, atrasado, parcial, sin pago, contrato vencido, de baja, día 31 en febrero |
 | RN-05 | Los recibos se numeran de forma correlativa y no se reutilizan. | Unitaria o manual | Caso válido, caso inválido, límite |
 | RN-06 | La garantía es informativa: se registra, no se descuenta automáticamente. | Unitaria (cálculo) | Valor típico, cero, redondeo a 2 decimales, valor grande |
 | RN-07 | El aviso de vencimiento de contrato se programa 30 y 7 días antes. | Unitaria (fechas) | Hoy, mañana, fin de mes, año bisiesto |
+| RN-08 | Un inquilino con pagos no se borra: se da de baja y conserva historial. | Unitaria o manual | Con pagos (rechaza borrar), sin pagos (borra), baja y reasignación |
+| RN-09 | Bloqueo local con PIN/biometría opcional; PIN fuera de SQLite. | Manual | Activar, PIN incorrecto, biometría cancelada, volver de segundo plano |
 
 ## 3. Casos manuales por historia
 
