@@ -17,7 +17,9 @@ export const MSG = {
 export function aNumero(texto: string): number {
   const t = texto.trim().replace(/\s/g, '');
   if (t === '') return NaN;
-  const normal = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t;
+  // Formato boliviano: punto de miles y coma decimal; "1.500" es mil quinientos.
+  const miles = /^\d{1,3}(\.\d{3})+$/.test(t);
+  const normal = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : miles ? t.replace(/\./g, '') : t;
   return /^-?\d+(\.\d+)?$/.test(normal) ? Number(normal) : NaN;
 }
 
