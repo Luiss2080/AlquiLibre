@@ -19,6 +19,7 @@ export default function RootLayout() {
         <Stack.Screen name="propiedad/[id]" options={{ headerShown: true }} />
         <Stack.Screen name="registrar-pago" options={{ headerShown: true }} />
         <Stack.Screen name="recibo/[id]" options={{ headerShown: true }} />
+        <Stack.Screen name="resumen-mensual" options={{ headerShown: true }} />
         <Stack.Screen name="morosos" options={{ headerShown: true }} />
       </Stack>
     </SQLiteProvider>

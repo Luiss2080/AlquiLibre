@@ -7,6 +7,7 @@ import { Boton } from '../src/components/Boton';
 import { Campo } from '../src/components/Campo';
 import { actualizarInquilino, crearInquilino, obtenerInquilino } from '../src/db/inquilinos';
 import type { NuevoInquilino } from '../src/db/tipos';
+import { reprogramarAvisos } from '../src/lib/notificaciones';
 import { hoyISO } from '../src/lib/format';
 import { validarInquilino, type Errores } from '../src/lib/validacion';
 
@@ -45,6 +46,7 @@ export default function FormularioInquilino() {
     try {
       if (editando === null) await crearInquilino(db, r.datos);
       else await actualizarInquilino(db, editando, r.datos);
+      await reprogramarAvisos(db);
       router.back();
     } catch (e) {
       Alert.alert('No se pudo guardar', e instanceof Error && e.message.startsWith('La propiedad') ? e.message : 'Inténtalo de nuevo');

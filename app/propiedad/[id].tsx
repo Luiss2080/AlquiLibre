@@ -11,6 +11,7 @@ import { listarPagosPorPropiedad, type PagoConInquilino } from '../../src/db/pag
 import { obtenerPropiedad } from '../../src/db/propiedades';
 import type { Inquilino, Propiedad } from '../../src/db/tipos';
 import { confirmar } from '../../src/lib/confirmar';
+import { reprogramarAvisos } from '../../src/lib/notificaciones';
 import { formatearMonto, hoyISO } from '../../src/lib/format';
 
 export default function DetallePropiedad() {
@@ -37,6 +38,7 @@ export default function DetallePropiedad() {
     confirmar(`¿Dar de baja a «${vigente.nombre}»?`, 'Se conserva su historial y la propiedad queda libre', 'Dar de baja', async () => {
       try {
         await darDeBaja(db, vigente.id, hoyISO());
+        await reprogramarAvisos(db);
         cargar();
       } catch {
         Alert.alert('Error', 'No se pudo guardar. Inténtalo de nuevo');

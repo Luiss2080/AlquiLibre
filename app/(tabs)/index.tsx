@@ -151,6 +151,7 @@ export default function Inicio() {
           <AccesoRapido icono="document-text" titulo="Ver recibos" subtitulo="PDF y WhatsApp" onPress={() => router.push('/propiedades')} />
         </View>
 
+        <Pressable onPress={() => router.push('/resumen-mensual')} accessibilityRole="button" accessibilityLabel="Abrir resumen mensual">
         <Tarjeta>
           <View className="flex-row items-center justify-between mb-2">
             <View className="flex-row items-center gap-2">
@@ -183,6 +184,7 @@ export default function Inicio() {
             ))}
           </View>
         </Tarjeta>
+        </Pressable>
 
         <Tarjeta>
           <View className="flex-row items-center gap-2 mb-1">

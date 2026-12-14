@@ -4,6 +4,8 @@ import { Redirect, Tabs, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { useSQLiteContext } from 'expo-sqlite';
+import { reprogramarAvisos } from '../../src/lib/notificaciones';
 import { iniciarSesion, usuarioActual } from '../../src/estado-bloqueo';
 import { sesionRecordada } from '../../src/lib/cuenta';
 import { colores } from '../../src/theme';
@@ -18,6 +20,7 @@ const ICONOS = {
 
 export default function TabsLayout() {
   const router = useRouter();
+  const db = useSQLiteContext();
   const [revisado, setRevisado] = useState(usuarioActual() !== null);
   const [autenticado, setAutenticado] = useState(usuarioActual() !== null);
 
@@ -31,6 +34,10 @@ export default function TabsLayout() {
       setRevisado(true);
     });
   }, [autenticado]);
+
+  useEffect(() => {
+    if (autenticado) reprogramarAvisos(db);
+  }, [autenticado, db]);
 
   if (!revisado) return null;
   if (!autenticado) return <Redirect href="/bloqueo" />;
