@@ -17,7 +17,7 @@ export function AccesoRapido({ icono, titulo, subtitulo, onPress }: Props) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${titulo}. ${subtitulo}`}
-      className="flex-1 bg-white rounded-2xl p-3 items-center gap-1 shadow-sm elevation-2 active:opacity-80"
+      className="flex-1 bg-white rounded-2xl py-3 px-1 items-center gap-0.5 shadow-md active:opacity-80"
     >
       <LinearGradient
         colors={[colores.primario, colores.secundario]}
@@ -25,8 +25,8 @@ export function AccesoRapido({ icono, titulo, subtitulo, onPress }: Props) {
       >
         <Ionicons name={icono} size={24} color={colores.blanco} />
       </LinearGradient>
-      <Text className="text-ink font-bold text-sm text-center">{titulo}</Text>
-      <Text className="text-slate-500 text-xs text-center">{subtitulo}</Text>
+      <Text className="text-ink font-bold text-[13px] text-center">{titulo}</Text>
+      <Text className="text-slate-500 text-[11px] text-center">{subtitulo}</Text>
     </Pressable>
   );
 }

@@ -1,4 +1,4 @@
-import { diaDeCobro, estadoCobro, periodoDe, saldoPeriodo, validarPago } from '../pagos';
+import { diaDeCobro, diasParaVencer, estadoCobro, periodoDe, saldoPeriodo, validarPago } from '../pagos';
 
 const base = { montoMensual: 500, diaCobro: 5, fechaIngreso: '2026-01-01', finContrato: null, fechaBaja: null, pagosPeriodo: [] };
 const dia = (d: number) => new Date(2026, 11, d); // diciembre 2026
@@ -77,5 +77,14 @@ describe('validarPago (RN-02)', () => {
     expect(validarPago({ ...ok, monto: '0' }).ok).toBe(false);
     expect(validarPago({ ...ok, periodo: '2026-13' }).ok).toBe(false);
     expect(validarPago({ ...ok, fecha: '2026-02-30' }).ok).toBe(false);
+  });
+});
+
+describe('diasParaVencer', () => {
+  it('cuenta días, 0 el mismo día, negativo si venció y null si es indefinido', () => {
+    expect(diasParaVencer('2026-12-16', dia(13))).toBe(3);
+    expect(diasParaVencer('2026-12-13', dia(13))).toBe(0);
+    expect(diasParaVencer('2026-12-01', dia(13))).toBe(-12);
+    expect(diasParaVencer(null, dia(13))).toBeNull();
   });
 });

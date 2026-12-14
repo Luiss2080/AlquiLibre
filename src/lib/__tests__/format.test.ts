@@ -16,3 +16,12 @@ describe('hoyISO', () => {
     expect(hoyISO(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });
+
+import { formatearMontoCorto } from '../format';
+
+describe('formatearMontoCorto', () => {
+  it('omite los decimales cuando son cero', () => {
+    expect(formatearMontoCorto(4850)).toBe('Bs 4.850');
+    expect(formatearMontoCorto(4850.5)).toBe('Bs 4.850,50');
+  });
+});

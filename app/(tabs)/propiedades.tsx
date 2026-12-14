@@ -3,8 +3,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cabecera } from '../../src/components/Cabecera';
 import { Chip } from '../../src/components/Chip';
 import { EstadoVacio } from '../../src/components/EstadoVacio';
 import { Fab } from '../../src/components/Fab';
@@ -16,7 +16,6 @@ import { colores } from '../../src/theme';
 export default function Propiedades() {
   const db = useSQLiteContext();
   const router = useRouter();
-  const { top } = useSafeAreaInsets();
   const [lista, setLista] = useState<PropiedadConEstado[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -27,9 +26,7 @@ export default function Propiedades() {
 
   return (
     <View className="flex-1 bg-surface">
-      <Text className="text-ink text-2xl font-bold px-4 pb-2" style={{ paddingTop: top + 16 }}>
-        Propiedades
-      </Text>
+      <Cabecera titulo="Propiedades" subtitulo={lista ? `${lista.length} registradas · ${lista.filter((p) => p.inquilino_vigente).length} ocupadas` : undefined} />
       {error ? (
         <EstadoVacio icono="alert-circle" mensaje="No se pudo cargar. Inténtalo de nuevo" accion="Reintentar" onAccion={() => { setError(false); cargar(); }} />
       ) : lista === null ? null : lista.length === 0 ? (
@@ -38,7 +35,7 @@ export default function Propiedades() {
         <FlatList
           data={lista}
           keyExtractor={(p) => String(p.id)}
-          contentContainerClassName="px-4 gap-3 pb-40"
+          contentContainerClassName="p-4 gap-3 pb-40"
           renderItem={({ item }) => (
             <Pressable
               onPress={() => router.push({ pathname: '/propiedad/[id]', params: { id: item.id } })}

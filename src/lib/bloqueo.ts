@@ -9,7 +9,11 @@ export function pinValido(pin: string): boolean {
 }
 
 export async function hayPin(): Promise<boolean> {
-  return (await SecureStore.getItemAsync(CLAVE_PIN)) !== null;
+  try {
+    return (await SecureStore.getItemAsync(CLAVE_PIN)) !== null;
+  } catch {
+    return false; // sin almacén seguro (p. ej. navegador): sin bloqueo
+  }
 }
 
 export async function guardarPin(pin: string): Promise<void> {

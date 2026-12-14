@@ -3,8 +3,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Cabecera } from '../../src/components/Cabecera';
 import { EstadoVacio } from '../../src/components/EstadoVacio';
 import { Tarjeta } from '../../src/components/Tarjeta';
 import { listarInquilinosVigentes } from '../../src/db/inquilinos';
@@ -15,7 +15,6 @@ type Fila = Awaited<ReturnType<typeof listarInquilinosVigentes>>[number];
 export default function Inquilinos() {
   const db = useSQLiteContext();
   const router = useRouter();
-  const { top } = useSafeAreaInsets();
   const [lista, setLista] = useState<Fila[] | null>(null);
 
   useFocusEffect(
@@ -26,16 +25,14 @@ export default function Inquilinos() {
 
   return (
     <View className="flex-1 bg-surface">
-      <Text className="text-ink text-2xl font-bold px-4 pb-2" style={{ paddingTop: top + 16 }}>
-        Inquilinos
-      </Text>
+      <Cabecera titulo="Inquilinos" subtitulo={lista ? `${lista.length} vigentes` : undefined} />
       {lista === null ? null : lista.length === 0 ? (
         <EstadoVacio icono="people" mensaje="Todavía no hay inquilinos. Asigna uno desde una propiedad" accion="Ir a propiedades" onAccion={() => router.push('/propiedades')} />
       ) : (
         <FlatList
           data={lista}
           keyExtractor={(i) => String(i.id)}
-          contentContainerClassName="px-4 gap-3 pb-40"
+          contentContainerClassName="p-4 gap-3 pb-40"
           renderItem={({ item }) => (
             <Pressable
               onPress={() => item.propiedad_id && router.push({ pathname: '/propiedad/[id]', params: { id: item.propiedad_id } })}

@@ -39,6 +39,15 @@ export interface EstadoCobro {
   contratoVencido: boolean;
 }
 
+/** Días hasta el fin de contrato (negativo si ya venció); null si es indefinido. */
+export function diasParaVencer(finContrato: string | null, hoy: Date = new Date()): number | null {
+  if (finContrato === null) return null;
+  const [a, m, d] = finContrato.split('-').map(Number);
+  const fin = new Date(a, m - 1, d).getTime();
+  const base = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
+  return Math.round((fin - base) / 86400000);
+}
+
 const aISO = (f: Date) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
 const inicioDia = (f: Date) => new Date(f.getFullYear(), f.getMonth(), f.getDate());
 

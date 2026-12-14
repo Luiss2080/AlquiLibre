@@ -12,6 +12,7 @@ export interface Cobro extends EstadoCobro {
   propiedad: string;
   montoMensual: number;
   diaCobro: number;
+  finContrato: string | null;
 }
 
 export async function pagosDePeriodo(db: SQLiteDatabase, inquilinoId: number, periodo: string): Promise<Pago[]> {
@@ -86,6 +87,7 @@ export async function listarCobros(db: SQLiteDatabase, hoy: Date = new Date()): 
     propiedad: f.propiedad,
     montoMensual: f.monto_mensual,
     diaCobro: f.dia_cobro,
+    finContrato: f.fin_contrato,
   }));
 }
 

@@ -12,3 +12,9 @@ export function hoyISO(fecha: Date = new Date()): string {
   const dia = String(fecha.getDate()).padStart(2, '0');
   return `${fecha.getFullYear()}-${mes}-${dia}`;
 }
+
+/** Como formatearMonto pero sin ",00" cuando es entero: 4850 -> "Bs 4.850". */
+export function formatearMontoCorto(valor: number): string {
+  const completo = formatearMonto(valor);
+  return completo.endsWith(',00') ? completo.slice(0, -3) : completo;
+}

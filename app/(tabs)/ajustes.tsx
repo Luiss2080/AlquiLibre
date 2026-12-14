@@ -1,15 +1,18 @@
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { Pantalla } from '../../src/components/Pantalla';
+import { Cabecera } from '../../src/components/Cabecera';
 import { Tarjeta } from '../../src/components/Tarjeta';
 
 export default function Ajustes() {
   return (
-    <Pantalla>
-      <Text className="text-ink text-2xl font-bold pt-8">Ajustes</Text>
-      <Tarjeta>
-        <Text className="text-slate-500">Próximamente en la siguiente fase.</Text>
-      </Tarjeta>
-    </Pantalla>
+    <View className="flex-1 bg-surface">
+      <Cabecera titulo="Ajustes" subtitulo="Bloqueo, avisos y mensajes" />
+      <View className="p-4 gap-3">
+        <Tarjeta>
+          <Text className="text-ink font-bold text-base">Próximamente</Text>
+          <Text className="text-slate-500 mt-1">Aquí podrás activar el PIN, los avisos de cobro y la plantilla de mensaje.</Text>
+        </Tarjeta>
+      </View>
+    </View>
   );
 }
