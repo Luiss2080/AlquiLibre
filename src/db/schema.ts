@@ -16,6 +16,8 @@ ALTER TABLE pagos_nueva RENAME TO pagos;
 CREATE UNIQUE INDEX idx_pagos_recibo_nro ON pagos(recibo_nro) WHERE recibo_nro IS NOT NULL;
 CREATE INDEX idx_pagos_inquilino_id ON pagos(inquilino_id);
 CREATE INDEX idx_pagos_periodo ON pagos(periodo);`,
+  // 4 (fase 5): ajustes (plantilla de mensaje y preferencias de aviso).
+  `CREATE TABLE ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);`,
 ];
 
 export const TABLAS = ['propiedades', 'inquilinos', 'pagos'] as const;
