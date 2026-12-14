@@ -8,6 +8,14 @@ CREATE TABLE pagos (id INTEGER PRIMARY KEY AUTOINCREMENT, inquilino_id INTEGER N
   `ALTER TABLE inquilinos ADD COLUMN fin_contrato TEXT;
 ALTER TABLE inquilinos ADD COLUMN fecha_baja TEXT;
 CREATE INDEX IF NOT EXISTS idx_inquilinos_propiedad_id ON inquilinos(propiedad_id);`,
+  // 3 (fase 3): los pagos ya no se borran en cascada (RN-08); recibo_nro único.
+  `CREATE TABLE pagos_nueva (id INTEGER PRIMARY KEY AUTOINCREMENT, inquilino_id INTEGER NOT NULL REFERENCES inquilinos(id) ON DELETE RESTRICT, periodo TEXT NOT NULL, monto REAL NOT NULL, fecha TEXT NOT NULL, recibo_nro INTEGER);
+INSERT INTO pagos_nueva SELECT id, inquilino_id, periodo, monto, fecha, recibo_nro FROM pagos;
+DROP TABLE pagos;
+ALTER TABLE pagos_nueva RENAME TO pagos;
+CREATE UNIQUE INDEX idx_pagos_recibo_nro ON pagos(recibo_nro) WHERE recibo_nro IS NOT NULL;
+CREATE INDEX idx_pagos_inquilino_id ON pagos(inquilino_id);
+CREATE INDEX idx_pagos_periodo ON pagos(periodo);`,
 ];
 
 export const TABLAS = ['propiedades', 'inquilinos', 'pagos'] as const;
