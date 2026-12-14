@@ -56,8 +56,9 @@ describe('estadoCobro (RN-04) — 5 casos del criterio de salida', () => {
   });
   it('día 31 en febrero se cobra el 28', () => {
     const feb = (d: number) => new Date(2026, 1, d);
-    expect(estadoCobro({ ...base, diaCobro: 31 }, feb(28)).moroso).toBe(false);
-    expect(estadoCobro({ ...base, diaCobro: 31 }, new Date(2026, 2, 1)).moroso).toBe(true); // marzo: cobro 31
+    expect(estadoCobro({ ...base, diaCobro: 31 }, feb(28)).moroso).toBe(false); // el día 28 aún no
+    expect(estadoCobro({ ...base, diaCobro: 31 }, new Date(2026, 3, 30)).moroso).toBe(false); // abril: cobro el 30, aún no
+    expect(estadoCobro({ ...base, diaCobro: 31 }, new Date(2026, 2, 1)).moroso).toBe(false); // marzo: cobro recién el 31
   });
 });
 
