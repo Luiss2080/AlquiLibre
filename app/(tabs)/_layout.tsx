@@ -1,37 +1,45 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect, Tabs } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Redirect, Tabs, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { hayPin } from '../../src/lib/bloqueo';
-import { estaDesbloqueado } from '../../src/estado-bloqueo';
+import { iniciarSesion, usuarioActual } from '../../src/estado-bloqueo';
+import { sesionRecordada } from '../../src/lib/cuenta';
 import { colores } from '../../src/theme';
 
 const ICONOS = {
   index: ['home', 'Inicio'],
   propiedades: ['business', 'Propiedades'],
+  cobrar: ['cash', 'Cobrar'],
   inquilinos: ['people', 'Inquilinos'],
   ajustes: ['settings', 'Ajustes'],
 } as const;
 
 export default function TabsLayout() {
-  const [revisado, setRevisado] = useState(false);
-  const [debeBloquear, setDebeBloquear] = useState(false);
+  const router = useRouter();
+  const [revisado, setRevisado] = useState(usuarioActual() !== null);
+  const [autenticado, setAutenticado] = useState(usuarioActual() !== null);
 
   useEffect(() => {
-    hayPin().then((tiene) => {
-      setDebeBloquear(tiene && !estaDesbloqueado());
+    if (autenticado) return;
+    sesionRecordada().then((u) => {
+      if (u) {
+        iniciarSesion(u);
+        setAutenticado(true);
+      }
       setRevisado(true);
     });
-  }, []);
+  }, [autenticado]);
 
   if (!revisado) return null;
-  if (debeBloquear) return <Redirect href="/bloqueo" />;
+  if (!autenticado) return <Redirect href="/bloqueo" />;
 
   return (
     <Tabs
       screenOptions={({ route }) => {
         const [icono, titulo] = ICONOS[route.name as keyof typeof ICONOS];
+        const central = route.name === 'cobrar';
         return {
           headerShown: false,
           title: titulo,
@@ -50,16 +58,33 @@ export default function TabsLayout() {
             borderTopWidth: 0,
             elevation: 8,
           },
-          tabBarIcon: ({ color, focused }) => (
-            <View style={{ width: 58, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? colores.primario : 'transparent' }}>
-              <Ionicons name={icono} size={21} color={color as string} />
-            </View>
-          ),
+          tabBarIcon: ({ color, focused }) =>
+            central ? (
+              <LinearGradient
+                colors={[colores.primario, colores.secundario]}
+                style={{ width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', marginTop: -30, borderWidth: 4, borderColor: colores.fondo }}
+              >
+                <Ionicons name={icono} size={28} color={colores.blanco} />
+              </LinearGradient>
+            ) : (
+              <View style={{ width: 58, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? colores.primario : 'transparent' }}>
+                <Ionicons name={icono} size={21} color={color as string} />
+              </View>
+            ),
         };
       }}
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="propiedades" />
+      <Tabs.Screen
+        name="cobrar"
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault();
+            router.push('/registrar-pago');
+          },
+        }}
+      />
       <Tabs.Screen name="inquilinos" />
       <Tabs.Screen name="ajustes" />
     </Tabs>

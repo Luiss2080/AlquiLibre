@@ -182,3 +182,20 @@ export async function datosDeRecibo(db: SQLiteDatabase, pagoId: number): Promise
     saldoPendiente: Math.max(0, Math.round(((f.monto_mensual ?? 0) - (pagado?.t ?? 0)) * 100) / 100),
   };
 }
+
+export interface Estadisticas {
+  pagosDelMes: number;
+  recibosEmitidos: number;
+  propiedades: number;
+  ocupadas: number;
+}
+
+export async function estadisticas(db: SQLiteDatabase, hoy: Date = new Date()): Promise<Estadisticas> {
+  const uno = async (sql: string, ...p: (string | number)[]) => (await db.getFirstAsync<{ n: number }>(sql, ...p))?.n ?? 0;
+  return {
+    pagosDelMes: await uno('SELECT COUNT(*) AS n FROM pagos WHERE periodo = ?', periodoDe(hoy)),
+    recibosEmitidos: await uno('SELECT COUNT(*) AS n FROM pagos WHERE recibo_nro IS NOT NULL'),
+    propiedades: await uno('SELECT COUNT(*) AS n FROM propiedades'),
+    ocupadas: await uno('SELECT COUNT(DISTINCT propiedad_id) AS n FROM inquilinos WHERE fecha_baja IS NULL AND propiedad_id IS NOT NULL'),
+  };
+}

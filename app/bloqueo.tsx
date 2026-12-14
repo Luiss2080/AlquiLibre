@@ -1,15 +1,15 @@
 import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Alert, Image, ImageBackground, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Alert, Image, ImageBackground, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { REDES } from '../src/config/redes';
 import { iniciarSesion } from '../src/estado-bloqueo';
 import { crearCuenta, hayCuenta, recordarSesion, restablecerCuenta, validarCredenciales, verificarCuenta, type ErroresCuenta } from '../src/lib/cuenta';
-import { NOMBRE, colores } from '../src/theme';
+import { colores } from '../src/theme';
 
-function CampoLogin({ icono, error, ...props }: { icono: keyof typeof Ionicons.glyphMap; error?: string } & React.ComponentProps<typeof TextInput>) {
+function CampoLogin({ icono, error, children, ...props }: { icono: keyof typeof Ionicons.glyphMap; error?: string; children?: ReactNode } & TextInputProps) {
   return (
     <View className="gap-1">
       <View className={`flex-row items-center bg-slate-100 rounded-full h-14 pl-2 pr-4 border ${error ? 'border-red-500' : 'border-transparent'}`}>
@@ -17,7 +17,7 @@ function CampoLogin({ icono, error, ...props }: { icono: keyof typeof Ionicons.g
           <Ionicons name={icono} size={20} color={colores.secundario} />
         </View>
         <TextInput placeholderTextColor="#64748b" className="flex-1 text-ink text-base" autoCapitalize="none" autoCorrect={false} {...props} />
-        {props.children}
+        {children}
       </View>
       {error ? <Text className="text-red-600 text-sm ml-4">{error}</Text> : null}
     </View>
@@ -165,9 +165,10 @@ export default function Login() {
             ))}
           </View>
 
-          {existe ? null : null}
-          {!creando ? null : existe ? (
-            <Pressable onPress={() => setCreando(false)}><Text className="text-center text-slate-500">¿Ya tienes cuenta? <Text className="text-brand-600 font-bold">Iniciar sesión</Text></Text></Pressable>
+          {creando && existe ? (
+            <Pressable onPress={() => setCreando(false)} accessibilityRole="button">
+              <Text className="text-center text-slate-500">¿Ya tienes cuenta? <Text className="text-brand-600 font-bold">Iniciar sesión</Text></Text>
+            </Pressable>
           ) : null}
         </View>
       </ScrollView>

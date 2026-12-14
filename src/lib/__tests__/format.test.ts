@@ -1,4 +1,4 @@
-import { formatearMonto, hoyISO } from '../format';
+import { formatearMonto, formatearMontoCorto, hoyISO } from '../format';
 
 describe('formatearMonto', () => {
   it('usa punto para miles y coma para decimales', () => {
@@ -17,7 +17,6 @@ describe('hoyISO', () => {
   });
 });
 
-import { formatearMontoCorto } from '../format';
 
 describe('formatearMontoCorto', () => {
   it('omite los decimales cuando son cero', () => {

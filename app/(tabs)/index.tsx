@@ -10,9 +10,9 @@ import { AccesoRapido } from '../../src/components/AccesoRapido';
 import { Chip } from '../../src/components/Chip';
 import { EstadoVacio } from '../../src/components/EstadoVacio';
 import { Tarjeta } from '../../src/components/Tarjeta';
-import { listarCobros, listarUltimosPagos, resumenDelMes, type Cobro, type ResumenMes } from '../../src/db/pagos';
-import { marcarDesbloqueado } from '../../src/estado-bloqueo';
-import { hayPin } from '../../src/lib/bloqueo';
+import { estadisticas, listarCobros, listarUltimosPagos, resumenDelMes, type Estadisticas, type Cobro, type ResumenMes } from '../../src/db/pagos';
+import { cerrarSesionLocal, usuarioActual } from '../../src/estado-bloqueo';
+import { recordarSesion } from '../../src/lib/cuenta';
 import { formatearMontoCorto } from '../../src/lib/format';
 import { diasParaVencer } from '../../src/lib/pagos';
 import { nombreMes, saludoPorHora } from '../../src/lib/saludo';
@@ -47,7 +47,8 @@ export default function Inicio() {
   const [resumen, setResumen] = useState<ResumenMes>({ cobrado: 0, esperado: 0, pendiente: 0, morosos: 0 });
   const [ultimos, setUltimos] = useState<Pago[]>([]);
   const [vencimientos, setVencimientos] = useState<Cobro[]>([]);
-  const [conPin, setConPin] = useState(false);
+  const [stats, setStats] = useState<Estadisticas>({ pagosDelMes: 0, recibosEmitidos: 0, propiedades: 0, ocupadas: 0 });
+  const usuario = usuarioActual() ?? 'Propietario';
 
   const cargar = useCallback(() => {
     const hoy = new Date();
@@ -64,15 +65,16 @@ export default function Inicio() {
           .slice(0, 3),
       ),
     );
-    hayPin().then(setConPin);
+    estadisticas(db).then(setStats);
   }, [db]);
   useFocusEffect(cargar);
 
   const { cobrado, pendiente, morosos, esperado } = resumen;
   const avance = esperado > 0 ? Math.min(100, Math.round((cobrado / esperado) * 100)) : 0;
 
-  function bloquear() {
-    marcarDesbloqueado(false);
+  async function salir() {
+    await recordarSesion(false, '');
+    cerrarSesionLocal();
     router.replace('/bloqueo');
   }
 
@@ -94,21 +96,19 @@ export default function Inicio() {
               <Pressable onPress={cargar} accessibilityRole="button" accessibilityLabel="Actualizar" className={botonCabecera}>
                 <Ionicons name="refresh" size={20} color={colores.blanco} />
               </Pressable>
-              {conPin ? (
-                <Pressable onPress={bloquear} accessibilityRole="button" accessibilityLabel="Bloquear la app" className={botonCabecera}>
-                  <Ionicons name="lock-closed" size={20} color={colores.blanco} />
-                </Pressable>
-              ) : null}
+              <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel="Cerrar sesión" className={botonCabecera}>
+                <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
+              </Pressable>
             </View>
           </View>
           <View className="flex-row items-center gap-3 mt-3">
-            <View className="w-12 h-12 rounded-full bg-white items-center justify-center">
-              <Ionicons name="person" size={24} color={colores.profundo} />
+            <View className="w-12 h-12 rounded-full bg-white/15 border border-white/60 items-center justify-center">
+              <Text className="text-white text-xl font-bold">{usuario.charAt(0).toUpperCase()}</Text>
             </View>
             <View>
-              <Text className="text-blue-100 text-sm">{saludoPorHora(ahora.getHours())}</Text>
+              <Text className="text-blue-100 text-sm">{saludoPorHora(ahora.getHours())} · @{usuario}</Text>
               <View className="flex-row items-center gap-1">
-                <Text className="text-white text-2xl font-bold">Propietario</Text>
+                <Text className="text-white text-2xl font-bold">{usuario}</Text>
                 <Ionicons name="checkmark-circle" size={18} color="#34d399" />
               </View>
             </View>
@@ -150,6 +150,39 @@ export default function Inicio() {
           <AccesoRapido icono="person-add" titulo="Nuevo inquilino" subtitulo="Agregar contrato" onPress={() => router.push('/inquilinos')} />
           <AccesoRapido icono="document-text" titulo="Ver recibos" subtitulo="PDF y WhatsApp" onPress={() => router.push('/propiedades')} />
         </View>
+
+        <Tarjeta>
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center gap-2">
+              <View className="w-10 h-10 rounded-xl bg-brand-600 items-center justify-center">
+                <Ionicons name="pulse" size={22} color={colores.blanco} />
+              </View>
+              <View>
+                <Text className="text-ink text-lg font-bold">Tu actividad</Text>
+                <Text className="text-slate-500 text-xs">Cómo vas este mes</Text>
+              </View>
+            </View>
+            <Chip tono="exito" texto={`Cobrado ${avance}%`} />
+          </View>
+          <View className="flex-row flex-wrap">
+            {[
+              ['receipt', String(stats.pagosDelMes), 'pagos este mes'],
+              ['document-text', String(stats.recibosEmitidos), 'recibos emitidos'],
+              ['business', `${stats.ocupadas}/${stats.propiedades}`, 'propiedades ocupadas'],
+              ['alert-circle', String(morosos), 'morosos'],
+            ].map(([icono, valor, etiqueta]) => (
+              <View key={etiqueta} className="w-1/2 flex-row items-center gap-2 py-2">
+                <View className="w-10 h-10 rounded-xl bg-brand-800 items-center justify-center">
+                  <Ionicons name={icono as keyof typeof Ionicons.glyphMap} size={20} color={colores.blanco} />
+                </View>
+                <View>
+                  <Text className="text-ink text-lg font-extrabold">{valor}</Text>
+                  <Text className="text-slate-500 text-xs">{etiqueta}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </Tarjeta>
 
         <Tarjeta>
           <View className="flex-row items-center gap-2 mb-1">
