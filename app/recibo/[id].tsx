@@ -61,7 +61,7 @@ export default function Recibo() {
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-4 gap-4">
       <Stack.Screen options={{ title: `Recibo ${formatearNumeroRecibo(d.numero)}` }} />
-      <Tarjeta>
+      <Tarjeta decorada>
         <Text className="text-brand-800 text-lg font-extrabold">{formatearNumeroRecibo(d.numero)}</Text>
         {fila('Fecha', fechaLegible(d.fecha))}
         {fila('Inquilino', d.inquilino)}

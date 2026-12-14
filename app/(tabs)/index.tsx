@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Image, ImageBackground, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FondoIlustrado } from '../../src/components/Cabecera';
 import { AccesoRapido } from '../../src/components/AccesoRapido';
 import { Chip } from '../../src/components/Chip';
 import { EstadoVacio } from '../../src/components/EstadoVacio';
@@ -82,11 +82,8 @@ export default function Inicio() {
 
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="pb-28">
-      <ImageBackground source={require('../../assets/images/login-hero.png')} resizeMode="cover" style={{ overflow: 'hidden' }}>
-        <LinearGradient
-          colors={['rgba(30,58,138,0.97)', 'rgba(37,99,235,0.88)', 'rgba(14,165,233,0.72)']}
-          style={{ paddingTop: top + 10, paddingHorizontal: 16, paddingBottom: 48 }}
-        >
+      <FondoIlustrado alto={top + 190}>
+        <View style={{ paddingTop: top + 10, paddingHorizontal: 16 }}>
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               <Image source={require('../../assets/images/app-icon.png')} style={{ width: 28, height: 28, borderRadius: 8 }} accessibilityLabel="Logo" />
@@ -113,11 +110,11 @@ export default function Inicio() {
               </View>
             </View>
           </View>
-        </LinearGradient>
-      </ImageBackground>
+        </View>
+      </FondoIlustrado>
 
-      <View className="px-3 -mt-8 gap-3">
-        <Tarjeta className="gap-3">
+      <View className="px-3 -mt-10 gap-3">
+        <Tarjeta decorada className="gap-3">
           <View className="flex-row items-center gap-3">
             <Image source={require('../../assets/images/app-icon.png')} style={{ width: 52, height: 52, borderRadius: 14 }} accessibilityLabel="Logo" />
             <View className="w-px h-12 bg-slate-200" />
@@ -132,9 +129,9 @@ export default function Inicio() {
             </View>
           </View>
           <View className="flex-row gap-2 flex-wrap">
-            <Chip tono="aviso" texto={`Pendiente: ${formatearMontoCorto(pendiente)}`} />
+            <Chip tono="aviso" icono="time-outline" texto={`Pendiente: ${formatearMontoCorto(pendiente)}`} />
             <Pressable onPress={() => router.push('/morosos')} accessibilityRole="button" accessibilityLabel={`Ver morosos: ${morosos}`}>
-              <Chip tono="peligro" texto={`Morosos: ${morosos}`} />
+              <Chip tono="peligro" icono="warning-outline" texto={`Morosos: ${morosos}`} />
             </Pressable>
           </View>
           <View className="flex-row items-center gap-3">

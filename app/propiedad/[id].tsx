@@ -51,7 +51,7 @@ export default function DetallePropiedad() {
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-4 gap-4 pb-10">
       <Stack.Screen options={{ title: propiedad.nombre }} />
-      <Tarjeta className="gap-1">
+      <Tarjeta decorada className="gap-1">
         <View className="flex-row justify-between items-center">
           <Text className="text-ink text-xl font-bold">{propiedad.nombre}</Text>
           <Chip tono={vigente ? 'exito' : 'aviso'} texto={vigente ? 'Ocupada' : 'Libre'} />
