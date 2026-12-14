@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-
-import { colores } from '../theme';
+import { ScrollView } from 'react-native';
 
 export function Pantalla({ children }: { children: ReactNode }) {
   return (
-    <ScrollView style={estilos.fondo} contentContainerStyle={estilos.contenido}>
+    <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-4 gap-3 pb-28">
       {children}
     </ScrollView>
   );
 }
-
-const estilos = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: colores.fondo },
-  contenido: { padding: 16, gap: 12 },
-});
