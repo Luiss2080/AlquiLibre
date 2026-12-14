@@ -23,6 +23,10 @@
 
 > Sin servidores, sin suscripciones y sin servicios de pago: todos los datos viven en el dispositivo (SQLite).
 
+## 🖼️ Diseño
+
+Maquetas de referencia (no son capturas reales): [Login](docs/assets/mockups/login.png) · [Inicio](docs/assets/mockups/inicio.png). Prompts en [PROMPTS-IMAGENES.md](docs/PROMPTS-IMAGENES.md).
+
 ## 🧰 Stack
 
 | Capa | Tecnología |

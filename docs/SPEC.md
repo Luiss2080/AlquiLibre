@@ -273,7 +273,7 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 - [ ] Todas las reglas de negocio de la sección 3 tienen pruebas o verificación manual.
 - [ ] Probado en un teléfono Android real, en modo avión.
 - [ ] APK generado con `npm run build:apk` e instalado en un teléfono limpio.
-- [ ] README con capturas de pantalla y CHANGELOG actualizado.
+- [x] CHANGELOG actualizado (README con capturas reales pendiente: tomarlas desde el teléfono).
 - [ ] Release v1.0.0 publicado con el APK adjunto.
 
 ## 11. Glosario

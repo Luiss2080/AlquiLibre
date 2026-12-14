@@ -4,6 +4,10 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-13
+
+Primera versión del MVP: propiedades, inquilinos, pagos y morosos, recibos en PDF, recordatorios y resumen mensual, todo sin conexión.
+
 ### Agregado
 - Estructura inicial del repositorio: licencia MIT, guía de contribución, código de conducta, política de seguridad, soporte, plantillas de issues y pull requests, CI y Dependabot.
 - Proyecto Expo (TypeScript) con Expo Router, SQLite local con migraciones, tema, utilidades de formato y CSV, y pruebas.
