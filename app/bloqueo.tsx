@@ -2,7 +2,7 @@ import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, Image, ImageBackground, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { REDES } from '../src/config/redes';
 import { iniciarSesion } from '../src/estado-bloqueo';
@@ -90,15 +90,18 @@ export default function Login() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="pb-8" keyboardShouldPersistTaps="handled" bounces={false}>
-        <ImageBackground source={require('../assets/images/login-hero.png')} resizeMode="cover" style={{ height: 270, paddingTop: 64, paddingHorizontal: 20 }}>
-          <View className="flex-row items-center gap-3">
-            <Image source={require('../assets/images/app-icon.png')} style={{ width: 60, height: 60, borderRadius: 16 }} accessibilityLabel="Logo de AlquiLibre" />
-            <Text className="text-brand-800 text-3xl font-extrabold">
-              Alqui<Text className="text-brand-500">Libre</Text>
-            </Text>
+        <View style={{ height: 270, overflow: 'hidden' }}>
+          <Image source={require('../assets/images/login-hero.png')} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, height: 270, width: 270 * 1.929 }} accessibilityElementsHidden />
+          <View style={{ paddingTop: 64, paddingHorizontal: 20 }}>
+            <View className="flex-row items-center gap-3">
+              <Image source={require('../assets/images/app-icon.png')} style={{ width: 60, height: 60, borderRadius: 16 }} accessibilityLabel="Logo de AlquiLibre" />
+              <Text className="text-brand-800 text-3xl font-extrabold">
+                Alqui<Text className="text-white">Libre</Text>
+              </Text>
+            </View>
+            <Text className="text-ink mt-2 text-sm font-semibold" style={{ maxWidth: 200 }}>Tus alquileres, cobros y recibos en un solo lugar</Text>
           </View>
-          <Text className="text-ink mt-2 text-sm font-medium" style={{ maxWidth: 210 }}>Tus alquileres, cobros y recibos en un solo lugar</Text>
-        </ImageBackground>
+        </View>
 
         <View className="bg-white -mt-8 mx-3 rounded-card p-5 gap-4 shadow-lg">
           <View className="flex-row gap-3 items-center">
