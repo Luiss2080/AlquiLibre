@@ -28,12 +28,12 @@
 - Recibos numerados en PDF para compartir por WhatsApp.
 - Recordatorios de cobro y de vencimiento de contrato.
 - Resumen de ingresos por mes.
-- Bloqueo local opcional de la app con PIN o biometría (sin cuentas, sin servidor).
+- Cuenta local con usuario y contraseña (se guarda cifrada en el teléfono, sin servidor), «Recordarme» y pantalla de inicio de sesión con «Síguenos en redes».
 - Interfaz moderna con NativeWind (Tailwind para React Native): pantalla de bloqueo/bienvenida e Inicio tipo panel.
 
 ### Fuera del MVP
 
-- Cuentas de usuario, inicio de sesión con correo o redes (Google, Apple, etc.) y multiusuario. La pantalla de «login» del MVP es solo un bloqueo local; no hay registro ni recuperación de cuenta.
+- Inicio de sesión real con Google o Facebook (requiere internet y servidor; los botones existen pero avisan que no están disponibles), recuperación de contraseña por correo y multiusuario.
 - Servidor propio, nube o sincronización entre dispositivos.
 - Pagos en línea o pasarelas de cobro.
 - Publicación en App Store (iOS).
@@ -51,7 +51,7 @@ Reglas que el código **debe** cumplir. Cada una se cubre con pruebas automátic
 - **RN-06** La garantía es informativa: se registra, no se descuenta automáticamente.
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
 - **RN-08** Un inquilino con pagos no se borra: se da de baja (`fecha_baja`) y conserva su historial y recibos. Solo se puede borrar un inquilino sin pagos.
-- **RN-09** Si el bloqueo está activo, la app pide PIN o biometría al abrirse y al volver de segundo plano tras 1 minuto. El PIN se guarda cifrado en el dispositivo (`expo-secure-store`); si se olvida, solo se recupera reinstalando (se pierden los datos), y la app lo advierte al activarlo.
+- **RN-09** La app pide usuario y contraseña al abrirse, salvo que el usuario haya marcado «Recordarme». La cuenta es local y se guarda en `expo-secure-store`. «Recuperar acceso» permite crear una cuenta nueva; los datos de alquileres se conservan.
 
 ## 4. Historias de usuario y criterios de aceptación
 
@@ -174,9 +174,9 @@ Criterios comunes a toda historia:
 | Formulario de inquilino | Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato | Guardar |
 | Registrar pago | Período, monto, fecha, nota | Guardar y emitir recibo |
 | Morosos | Inquilinos atrasados con días de atraso y saldo | Cobrar por WhatsApp |
-| Bloqueo / Bienvenida | Logo, saludo y entrada por PIN o biometría (solo si está activado) | Entrar, usar biometría |
+| Inicio de sesión | Logo, usuario, contraseña, Recordarme, Google/Facebook (no disponibles) y redes | Entrar, crear cuenta, recuperar acceso |
 | Resumen mensual | Cobrado vs esperado por mes | Cambiar mes, exportar |
-| Ajustes | Bloqueo con PIN, permisos de notificación, plantilla de mensaje | Activar/desactivar |
+| Ajustes | Permisos de notificación, plantilla de mensaje | Activar/desactivar |
 
 **Navegación:** la pantalla de inicio es el punto de partida; desde ahí se llega a cada sección con un toque y se vuelve con el botón atrás. Las acciones frecuentes (nuevo registro) están siempre a la vista. La navegación se implementa con Expo Router (rutas por archivo en `app/`).
 
@@ -254,7 +254,6 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 | `expo-notifications` | Recordatorios locales (programados en el teléfono, sin servidor) | Notificaciones |
 | `expo-print` | Generar PDF desde HTML | — |
 | `expo-sharing` | Compartir PDF, CSV o respaldos con otras apps | — |
-| `expo-local-authentication` | Biometría para el bloqueo local | Biometría (opcional) |
 | `expo-secure-store` | Guardar el PIN cifrado | — |
 | `nativewind` + `tailwindcss` | Estilos con clases Tailwind | — |
 
@@ -264,7 +263,7 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 |---|---|
 | Reclamos sobre recibos | Numeración correlativa inmutable y reimpresión idéntica. |
 | Datos personales del inquilino | Todo queda en el teléfono; el PDF solo incluye lo necesario. |
-| Olvido del PIN | Advertencia al activarlo; el bloqueo es opcional y está desactivado por defecto. |
+| Olvido de la contraseña | «Recuperar acceso» crea una cuenta nueva sin perder los datos de alquileres. |
 | Cambios de esquema que rompan datos | Migraciones con `PRAGMA user_version`; nunca editar una migración publicada |
 | El alcance crece | Todo lo que no esté en la sección 2 va a «Después del MVP» en el [ROADMAP](ROADMAP.md) |
 

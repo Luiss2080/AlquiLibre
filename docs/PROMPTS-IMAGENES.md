@@ -123,4 +123,4 @@ theme: {
 
 Degradados con `expo-linear-gradient`; los hero y el ícono se usan como `assets/images/*.png`.
 
-> Decisión: la pantalla de login es un **bloqueo local** (PIN/biometría opcional, RN-09). Al implementarla, quitar de la maqueta los botones Google/Apple, «Crear cuenta» y «Recuperar acceso»; el campo de usuario se reemplaza por el teclado de PIN.
+> Decisión: el login es una **cuenta local** (RN-09). Se implementó con usuario/contraseña, Recordarme, Recuperar acceso, Google/Facebook (avisan que no están disponibles) y «Síguenos en redes».

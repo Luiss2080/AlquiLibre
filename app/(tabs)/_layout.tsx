@@ -10,7 +10,7 @@ import { colores } from '../../src/theme';
 
 const ICONOS = {
   index: ['home', 'Inicio'],
-  propiedades: ['business', 'Propiedades'],
+  propiedades: ['business', 'Inmuebles'],
   cobrar: ['cash', 'Cobrar'],
   inquilinos: ['people', 'Inquilinos'],
   ajustes: ['settings', 'Ajustes'],

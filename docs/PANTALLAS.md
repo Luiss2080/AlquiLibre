@@ -27,7 +27,7 @@
 
 ## 2. Detalle por pantalla
 
-> **Estilo:** NativeWind; la maqueta visual de Inicio y Bloqueo está en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md). La pantalla de «Iniciar sesión» del mockup es el **bloqueo local**: sin correo, Google ni «Crear cuenta».
+> **Estilo:** NativeWind; la maqueta visual de Inicio y Bloqueo está en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md). La pantalla de «Iniciar sesión» usa una **cuenta local** (usuario y contraseña en el teléfono). Google y Facebook están en pantalla pero avisan que requieren internet; los enlaces de redes se configuran en `src/config/redes.ts`.
 
 ### 2.1 Inicio
 
