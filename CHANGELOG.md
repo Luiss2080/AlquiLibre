@@ -10,3 +10,4 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 - Documentación: README, arquitectura y modelo de datos.
 - Fase 1: NativeWind, navegación con pestañas, Inicio tipo panel y bloqueo local con PIN o biometría.
 - Fase 2: propiedades e inquilinos (listas, detalle, formularios, validaciones, baja de inquilino que conserva el historial) y migración 2 (`fin_contrato`, `fecha_baja`).
+- Fase 3: registro de pagos por período con pagos parciales, saldo y morosidad (RN-02, RN-03, RN-04), pantalla Morosos con cobro por WhatsApp, historial de pagos por propiedad, Inicio con datos reales y migración 3 (pagos sin borrado en cascada).

@@ -7,6 +7,7 @@ import { Boton } from '../../src/components/Boton';
 import { Chip } from '../../src/components/Chip';
 import { Tarjeta } from '../../src/components/Tarjeta';
 import { darDeBaja, listarPorPropiedad } from '../../src/db/inquilinos';
+import { listarPagosPorPropiedad, type PagoConInquilino } from '../../src/db/pagos';
 import { obtenerPropiedad } from '../../src/db/propiedades';
 import type { Inquilino, Propiedad } from '../../src/db/tipos';
 import { confirmar } from '../../src/lib/confirmar';
@@ -19,10 +20,12 @@ export default function DetallePropiedad() {
   const propiedadId = Number(id);
   const [propiedad, setPropiedad] = useState<Propiedad | null>(null);
   const [inquilinos, setInquilinos] = useState<Inquilino[]>([]);
+  const [pagos, setPagos] = useState<PagoConInquilino[]>([]);
 
   const cargar = useCallback(() => {
     obtenerPropiedad(db, propiedadId).then(setPropiedad);
     listarPorPropiedad(db, propiedadId).then(setInquilinos);
+    listarPagosPorPropiedad(db, propiedadId).then(setPagos);
   }, [db, propiedadId]);
   useFocusEffect(cargar);
 
@@ -69,6 +72,7 @@ export default function DetallePropiedad() {
           <Text className="text-slate-500">Fin de contrato: {vigente.fin_contrato ?? 'Indefinido'}</Text>
           <Text className="text-slate-500">Garantía: {formatearMonto(vigente.garantia)}</Text>
           <View className="gap-2 mt-3">
+            <Boton texto="Registrar pago" onPress={() => router.push({ pathname: '/registrar-pago', params: { inquilinoId: vigente.id } })} />
             <Boton texto="Editar inquilino" variante="secundario" onPress={() => router.push({ pathname: '/inquilino-form', params: { id: vigente.id } })} />
             <Boton texto="Dar de baja" variante="peligro" onPress={baja} />
           </View>
@@ -77,6 +81,25 @@ export default function DetallePropiedad() {
         <Tarjeta className="gap-3">
           <Text className="text-slate-500">Esta propiedad está libre. Asigna un inquilino para empezar a cobrar.</Text>
           <Boton texto="Asignar inquilino" onPress={() => router.push({ pathname: '/inquilino-form', params: { propiedadId: propiedad.id } })} />
+        </Tarjeta>
+      )}
+
+      <Text className="text-ink text-lg font-bold">Historial de pagos</Text>
+      {pagos.length === 0 ? (
+        <Tarjeta>
+          <Text className="text-slate-500">Todavía no hay pagos. Registra el primero desde el inquilino actual.</Text>
+        </Tarjeta>
+      ) : (
+        <Tarjeta className="gap-3">
+          {pagos.map((g) => (
+            <View key={g.id} className="flex-row justify-between items-center">
+              <View>
+                <Text className="text-ink font-semibold">{g.periodo} · {g.inquilino}</Text>
+                <Text className="text-slate-500 text-sm">{g.fecha}</Text>
+              </View>
+              <Text className="text-ink font-bold">{formatearMonto(g.monto)}</Text>
+            </View>
+          ))}
         </Tarjeta>
       )}
 
