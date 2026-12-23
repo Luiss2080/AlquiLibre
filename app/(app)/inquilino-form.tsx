@@ -77,7 +77,9 @@ export default function FormularioInquilino() {
   const [errorPropiedad, setErrorPropiedad] = useState('');
   const [guardando, setGuardando] = useState(false);
   const set = (k: keyof Form) => (v: string) => setF((p) => ({ ...p, [k]: v }));
-  const { permitirSalida } = useAvisoCambios(JSON.stringify(f) !== JSON.stringify(original));
+  const [propiedadOriginal, setPropiedadOriginal] = useState<number | null>(propiedadId);
+  const hayCambios = JSON.stringify(f) !== JSON.stringify(original) || propiedadId !== propiedadOriginal;
+  const { permitirSalida } = useAvisoCambios(hayCambios);
 
   useEffect(() => {
     listarPropiedades(db).then(setPropiedades);
@@ -85,6 +87,7 @@ export default function FormularioInquilino() {
     obtenerInquilino(db, editando).then((i) => {
       if (!i) return;
       setPropiedadId(i.propiedad_id);
+      setPropiedadOriginal(i.propiedad_id);
       const datos = {
         nombre: i.nombre,
         telefono: i.telefono ?? '',
@@ -200,6 +203,7 @@ export default function FormularioInquilino() {
           icono="save-outline"
           onPress={guardar}
           cargando={guardando}
+          deshabilitado={!hayCambios}
         />
       }
     >

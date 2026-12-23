@@ -21,7 +21,8 @@ export default function DatosRecibo() {
   const [original, setOriginal] = useState<Form>({ nombre: '', telefono: '', ci: '' });
   const [errores, setErrores] = useState<Partial<Form>>({});
   const set = (k: keyof Form) => (v: string) => setF((p) => ({ ...p, [k]: v }));
-  const { permitirSalida } = useAvisoCambios(JSON.stringify(f) !== JSON.stringify(original));
+  const hayCambios = JSON.stringify(f) !== JSON.stringify(original);
+  const { permitirSalida } = useAvisoCambios(hayCambios);
 
   useEffect(() => {
     leerDatosDuenio(db).then((d) => {
@@ -39,7 +40,13 @@ export default function DatosRecibo() {
     if (f.ci.trim().length > 20) e.ci = 'Máximo 20 caracteres';
     setErrores(e);
     if (Object.keys(e).length) return;
-    await guardarDatosDuenio(db, { ...f, telefono: tel });
+    try {
+      await guardarDatosDuenio(db, { ...f, telefono: tel });
+    } catch (err) {
+      console.error(err);
+      await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+      return;
+    }
     setOriginal(f);
     permitirSalida();
     await dialogos.avisar({ titulo: 'Guardado', mensaje: 'Tus datos aparecerán en los recibos nuevos y en los reimpresos.', tipo: 'exito' });
@@ -56,7 +63,7 @@ export default function DatosRecibo() {
   }
 
   return (
-    <Pantalla encabezado={encabezado} pie={<BotonDegradado texto="Guardar datos" icono="save-outline" onPress={guardar} />}>
+    <Pantalla encabezado={encabezado} pie={<BotonDegradado texto="Guardar datos" icono="save-outline" onPress={guardar} deshabilitado={!hayCambios} />}>
       <Aparece>
         <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
           <TituloSeccion titulo="Propietario" subtitulo="Lo que ve tu inquilino en el recibo" />
