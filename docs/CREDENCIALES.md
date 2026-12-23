@@ -10,6 +10,9 @@ En una compilación de producción no aparecen ni se siembran.
 | Encargado | `cobrador` | `cobros123` | Encargado/a de cobros de la Dueña (Mario Quispe) | — (lo restablece la dueña en Ajustes › Equipo) | Los mismos datos de la Dueña, pero solo puede cobrar, emitir recibos y avisar; no crea ni borra propiedades, no cambia contratos ni ve el resumen de ingresos (en Inicio ve lo que falta cobrar y el avance en %, no el total cobrado; ver RN-10 en SPEC) |
 | Nuevo | `nuevo` | `nuevo123` | Dueño/a (Daniel Rocha) | `NUEV-2026` | Base vacía: estados vacíos con ilustración en Inicio, Inmuebles, Inquilinos, Cobrar y Recibos |
 
+El encargado de prueba se crea junto con la dueña: si la dueña lo quita del equipo, no vuelve a
+aparecer (para tenerlo otra vez, borra los datos del sitio o la app).
+
 ## Cómo verla en el navegador
 
 ```bash

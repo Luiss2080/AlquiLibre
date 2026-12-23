@@ -263,12 +263,13 @@ export { BASE_DEMO_CON_DATOS };
 export async function sembrarCuentasDemo(): Promise<void> {
   const db = await baseCuentas();
   const id = async (u: string) => (await db.getFirstAsync<{ id: number }>('SELECT id FROM cuentas WHERE usuario = ?', u))?.id ?? null;
-  let duenia = await id(DEMO.duenia.usuario);
-  if (duenia === null) {
-    duenia = await insertar(db, { ...DEMO.duenia, rol: 'duenio', titular_id: null });
-  }
-  if ((await id(DEMO.encargado.usuario)) === null) {
-    await insertar(db, { ...DEMO.encargado, rol: 'encargado', titular_id: duenia, base: DEMO.duenia.base });
+  // El encargado de prueba nace junto con la dueña: si ella lo quita del equipo, no vuelve a
+  // aparecer en el siguiente inicio de sesión (así «Quitar del equipo» se puede probar).
+  if ((await id(DEMO.duenia.usuario)) === null) {
+    const duenia = await insertar(db, { ...DEMO.duenia, rol: 'duenio', titular_id: null });
+    if ((await id(DEMO.encargado.usuario)) === null) {
+      await insertar(db, { ...DEMO.encargado, rol: 'encargado', titular_id: duenia, base: DEMO.duenia.base });
+    }
   }
   if ((await id(DEMO.nuevo.usuario)) === null) {
     await insertar(db, { ...DEMO.nuevo, rol: 'duenio', titular_id: null });
