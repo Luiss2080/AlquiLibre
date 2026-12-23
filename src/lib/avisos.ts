@@ -67,3 +67,10 @@ export function aplicarPlantilla(plantilla: string, datos: { nombre: string; pro
     .replace(/\{propiedad\}/g, datos.propiedad)
     .replace(/\{saldo\}/g, datos.saldo);
 }
+
+/** Enlace de WhatsApp; a los celulares bolivianos de 8 dígitos se les antepone el 591. */
+export function enlaceWhatsApp(telefono: string, texto: string): string {
+  const digitos = telefono.replace(/\D/g, '');
+  const numero = digitos.length === 8 ? `591${digitos}` : digitos;
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}

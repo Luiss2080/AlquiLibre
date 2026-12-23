@@ -1,4 +1,4 @@
-import { aplicarPlantilla, avisosDe } from '../avisos';
+import { aplicarPlantilla, avisosDe, enlaceWhatsApp } from '../avisos';
 
 const base = { id: 1, nombre: 'Juan', propiedad: 'Depto 3B', diaCobro: 5, finContrato: null };
 const hoy = new Date(2026, 11, 13, 10, 0); // 13/12/2026
@@ -39,5 +39,14 @@ describe('avisos de vencimiento (RN-07)', () => {
 describe('aplicarPlantilla', () => {
   it('reemplaza los campos', () => {
     expect(aplicarPlantilla('Hola {nombre}, {propiedad}: {saldo} {nombre}', { nombre: 'Ana', propiedad: 'C5', saldo: 'Bs 10' })).toBe('Hola Ana, C5: Bs 10 Ana');
+  });
+});
+
+describe('enlaceWhatsApp', () => {
+  it('antepone 591 a los celulares bolivianos de 8 dígitos', () => {
+    expect(enlaceWhatsApp('7001 1223', 'Hola')).toBe('https://wa.me/59170011223?text=Hola');
+  });
+  it('respeta números con código de país y codifica el texto', () => {
+    expect(enlaceWhatsApp('+54 9 11 2345 6789', 'Saldo: Bs 500')).toBe('https://wa.me/5491123456789?text=Saldo%3A%20Bs%20500');
   });
 });
