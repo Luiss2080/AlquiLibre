@@ -6,7 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores, degradados } from '../../ui/tokens';
 
-export type Pestana = { icono: keyof typeof Ionicons.glyphMap; iconoActivo: keyof typeof Ionicons.glyphMap; titulo: string };
+export type Pestana = {
+  icono: keyof typeof Ionicons.glyphMap;
+  iconoActivo: keyof typeof Ionicons.glyphMap;
+  titulo: string;
+};
 
 type Props = BottomTabBarProps & {
   pestanas: Record<string, Pestana>;
@@ -19,8 +23,17 @@ type Props = BottomTabBarProps & {
 export function BarraInferior({ state, navigateToTab, pestanas, central, onCentral }: Props) {
   const { bottom } = useSafeAreaInsets();
   return (
-    <View style={[estilos.envoltura, { paddingBottom: Math.max(bottom, 10) }]} pointerEvents="box-none">
-      <LinearGradient colors={['#1E3A8A', '#172554']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={estilos.barra}>
+    <View
+      className="absolute left-0 right-0 bottom-0 px-3 items-center"
+      style={{ paddingBottom: Math.max(bottom, 10) }}
+      pointerEvents="box-none"
+    >
+      <LinearGradient
+        colors={['#1E3A8A', '#172554']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={estilos.barra}
+      >
         {state.routes.map((ruta, i) => {
           const p = pestanas[ruta.name];
           if (!p) return null;
@@ -32,14 +45,21 @@ export function BarraInferior({ state, navigateToTab, pestanas, central, onCentr
                 onPress={onCentral}
                 accessibilityRole="button"
                 accessibilityLabel={p.titulo}
-                style={estilos.item}
+                className="flex-1 items-center justify-end gap-0.5"
               >
-                <View style={estilos.anillo}>
-                  <LinearGradient colors={degradados.acento as unknown as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={estilos.central}>
+                <View className="w-[68px] h-[68px] rounded-[34px] bg-white items-center justify-center -mt-[34px]">
+                  <LinearGradient
+                    colors={degradados.acento as unknown as [string, string]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={estilos.central}
+                  >
                     <Ionicons name={p.icono} size={30} color={colores.blanco} />
                   </LinearGradient>
                 </View>
-                <Text style={[estilos.texto, { marginTop: 2 }]}>{p.titulo}</Text>
+                <Text className="text-white text-[11.5px] font-bold" style={{ marginTop: 2 }}>
+                  {p.titulo}
+                </Text>
               </Pressable>
             );
           }
@@ -52,10 +72,17 @@ export function BarraInferior({ state, navigateToTab, pestanas, central, onCentr
               accessibilityRole="tab"
               accessibilityState={{ selected: activa }}
               accessibilityLabel={p.titulo}
-              style={estilos.item}
+              className="flex-1 items-center justify-end gap-0.5"
             >
-              <Ionicons name={activa ? p.iconoActivo : p.icono} size={24} color={activa ? '#34D399' : colores.blanco} />
-              <Text style={[estilos.texto, activa && estilos.textoActivo]} numberOfLines={1}>
+              <Ionicons
+                name={activa ? p.iconoActivo : p.icono}
+                size={24}
+                color={activa ? '#34D399' : colores.blanco}
+              />
+              <Text
+                className={`text-[11.5px] font-bold ${activa ? 'text-[#34D399]' : 'text-white'}`}
+                numberOfLines={1}
+              >
                 {p.titulo}
               </Text>
             </Pressable>
@@ -67,7 +94,6 @@ export function BarraInferior({ state, navigateToTab, pestanas, central, onCentr
 }
 
 const estilos = StyleSheet.create({
-  envoltura: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, alignItems: 'center' },
   // Centrada y con ancho máximo: en tablet no se estira de lado a lado.
   barra: {
     width: '100%',
@@ -83,9 +109,11 @@ const estilos = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 12,
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 2 },
-  texto: { color: colores.blanco, fontSize: 11.5, fontWeight: '700' },
-  textoActivo: { color: '#34D399' },
-  anillo: { width: 68, height: 68, borderRadius: 34, backgroundColor: colores.blanco, alignItems: 'center', justifyContent: 'center', marginTop: -34 },
-  central: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
+  central: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
