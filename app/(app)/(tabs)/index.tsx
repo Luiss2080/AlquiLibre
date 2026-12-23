@@ -44,7 +44,8 @@ import { cambiarPreferencia, usePreferencias } from '../../../src/lib/preferenci
 import { cerrarSesion, usePermiso, useSesion } from '../../../src/lib/sesion';
 import { marca, tipos, vacios } from '../../../src/ui/imagenes';
 import { periodoCorto } from '../../../src/ui/formato';
-import { colores, espacios } from '../../../src/ui/tokens';
+import { espacios } from '../../../src/ui/tokens';
+import { useColores } from '../../../src/ui/tema';
 
 type UltimoPago = Awaited<ReturnType<typeof listarUltimosPagos>>[number];
 
@@ -56,6 +57,7 @@ function textoVencimiento(dias: number) {
 
 /** Barra de avance que se llena con animación al cargar. */
 function BarraAvance({ avance }: { avance: number }) {
+  const colores = useColores();
   const reducir = useReducirMovimiento();
   const [ancho] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -81,6 +83,7 @@ function BarraAvance({ avance }: { avance: number }) {
 }
 
 export default function Inicio() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -204,8 +207,8 @@ export default function Inicio() {
           <View className="flex-row items-center gap-3">
             <Image source={marca.icono} style={estilos.logo} accessibilityIgnoresInvertColors />
             <View style={{ flex: 1 }}>
-              <Text className="text-[22px] font-black text-tinta">AlquiLibre</Text>
-              <Text className="text-[13.5px] text-gris">
+              <Text className="text-22 font-black text-tinta">AlquiLibre</Text>
+              <Text className="text-13.5 text-gris">
                 {verResumen ? 'Cobrado' : 'Falta cobrar'} en {nombreMes(ahora)}
               </Text>
             </View>
@@ -215,7 +218,7 @@ export default function Inicio() {
               <Esqueleto ancho="60%" alto={44} radio={12} />
             ) : ocultarMontos ? (
               <Text
-                className="text-[44px] font-black text-tinta tracking-[-1px]"
+                className="text-44 font-black text-tinta tracking-[-1px]"
                 accessibilityLabel="Monto oculto"
               >
                 Bs •••
@@ -224,7 +227,7 @@ export default function Inicio() {
               <Contador
                 valor={cobrado}
                 formato={formatearMontoCorto}
-                className="text-[44px] font-black text-tinta tracking-[-1px]"
+                className="text-44 font-black text-tinta tracking-[-1px]"
                 accessibilityLabel={`Cobrado: ${formatearMontoCorto(cobrado)} de ${formatearMontoCorto(esperado)}`}
               />
             ) : (
@@ -232,7 +235,7 @@ export default function Inicio() {
               <Contador
                 valor={pendiente}
                 formato={formatearMontoCorto}
-                className="text-[44px] font-black text-tinta tracking-[-1px]"
+                className="text-44 font-black text-tinta tracking-[-1px]"
                 accessibilityLabel={`Falta cobrar: ${formatearMontoCorto(pendiente)}`}
               />
             )}
@@ -251,7 +254,7 @@ export default function Inicio() {
             </Pressable>
           </View>
           <BarraAvance avance={avance} />
-          <Text className="text-[13.5px] text-gris">
+          <Text className="text-13.5 text-gris">
             {verResumen
               ? `${avance}% de ${monto(esperado)} esperados este mes`
               : `${avance}% de los alquileres del mes ya cobrado`}
@@ -260,8 +263,8 @@ export default function Inicio() {
             <View className="flex-1 flex-row items-center gap-2.5 bg-fondo rounded-pildora py-2.5 px-3.5">
               <Ionicons name={verResumen ? 'time-outline' : 'pie-chart-outline'} size={22} color={colores.aviso} />
               <View>
-                <Text className="text-[12.5px] text-gris">{verResumen ? 'Pendiente' : 'Avance'}</Text>
-                <Text className="text-[15px] font-extrabold text-tinta">
+                <Text className="text-12.5 text-gris">{verResumen ? 'Pendiente' : 'Avance'}</Text>
+                <Text className="text-15 font-extrabold text-tinta">
                   {verResumen ? monto(pendiente) : `${avance}%`}
                 </Text>
               </View>
@@ -274,8 +277,8 @@ export default function Inicio() {
             >
               <Ionicons name="warning-outline" size={22} color={colores.peligro} />
               <View>
-                <Text className="text-[12.5px] text-gris">Morosos</Text>
-                <Text className="text-[15px] font-extrabold text-tinta">{morosos} ›</Text>
+                <Text className="text-12.5 text-gris">Morosos</Text>
+                <Text className="text-15 font-extrabold text-tinta">{morosos} ›</Text>
               </View>
             </Pressable>
           </View>
@@ -384,8 +387,8 @@ export default function Inicio() {
                   >
                     <IconoMarca icono={icono} tamano={46} variante={variante} />
                     <View>
-                      <Contador valor={valor} className="text-[22px] font-black text-tinta" />
-                      <Text className="text-[13.5px] text-gris">{etiqueta}</Text>
+                      <Contador valor={valor} className="text-22 font-black text-tinta" />
+                      <Text className="text-13.5 text-gris">{etiqueta}</Text>
                     </View>
                   </View>
                 ))}
@@ -470,7 +473,7 @@ export default function Inicio() {
                             router.push({ pathname: '/recibo/[id]', params: { id: g.id } })
                           }
                           derecha={
-                            <Text className="text-[15px] font-extrabold text-tinta">
+                            <Text className="text-15 font-extrabold text-tinta">
                               {monto(g.monto)}
                             </Text>
                           }

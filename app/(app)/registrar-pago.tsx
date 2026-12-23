@@ -31,7 +31,8 @@ import { periodoDe, validarPago, type ErroresPago } from '../../src/lib/pagos';
 import { useSesion } from '../../src/lib/sesion';
 import { tipos, vacios } from '../../src/ui/imagenes';
 import { periodoLargo } from '../../src/ui/formato';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 import { volver } from '../../src/lib/navegacion';
 
 /** «2026-12» más n meses → «2027-01». Si el texto no es un período, parte del mes actual. */
@@ -48,6 +49,7 @@ const desplazar = (meses: number) => {
 };
 
 export default function RegistrarPago() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -188,7 +190,7 @@ export default function RegistrarPago() {
                     accessibilityLabel="Cambiar de inquilino"
                     className="rounded-full bg-azul-claro px-3 py-1.5"
                   >
-                    <Text className="text-[13px] font-extrabold text-secundario">Cambiar</Text>
+                    <Text className="text-13 font-extrabold text-enlace">Cambiar</Text>
                   </Pressable>
                 }
               />
@@ -261,7 +263,7 @@ export default function RegistrarPago() {
                 >
                   <Ionicons name="chevron-back" size={20} color={colores.secundario} />
                 </Pressable>
-                <Text className="text-[15px] font-extrabold text-tinta">
+                <Text className="text-15 font-extrabold text-tinta">
                   {/^\d{4}-\d{2}$/.test(periodo) ? periodoLargo(periodo) : periodo}
                 </Text>
                 <Pressable
@@ -274,12 +276,12 @@ export default function RegistrarPago() {
                 </Pressable>
               </View>
               {errores.periodo ? (
-                <Text className="ml-3 text-[12.5px] font-semibold text-peligro">
+                <Text className="ml-3 text-12.5 font-semibold text-peligro">
                   {errores.periodo}
                 </Text>
               ) : null}
               <View className="flex-row items-center justify-between rounded-boton bg-fondo p-3">
-                <Text className="text-[14px] text-gris">Saldo del período</Text>
+                <Text className="text-14 text-gris">Saldo del período</Text>
                 <Text
                   className={`text-lg font-black ${saldo === 0 ? 'text-acento-oscuro' : 'text-tinta'}`}
                 >
@@ -311,7 +313,7 @@ export default function RegistrarPago() {
                 />
               </FilaFormulario>
               <View className="gap-2">
-                <Text className="ml-1 text-[13px] font-bold text-tinta">Forma de pago</Text>
+                <Text className="ml-1 text-13 font-bold text-tinta">Forma de pago</Text>
                 <Chips
                   etiqueta="Forma de pago"
                   valor={metodo}

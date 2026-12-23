@@ -28,6 +28,7 @@ import { usePermiso } from '../../src/lib/sesion';
 import { vacios } from '../../src/ui/imagenes';
 import { periodoCorto } from '../../src/ui/formato';
 import { colores, espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
 type Rango = '3' | '6' | '12';
 const COLOR_METODO: Record<string, string> = { efectivo: colores.acento, transferencia: colores.secundario, qr: colores.primario };
@@ -36,6 +37,7 @@ const COLOR_METODO: Record<string, string> = { efectivo: colores.acento, transfe
 const corto = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.', ',')} mil` : String(Math.round(n)));
 
 export default function EstadisticasPantalla() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const puedeVer = usePermiso('verResumen');
@@ -136,8 +138,8 @@ export default function EstadisticasPantalla() {
                 <Hoja key={texto} relleno={espacios.l} style={{ flexDirection: 'row', alignItems: 'center', gap: espacios.m }}>
                   <IconoMarca icono={icono} tamano={42} variante={variante} />
                   <View className="flex-1">
-                    <Text className="text-[13px] text-gris">{texto}</Text>
-                    <Contador valor={valor} formato={formato} className="text-[22px] font-black text-tinta" />
+                    <Text className="text-13 text-gris">{texto}</Text>
+                    <Contador valor={valor} formato={formato} className="text-22 font-black text-tinta" />
                   </View>
                 </Hoja>
               ))}

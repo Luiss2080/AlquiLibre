@@ -34,7 +34,8 @@ import {
 } from '../../../src/lib/notificaciones';
 import { etiquetaRol } from '../../../src/lib/roles';
 import { cerrarSesion, usePermiso, useSesion } from '../../../src/lib/sesion';
-import { colores, espacios } from '../../../src/ui/tokens';
+import { espacios } from '../../../src/ui/tokens';
+import { useColores } from '../../../src/ui/tema';
 
 const TEXTO_PERMISO: Record<EstadoPermiso, string> = {
   concedido: 'Permiso concedido: recibirás avisos de cobro y de vencimiento.',
@@ -44,6 +45,7 @@ const TEXTO_PERMISO: Record<EstadoPermiso, string> = {
 };
 
 export default function Ajustes() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -181,7 +183,7 @@ export default function Ajustes() {
       <Aparece indice={2}>
         <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
           <View className="flex-row items-center justify-between gap-2">
-            <Text className="text-[15px] font-bold text-tinta flex-1">
+            <Text className="text-15 font-bold text-tinta flex-1">
               Recordatorios en el teléfono
             </Text>
             <Switch
@@ -206,12 +208,12 @@ export default function Ajustes() {
               }
             />
             {programados !== null ? (
-              <Text className="text-[13px] text-gris leading-[18px]">
+              <Text className="text-13 text-gris leading-18">
                 {programados} avisos programados
               </Text>
             ) : null}
           </View>
-          <Text className="text-[13px] text-gris leading-[18px]">{TEXTO_PERMISO[permiso]}</Text>
+          <Text className="text-13 text-gris leading-18">{TEXTO_PERMISO[permiso]}</Text>
           {permiso !== 'concedido' ? (
             <BotonContorno
               texto={
@@ -243,9 +245,9 @@ export default function Ajustes() {
                 multiline
                 error={errorPlantilla}
               />
-              <View className="bg-[#ECFDF5] rounded-boton p-3 gap-1">
-                <Text className="text-[12px] font-extrabold text-acento-oscuro">Vista previa</Text>
-                <Text className="text-[14px] text-[#065F46] leading-[19px]">{vista}</Text>
+              <View className="bg-exito-suave rounded-boton p-3 gap-1">
+                <Text className="text-12 font-extrabold text-acento-oscuro">Vista previa</Text>
+                <Text className="text-14 text-acento-oscuro leading-19">{vista}</Text>
               </View>
               <BotonDegradado
                 texto="Guardar mensaje"

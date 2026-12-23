@@ -9,7 +9,7 @@ import { reprogramarAvisos } from '../../src/lib/notificaciones';
 import { cargarPerfil } from '../../src/lib/perfil';
 import { cargarPreferencias, preferenciasActuales } from '../../src/lib/preferencias';
 import { abrirSesion, cuentaRecordada, useSesion } from '../../src/lib/sesion';
-import { colores } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
 /** Reprograma los avisos locales al entrar (con la base del titular ya abierta). */
 function Avisos() {
@@ -25,6 +25,7 @@ function Avisos() {
  * Sin sesión (o al cerrarla) vuelve al inicio de sesión.
  */
 export default function AppLayout() {
+  const colores = useColores();
   const sesion = useSesion();
   const [revisando, setRevisando] = useState(sesion === null);
 

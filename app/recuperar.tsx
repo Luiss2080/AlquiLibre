@@ -142,8 +142,8 @@ export default function Recuperar() {
         </Hoja>
       </Aparece>
       <Aparece indice={1}>
-        <Hoja relleno={espacios.xl} className="bg-[#EFF6FF]">
-          <Text className="text-[13.5px] text-profundo leading-[19px]">
+        <Hoja relleno={espacios.xl} className="bg-suave">
+          <Text className="text-13.5 text-marca-texto leading-19">
             ¿Eres encargado de cobros? Pide a tu dueño que te ponga una contraseña nueva desde
             Ajustes › Equipo.
           </Text>

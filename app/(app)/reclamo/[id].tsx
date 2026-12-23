@@ -35,11 +35,13 @@ import {
 } from '../../../src/lib/reclamos';
 import { usePermiso } from '../../../src/lib/sesion';
 import { fechaCorta } from '../../../src/ui/formato';
-import { colores, espacios } from '../../../src/ui/tokens';
+import { espacios } from '../../../src/ui/tokens';
+import { useColores } from '../../../src/ui/tema';
 
 const PASOS: EstadoReclamo[] = ['abierto', 'en_curso', 'resuelto'];
 
 export default function DetalleReclamo() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -152,8 +154,8 @@ export default function DetalleReclamo() {
               <Ionicons name={cat.icono} size={26} color={colores.secundario} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text className="text-[19px] font-black text-tinta">{r.asunto}</Text>
-              <Text className="text-[13px] text-gris">{cat.texto}</Text>
+              <Text className="text-19 font-black text-tinta">{r.asunto}</Text>
+              <Text className="text-13 text-gris">{cat.texto}</Text>
             </View>
           </View>
           <View className="flex-row flex-wrap gap-1.5">
@@ -168,7 +170,7 @@ export default function DetalleReclamo() {
             />
           </View>
           {r.detalle ? (
-            <Text className="text-[14.5px] text-[#334155] leading-[21px]">{r.detalle}</Text>
+            <Text className="text-14.5 text-texto-2 leading-21">{r.detalle}</Text>
           ) : null}
         </Hoja>
       </Aparece>
@@ -204,12 +206,12 @@ export default function DetalleReclamo() {
                 </View>
                 <View style={{ flex: 1, paddingBottom: i < PASOS.length - 1 ? espacios.l : 0 }}>
                   <Text
-                    className="text-[15px] font-extrabold text-tinta"
+                    className="text-15 font-extrabold text-tinta"
                     style={!hecho && { color: colores.gris }}
                   >
                     {ESTADOS_RECLAMO[p].texto}
                   </Text>
-                  <Text className="text-[13px] text-gris">
+                  <Text className="text-13 text-gris">
                     {p === 'abierto'
                       ? `Anotado el ${fechaCorta(r.creado.slice(0, 10))}${r.autor ? ` por ${r.autor}` : ''}`
                       : p === 'en_curso'

@@ -127,11 +127,11 @@ export default function Registro() {
         </Hoja>
       </Aparece>
       <Aparece indice={1}>
-        <Hoja relleno={espacios.xl} className="bg-[#ECFDF5] gap-1">
-          <Text className="text-[15px] font-extrabold text-acento-oscuro">
+        <Hoja relleno={espacios.xl} className="bg-exito-suave gap-1">
+          <Text className="text-15 font-extrabold text-acento-oscuro">
             Sin servidor ni suscripciones
           </Text>
-          <Text className="text-[13.5px] text-[#065F46] leading-[19px]">
+          <Text className="text-13.5 text-acento-oscuro leading-19">
             Tus propiedades, inquilinos y recibos viven en este teléfono. Después puedes agregar a
             tu encargado de cobros desde Ajustes › Equipo.
           </Text>

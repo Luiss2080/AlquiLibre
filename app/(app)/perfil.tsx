@@ -24,11 +24,13 @@ import { actualizarPerfil, COLORES_AVATAR, usePerfil } from '../../src/lib/perfi
 import { etiquetaRol } from '../../src/lib/roles';
 import { abrirSesion, useSesion } from '../../src/lib/sesion';
 import { colores, espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
 /** Tope de la foto guardada (en caracteres base64, unos 700 KB). */
 const MAXIMO_FOTO = 950_000;
 
 export default function PerfilPantalla() {
+  const colores = useColores();
   const router = useRouter();
   const dialogos = useDialogos();
   const sesion = useSesion();
@@ -132,8 +134,8 @@ export default function PerfilPantalla() {
               <Ionicons name="camera" size={20} color={colores.blanco} />
             </Pulsa>
           </View>
-          <Text className="text-[22px] font-black text-tinta mt-2">{sesion.nombre}</Text>
-          <Text className="text-[13.5px] text-gris">
+          <Text className="text-22 font-black text-tinta mt-2">{sesion.nombre}</Text>
+          <Text className="text-13.5 text-gris">
             {etiquetaRol(sesion.rol)}
             {sesion.rol === 'encargado' ? ` de ${sesion.titular}` : ''}
           </Text>
@@ -178,7 +180,7 @@ export default function PerfilPantalla() {
                       accessibilityRole="radio"
                       accessibilityState={{ selected: activo }}
                       accessibilityLabel={`Color ${c}`}
-                      style={[estilos.color, { backgroundColor: c }, activo && estilos.colorActivo]}
+                      style={[estilos.color, { backgroundColor: c, borderWidth: 1, borderColor: colores.linea }, activo && estilos.colorActivo]}
                     >
                       {activo ? (
                         <Ionicons name="checkmark" size={20} color={colores.blanco} />

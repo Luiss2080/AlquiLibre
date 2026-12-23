@@ -25,6 +25,7 @@ import { volver } from '../../src/lib/navegacion';
 import { vacios } from '../../src/ui/imagenes';
 import { fechaCorta } from '../../src/ui/formato';
 import { colores, espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
 type Filtro = 'todos' | 'sin_leer' | 'cobros' | 'contratos' | 'reclamos';
 
@@ -43,6 +44,7 @@ function grupoDe(fecha: string, hoy: string): string {
 }
 
 export default function Notificaciones() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -180,7 +182,7 @@ export default function Notificaciones() {
               const ic = ICONO[a.tipo];
               return (
                 <Aparece key={a.clave} indice={n * 3 + i + 2}>
-                  <View className="rounded-boton bg-white shadow-fila">
+                  <View className="rounded-boton bg-superficie shadow-fila">
                     <FilaDeslizable
                       acciones={[
                         {
@@ -200,17 +202,17 @@ export default function Notificaciones() {
                           ])
                         }
                         accessibilityLabel={`${leido ? '' : 'Sin leer. '}${a.titulo}. ${a.mensaje}`}
-                        style={{ padding: espacios.l, backgroundColor: leido ? colores.blanco : '#F8FBFF' }}
+                        style={{ padding: espacios.l, backgroundColor: leido ? colores.superficie : colores.suave }}
                       >
                         <View className="flex-row items-start gap-3">
-                          <View className="h-11 w-11 items-center justify-center rounded-icono" style={{ backgroundColor: ic.fondo }}>
+                          <View className="h-11 w-11 items-center justify-center rounded-icono" style={{ backgroundColor: colores.oscuro ? colores.fondo : ic.fondo }}>
                             <Ionicons name={ic.icono} size={22} color={ic.color} />
                           </View>
                           <View className="flex-1 gap-0.5">
-                            <Text className={`text-[15px] ${leido ? 'font-semibold text-[#334155]' : 'font-extrabold text-tinta'}`} numberOfLines={2}>
+                            <Text className={`text-15 ${leido ? 'font-semibold text-texto-2' : 'font-extrabold text-tinta'}`} numberOfLines={2}>
                               {a.titulo}
                             </Text>
-                            <Text className="text-[13.5px] leading-[18px] text-gris">{a.mensaje}</Text>
+                            <Text className="text-13.5 leading-18 text-gris">{a.mensaje}</Text>
                             <Text className="mt-0.5 text-xs text-gris-claro">{fechaCorta(a.fecha)}</Text>
                           </View>
                           {!leido ? <View className="mt-1.5 h-2.5 w-2.5 rounded-full bg-secundario" accessibilityElementsHidden /> : null}

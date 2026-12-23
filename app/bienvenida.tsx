@@ -21,7 +21,8 @@ import { cambiarPreferencia } from '../src/lib/preferencias';
 import { sesionActual } from '../src/lib/sesion';
 import { bienvenida, proporcionBienvenida } from '../src/ui/imagenes';
 import { useDiseno } from '../src/ui/responsive';
-import { colores, espacios } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { useColores } from '../src/ui/tema';
 
 const PASOS = [
   {
@@ -43,6 +44,7 @@ const PASOS = [
 
 /** Punto de paginación que se estira cuando es el activo. */
 function Punto({ activo }: { activo: boolean }) {
+  const colores = useColores();
   const reducir = useReducirMovimiento();
   const [ancho] = useState(() => new Animated.Value(activo ? 28 : 10));
   useEffect(() => {
@@ -67,6 +69,7 @@ function Punto({ activo }: { activo: boolean }) {
 
 /** Bienvenida de 3 pasos la primera vez que se abre la app (se puede saltar). */
 export default function Bienvenida() {
+  const colores = useColores();
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
   const { ancho, alto, tablet } = useDiseno();
@@ -99,7 +102,7 @@ export default function Bienvenida() {
         className="flex-row items-center justify-between px-5"
         style={{ paddingTop: top + espacios.m }}
       >
-        <Text className="text-white text-[20px] font-black">AlquiLibre</Text>
+        <Text className="text-white text-20 font-black">AlquiLibre</Text>
         {!ultimo ? (
           <Pressable
             accessibilityRole="button"
@@ -107,7 +110,7 @@ export default function Bienvenida() {
             hitSlop={12}
             className="px-4 py-2 rounded-pildora bg-[rgba(255,255,255,0.16)]"
           >
-            <Text className="text-white font-extrabold text-[14px]">Saltar</Text>
+            <Text className="text-white font-extrabold text-14">Saltar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -140,11 +143,11 @@ export default function Bienvenida() {
             <Aparece indice={1} key={i === paso ? `t-${i}` : `ti-${i}`} style={estilos.textos}>
               <Text
                 accessibilityRole="header"
-                className="text-white text-[26px] font-black text-center tracking-[-0.5px]"
+                className="text-white text-26 font-black text-center tracking-[-0.5px]"
               >
                 {p.titulo}
               </Text>
-              <Text className="text-[rgba(255,255,255,0.9)] text-[15.5px] leading-[22px] text-center">
+              <Text className="text-[rgba(255,255,255,0.9)] text-15.5 leading-22 text-center">
                 {p.texto}
               </Text>
             </Aparece>

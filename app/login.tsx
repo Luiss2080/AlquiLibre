@@ -31,7 +31,8 @@ import { contadorIntentos, intentosRestantes, textoBloqueo } from '../src/lib/in
 import { abrirSesion, recordarCuenta } from '../src/lib/sesion';
 import { cabeceras, marca } from '../src/ui/imagenes';
 import { ANCHO_HOJA } from '../src/ui/responsive';
-import { colores, espacios } from '../src/ui/tokens';
+import { espacios } from '../src/ui/tokens';
+import { SoloClaro, useColores } from '../src/ui/tema';
 
 const intentos = contadorIntentos('login');
 
@@ -61,6 +62,7 @@ const CUENTAS_DEMO: CuentaDemo[] = [
 ];
 
 export default function Login() {
+  const colores = useColores();
   const router = useRouter();
   const dialogos = useDialogos();
   const { top } = useSafeAreaInsets();
@@ -132,7 +134,9 @@ export default function Login() {
   }
 
   return (
-    <View className="flex-1 bg-white">
+    // El login se ve siempre en claro: la cabecera y el pie son ilustraciones con fondo blanco.
+    <SoloClaro.Provider value>
+    <View className="flex-1 bg-superficie tema-claro">
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -157,11 +161,11 @@ export default function Login() {
             >
               <View className="flex-row items-center gap-2.5">
                 <Image source={marca.icono} style={estilos.logo} />
-                <Text className="text-[28px] font-black text-profundo tracking-[-0.5px]">
+                <Text className="text-28 font-black text-marca-texto tracking-[-0.5px]">
                   Alqui<Text style={{ color: colores.primario }}>Libre</Text>
                 </Text>
               </View>
-              <Text className="mt-1.5 text-[14px] font-bold text-tinta leading-[19px]">
+              <Text className="mt-1.5 text-14 font-bold text-tinta leading-19">
                 Tus alquileres, cobros y recibos en un solo lugar
               </Text>
             </View>
@@ -172,11 +176,11 @@ export default function Login() {
               <View>
                 <View className="flex-row items-center">
                   <View className="w-1 h-6 rounded-[2px] bg-acento mr-2.5" />
-                  <Text className="text-[24px] font-black text-tinta" accessibilityRole="header">
+                  <Text className="text-24 font-black text-tinta" accessibilityRole="header">
                     Iniciar sesión
                   </Text>
                 </View>
-                <Text className="mt-1 text-[14px] text-gris">
+                <Text className="mt-1 text-14 text-gris">
                   Accede a tu cuenta para continuar
                 </Text>
               </View>
@@ -219,14 +223,14 @@ export default function Login() {
                     size={22}
                     color={colores.secundario}
                   />
-                  <Text className="text-[14px] text-tinta">Recordarme</Text>
+                  <Text className="text-14 text-tinta">Recordarme</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="link"
                   onPress={() => router.push('/recuperar')}
                   hitSlop={6}
                 >
-                  <Text className="text-[14px] font-extrabold text-secundario">
+                  <Text className="text-14 font-extrabold text-enlace">
                     ¿Olvidaste tu contraseña?
                   </Text>
                 </Pressable>
@@ -252,13 +256,13 @@ export default function Login() {
           </Aparece>
 
           <View className="flex-row justify-center items-center mt-5 gap-1.5">
-            <Text className="text-[14px] text-gris">¿No tienes cuenta?</Text>
+            <Text className="text-14 text-gris">¿No tienes cuenta?</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/registro')}
               hitSlop={6}
             >
-              <Text className="text-[14px] font-extrabold text-secundario">Crea una gratis</Text>
+              <Text className="text-14 font-extrabold text-enlace">Crea una gratis</Text>
             </Pressable>
           </View>
           <View style={{ flex: 1 }} />
@@ -269,7 +273,7 @@ export default function Login() {
               accessibilityIgnoresInvertColors
             />
             <View className="absolute left-0 right-0 bottom-0 top-[38%] items-center justify-center gap-2.5">
-              <Text className="text-white text-[15px] font-extrabold tracking-[0.2px]">
+              <Text className="text-white text-15 font-extrabold tracking-[0.2px]">
                 Cobra a tiempo, sin cuadernos
               </Text>
               <View className="flex-row gap-2.5">
@@ -290,6 +294,7 @@ export default function Login() {
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
+    </SoloClaro.Provider>
   );
 }
 

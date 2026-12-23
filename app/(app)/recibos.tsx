@@ -116,7 +116,7 @@ export default function Recibos() {
             ]}
           />
           {lista && visibles.length > 0 ? (
-            <Text className="text-[13px] text-gris ml-1">
+            <Text className="text-13 text-gris ml-1">
               {visibles.length} recibos · {formatearMontoCorto(total)}
             </Text>
           ) : null}
@@ -160,7 +160,7 @@ export default function Recibos() {
                     detalle={`${g.recibo_nro !== null ? formatearNumeroRecibo(g.recibo_nro) : 'Sin número'} · ${fechaCorta(g.fecha)} · ${metodoDe(g.metodo).texto}`}
                     onPress={() => router.push({ pathname: '/recibo/[id]', params: { id: g.id } })}
                     derecha={
-                      <Text className="text-[15px] font-extrabold text-tinta">
+                      <Text className="text-15 font-extrabold text-tinta">
                         {formatearMontoCorto(g.monto)}
                       </Text>
                     }

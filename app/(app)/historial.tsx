@@ -35,7 +35,8 @@ import { formatearNumeroRecibo } from '../../src/lib/recibo';
 import { usePermiso } from '../../src/lib/sesion';
 import { tipos, vacios } from '../../src/ui/imagenes';
 import { periodoCorto } from '../../src/ui/formato';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
 const POR_PAGINA = 40;
 
@@ -48,6 +49,7 @@ const ORDENES: { valor: Orden; texto: string; icono: keyof typeof Ionicons.glyph
 ];
 
 export default function Historial() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -171,12 +173,12 @@ export default function Historial() {
           <Pulsa onPress={elegirOrden} accessibilityLabel={`Orden: ${ORDENES.find((o) => o.valor === orden)?.texto}`} style={{ backgroundColor: colores.fondo, borderRadius: 18, padding: espacios.m }}>
             <View className="flex-row items-center justify-between gap-3">
               <View>
-                <Text className="text-[12.5px] text-gris">{visibles.length} pagos</Text>
+                <Text className="text-12.5 text-gris">{visibles.length} pagos</Text>
                 <Contador valor={total} formato={formatearMontoCorto} className="text-xl font-black text-tinta" />
               </View>
               <View className="shrink flex-row items-center gap-1">
                 <Ionicons name="swap-vertical" size={16} color={colores.secundario} />
-                <Text className="shrink text-[12.5px] font-bold text-secundario">{ORDENES.find((o) => o.valor === orden)?.texto}</Text>
+                <Text className="shrink text-12.5 font-bold text-enlace">{ORDENES.find((o) => o.valor === orden)?.texto}</Text>
               </View>
             </View>
           </Pulsa>
@@ -207,7 +209,7 @@ export default function Historial() {
                     texto={g.inquilino}
                     detalle={`${g.propiedad ?? '—'} · ${periodoCorto(g.periodo)} · ${metodoDe(g.metodo).texto}`}
                     onPress={() => opcionesDe(g)}
-                    derecha={<Text className="text-[15px] font-extrabold text-tinta">{formatearMontoCorto(g.monto)}</Text>}
+                    derecha={<Text className="text-15 font-extrabold text-tinta">{formatearMontoCorto(g.monto)}</Text>}
                   />
                 </View>
               ))}

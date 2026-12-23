@@ -30,12 +30,14 @@ import { usePermiso } from '../../src/lib/sesion';
 import { nombreRepetido, validarPropiedad, type Errores } from '../../src/lib/validacion';
 import { tipos } from '../../src/ui/imagenes';
 import { colores, espacios, radios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 import { volver } from '../../src/lib/navegacion';
 
 type Form = { nombre: string; direccion: string; monto: string; tipo: string };
 const VACIO: Form = { nombre: '', direccion: '', monto: '', tipo: 'departamento' };
 
 export default function FormularioPropiedad() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -168,11 +170,11 @@ export default function FormularioPropiedad() {
                   accessibilityRole="radio"
                   accessibilityState={{ selected: activo }}
                   accessibilityLabel={t.texto}
-                  style={[estilos.opcion, activo && estilos.opcionActiva]}
+                  style={[[estilos.opcion, { borderColor: colores.linea, backgroundColor: colores.superficie }], activo && [estilos.opcionActiva, { backgroundColor: colores.suave }]]}
                 >
                   <Image source={tipos[t.valor]} style={estilos.imagen} resizeMode="contain" />
                   <Text
-                    className="text-[12px] font-extrabold text-tinta mt-0.5"
+                    className="text-12 font-extrabold text-tinta mt-0.5"
                     style={activo && { color: colores.secundario }}
                     numberOfLines={1}
                   >
@@ -232,9 +234,7 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: radios.boton,
     borderWidth: 2,
-    borderColor: colores.linea,
-    backgroundColor: colores.blanco,
   },
-  opcionActiva: { borderColor: colores.secundario, backgroundColor: '#EFF6FF' },
+  opcionActiva: { borderColor: colores.secundario,},
   imagen: { width: 72, height: 72 },
 });

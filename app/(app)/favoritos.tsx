@@ -7,11 +7,12 @@ import { Aparece, Aviso, Chips, EncabezadoApp, ErrorCarga, EsqueletoLista, FilaD
 import { alternarFavorito, listarFavoritos, quitarFavorito, type Favorito, type TipoFavorito } from '../../src/db/favoritos';
 import { volver } from '../../src/lib/navegacion';
 import { tipos, vacios } from '../../src/ui/imagenes';
-import { colores } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
 type Filtro = 'todos' | TipoFavorito;
 
 export default function Favoritos() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -82,7 +83,7 @@ export default function Favoritos() {
         <Grilla columnas={2} separacion={12}>
           {visibles.map((f, i) => (
             <Aparece key={`${f.tipo}-${f.id}`} indice={i + 1}>
-              <View style={{ borderRadius: 24, backgroundColor: colores.blanco }}>
+              <View style={{ borderRadius: 24, backgroundColor: colores.superficie }}>
                 <FilaDeslizable radio={24} acciones={[{ texto: 'Quitar', icono: 'star-outline', color: colores.peligro, alPresionar: () => quitar(f) }]}>
                   <Hoja relleno={12}>
                     <OpcionHoja

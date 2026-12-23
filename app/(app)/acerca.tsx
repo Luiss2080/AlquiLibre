@@ -36,7 +36,7 @@ export default function Acerca() {
         <Hoja acento relleno={espacios.xl} style={{ alignItems: 'center', gap: 4 }}>
           <Image source={marca.icono} style={{ width: 84, height: 84, borderRadius: 22 }} accessibilityIgnoresInvertColors />
           <Text className="mt-2 text-2xl font-black text-tinta">AlquiLibre</Text>
-          <Text className="text-center text-[13.5px] leading-[19px] text-gris">Que sepas quién pagó, quién está atrasado y cuándo vence cada contrato.</Text>
+          <Text className="text-center text-13.5 leading-19 text-gris">Que sepas quién pagó, quién está atrasado y cuándo vence cada contrato.</Text>
           <View className="mt-3 self-stretch">
             <FilaDato etiqueta="Versión" valor={version} />
             <FilaDato etiqueta="Funciona sin internet" valor="Sí" />

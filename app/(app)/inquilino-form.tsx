@@ -226,7 +226,7 @@ export default function FormularioInquilino() {
             />
           )}
           {errorPropiedad ? (
-            <Text className="mb-1.5 ml-3 text-[12.5px] font-semibold text-peligro">
+            <Text className="mb-1.5 ml-3 text-12.5 font-semibold text-peligro">
               {errorPropiedad}
             </Text>
           ) : null}
@@ -282,7 +282,7 @@ export default function FormularioInquilino() {
             />
           </FilaFormulario>
           <View className="gap-2">
-            <Text className="ml-1 text-[13px] font-bold text-tinta">Plazo rápido</Text>
+            <Text className="ml-1 text-13 font-bold text-tinta">Plazo rápido</Text>
             <Chips<Plazo>
               etiqueta="Plazo del contrato"
               valor={null}

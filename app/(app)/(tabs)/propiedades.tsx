@@ -22,11 +22,13 @@ import { coincide, tipoDe } from '../../../src/lib/catalogo';
 import { formatearMontoCorto } from '../../../src/lib/format';
 import { usePermiso } from '../../../src/lib/sesion';
 import { tipos, vacios } from '../../../src/ui/imagenes';
-import { colores, espacios, radios, sombra } from '../../../src/ui/tokens';
+import { espacios, radios, sombra } from '../../../src/ui/tokens';
+import { useColores } from '../../../src/ui/tema';
 
 type Filtro = 'todas' | 'ocupadas' | 'libres';
 
 export default function Propiedades() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const gestiona = usePermiso('gestionarPropiedades');
@@ -134,7 +136,7 @@ export default function Propiedades() {
               <Pulsa
                 onPress={() => router.push({ pathname: '/propiedad/[id]', params: { id: p.id } })}
                 accessibilityLabel={`${p.nombre}, ${tipo.texto}, ${p.inquilino_vigente ? `ocupada por ${p.inquilino_vigente}` : 'libre'}, ${formatearMontoCorto(p.monto_mensual)} por mes`}
-                style={estilos.tarjeta}
+                style={[estilos.tarjeta, { backgroundColor: colores.superficie }]}
               >
                 <View className="w-[76px] h-[76px] rounded-boton bg-celeste-claro items-center justify-center">
                   <Image
@@ -144,10 +146,10 @@ export default function Propiedades() {
                   />
                 </View>
                 <View className="flex-1 gap-[3px]">
-                  <Text className="text-[16.5px] font-extrabold text-tinta" numberOfLines={1}>
+                  <Text className="text-16.5 font-extrabold text-tinta" numberOfLines={1}>
                     {p.nombre}
                   </Text>
-                  <Text className="text-[12.5px] text-gris" numberOfLines={1}>
+                  <Text className="text-12.5 text-gris" numberOfLines={1}>
                     {tipo.texto} · {p.direccion ?? 'Sin dirección'}
                   </Text>
                   <View className="flex-row mt-0.5">
@@ -159,10 +161,10 @@ export default function Propiedades() {
                   </View>
                 </View>
                 <View className="items-end">
-                  <Text className="text-[16px] font-black text-tinta">
+                  <Text className="text-16 font-black text-tinta">
                     {formatearMontoCorto(p.monto_mensual)}
                   </Text>
-                  <Text className="text-[12.5px] text-gris">por mes</Text>
+                  <Text className="text-12.5 text-gris">por mes</Text>
                 </View>
               </Pulsa>
             </Aparece>
@@ -185,7 +187,6 @@ const estilos = StyleSheet.create({
   tarjeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colores.blanco,
     borderRadius: radios.tarjeta,
     padding: espacios.m,
     gap: espacios.m,

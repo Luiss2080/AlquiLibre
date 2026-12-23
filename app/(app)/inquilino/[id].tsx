@@ -197,15 +197,15 @@ export default function DetalleInquilino() {
               </View>
               {vigente && cobro ? (
                 <>
-                  <Text className="text-[30px] font-black text-tinta">
+                  <Text className="text-30 font-black text-tinta">
                     {formatearMontoCorto(cobro.saldo)}
                   </Text>
-                  <Text className="text-[13px] text-gris">
+                  <Text className="text-13 text-gris">
                     {cobro.saldo > 0 ? 'saldo de este mes' : 'pagó todo este mes'}
                   </Text>
                 </>
               ) : (
-                <Text className="text-[13px] text-gris">
+                <Text className="text-13 text-gris">
                   {formatearMontoCorto(total)} pagados en total
                 </Text>
               )}
@@ -258,7 +258,7 @@ export default function DetalleInquilino() {
                 detalle={`${fechaCorta(g.fecha)} · ${metodoDe(g.metodo).texto}`}
                 onPress={() => router.push({ pathname: '/recibo/[id]', params: { id: g.id } })}
                 derecha={
-                  <Text className="text-[15px] font-extrabold text-tinta">
+                  <Text className="text-15 font-extrabold text-tinta">
                     {formatearMontoCorto(g.monto)}
                   </Text>
                 }

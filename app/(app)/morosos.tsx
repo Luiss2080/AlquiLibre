@@ -99,8 +99,8 @@ export default function Morosos() {
               <View className="flex-row items-center gap-4">
                 <IconoMarca icono="warning" variante="peligro" tamano={52} />
                 <View style={{ flex: 1 }}>
-                  <Text className="text-[12.5px] text-gris">Por cobrar este mes</Text>
-                  <Text className="text-[34px] font-black text-peligro">
+                  <Text className="text-12.5 text-gris">Por cobrar este mes</Text>
+                  <Text className="text-34 font-black text-peligro">
                     {formatearMontoCorto(total)}
                   </Text>
                 </View>
@@ -114,16 +114,16 @@ export default function Morosos() {
                 <View className="flex-row items-center gap-3">
                   <Avatar nombre={c.nombre} tamano={48} />
                   <View style={{ flex: 1 }}>
-                    <Text className="text-[16px] font-extrabold text-tinta">{c.nombre}</Text>
-                    <Text className="text-[12.5px] text-gris">
+                    <Text className="text-16 font-extrabold text-tinta">{c.nombre}</Text>
+                    <Text className="text-12.5 text-gris">
                       {c.propiedad} · cobra el día {c.diaCobro}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text className="text-[18px] font-black text-peligro">
+                    <Text className="text-18 font-black text-peligro">
                       {formatearMontoCorto(c.saldo)}
                     </Text>
-                    <Text className="text-[12.5px] text-gris">
+                    <Text className="text-12.5 text-gris">
                       de {formatearMontoCorto(c.montoMensual)}
                     </Text>
                   </View>

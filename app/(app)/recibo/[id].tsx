@@ -32,12 +32,14 @@ import {
 } from '../../../src/lib/recibo';
 import { marca, recibo as imagenRecibo, vacios } from '../../../src/ui/imagenes';
 import { periodoLargo } from '../../../src/ui/formato';
-import { colores, espacios } from '../../../src/ui/tokens';
+import { espacios } from '../../../src/ui/tokens';
+import { useColores } from '../../../src/ui/tema';
 import { volver } from '../../../src/lib/navegacion';
 
 type Datos = DatosRecibo & { telefono: string | null };
 
 export default function Recibo() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -139,9 +141,9 @@ export default function Recibo() {
     >
       {nuevo ? (
         <Aparece>
-          <Hoja relleno={espacios.m} className="flex-row items-center gap-2" style={{ backgroundColor: '#ECFDF5' }}>
+          <Hoja relleno={espacios.m} className="flex-row items-center gap-2" style={{ backgroundColor: colores.exitoSuave }}>
             <Ionicons name="checkmark-circle" size={26} color={colores.acento} />
-            <Text className="flex-1 text-[14.5px] font-bold text-acento-oscuro">
+            <Text className="flex-1 text-14.5 font-bold text-acento-oscuro">
               Pago registrado. Este es su recibo.
             </Text>
           </Hoja>
@@ -149,22 +151,22 @@ export default function Recibo() {
       ) : null}
       <Aparece indice={1}>
         <Hoja relleno={0} className="overflow-hidden">
-          <View className="h-24 justify-center bg-white">
+          <View className="h-24 justify-center bg-superficie">
             <Image source={imagenRecibo.marca} style={estilos.ondas} resizeMode="cover" />
             <View className="flex-row items-center gap-3 px-4">
               <Image source={marca.icono} style={estilos.logo} />
               <View style={{ flex: 1 }}>
-                <Text className="text-[18px] font-black text-profundo">AlquiLibre</Text>
-                <Text className="text-[12.5px] text-gris">Recibo de alquiler</Text>
+                <Text className="text-18 font-black text-marca-texto">AlquiLibre</Text>
+                <Text className="text-12.5 text-gris">Recibo de alquiler</Text>
               </View>
-              <Text className="text-[15px] font-black text-white bg-[rgba(30,58,138,0.85)] px-2.5 py-1 rounded-pildora overflow-hidden">
+              <Text className="text-15 font-black text-white bg-[rgba(30,58,138,0.85)] px-2.5 py-1 rounded-pildora overflow-hidden">
                 {formatearNumeroRecibo(d.numero)}
               </Text>
             </View>
           </View>
           <View style={{ paddingHorizontal: espacios.l, paddingBottom: espacios.l }}>
             {duenio?.nombre ? (
-              <Text className="text-[13px] text-gris mt-2">
+              <Text className="text-13 text-gris mt-2">
                 Propietario: {duenio.nombre}
                 {duenio.ci ? ` · CI ${duenio.ci}` : ''}
               </Text>
@@ -182,8 +184,8 @@ export default function Recibo() {
               separador={false}
             />
             <View className="mt-3 bg-fondo rounded-boton p-4 items-end">
-              <Text className="text-[13px] text-gris">Total recibido</Text>
-              <Text className="text-[32px] font-black text-profundo">
+              <Text className="text-13 text-gris">Total recibido</Text>
+              <Text className="text-32 font-black text-marca-texto">
                 {formatearMonto(d.monto)}
               </Text>
             </View>

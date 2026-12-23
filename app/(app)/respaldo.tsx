@@ -110,9 +110,9 @@ export default function RespaldoPantalla() {
       <Aparece>
         <View className="flex-row gap-3">
           {Object.entries(NOMBRES).slice(0, 3).map(([t, n]) => (
-            <View key={t} className="flex-1 items-center gap-0.5 rounded-tarjeta bg-white p-4 shadow-hoja">
+            <View key={t} className="flex-1 items-center gap-0.5 rounded-tarjeta bg-superficie p-4 shadow-hoja">
               <Text className="text-2xl font-black text-tinta">{conteo[t] ?? 0}</Text>
-              <Text className="text-[13px] text-gris">{n}</Text>
+              <Text className="text-13 text-gris">{n}</Text>
             </View>
           ))}
         </View>
@@ -123,8 +123,8 @@ export default function RespaldoPantalla() {
           <View className="flex-row items-center gap-3">
             <IconoMarca icono="cloud-upload" tamano={52} variante="acento" />
             <View className="flex-1">
-              <Text className="text-[17px] font-extrabold text-tinta">Crear respaldo</Text>
-              <Text className="text-[13px] leading-[18px] text-gris">Un archivo con tus propiedades, inquilinos, pagos, reclamos y ajustes. No incluye contraseñas.</Text>
+              <Text className="text-17 font-extrabold text-tinta">Crear respaldo</Text>
+              <Text className="text-13 leading-18 text-gris">Un archivo con tus propiedades, inquilinos, pagos, reclamos y ajustes. No incluye contraseñas.</Text>
             </View>
           </View>
           <BotonDegradado texto="Crear y compartir respaldo" icono="share-outline" variante="acento" onPress={crear} cargando={trabajando} />
@@ -145,8 +145,8 @@ export default function RespaldoPantalla() {
           <View className="flex-row items-center gap-3">
             <IconoMarca icono="clipboard" tamano={44} variante="oscuro" />
             <View className="flex-1">
-              <Text className="text-[15px] font-extrabold text-tinta">¿No encuentras el archivo?</Text>
-              <Text className="text-[13px] leading-[18px] text-gris">Ábrelo en otra app, copia todo su texto y pégalo aquí.</Text>
+              <Text className="text-15 font-extrabold text-tinta">¿No encuentras el archivo?</Text>
+              <Text className="text-13 leading-18 text-gris">Ábrelo en otra app, copia todo su texto y pégalo aquí.</Text>
             </View>
           </View>
           <Campo etiqueta="Contenido del respaldo" icono="clipboard-outline" placeholder='{"app":"AlquiLibre", ...}' value={texto} onChangeText={setTexto} multiline error={error} autoCapitalize="none" autoCorrect={false} />

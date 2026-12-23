@@ -36,11 +36,13 @@ import { categoriaDe, ESTADOS_RECLAMO, PRIORIDADES, siguienteEstado } from '../.
 import { usePermiso } from '../../src/lib/sesion';
 import { vacios } from '../../src/ui/imagenes';
 import { fechaCorta } from '../../src/ui/formato';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
 type Filtro = 'activos' | EstadoReclamo | 'todos';
 
 export default function Reclamos() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -218,7 +220,7 @@ export default function Reclamos() {
             const sig = siguienteEstado(r.estado);
             return (
               <Aparece key={r.id} indice={i + 1}>
-                <View className="rounded-boton bg-white shadow-fila">
+                <View className="rounded-boton bg-superficie shadow-fila">
                   <FilaDeslizable
                     acciones={[
                       {
@@ -239,7 +241,7 @@ export default function Reclamos() {
                         : []),
                     ]}
                   >
-                    <View className="flex-row bg-white">
+                    <View className="flex-row bg-superficie">
                       <View className="flex-1">
                         <Pulsa
                           onPress={() =>
@@ -247,7 +249,7 @@ export default function Reclamos() {
                           }
                           onLongPress={() => opciones(r)}
                           accessibilityLabel={`${r.asunto}. ${est.texto}. Prioridad ${PRIORIDADES[r.prioridad].texto}`}
-                          style={{ padding: espacios.l, backgroundColor: colores.blanco }}
+                          style={{ padding: espacios.l, backgroundColor: colores.superficie }}
                         >
                           <View className="flex-row items-start gap-3">
                             <View className="h-11 w-11 items-center justify-center rounded-icono bg-azul-claro">
@@ -255,12 +257,12 @@ export default function Reclamos() {
                             </View>
                             <View className="flex-1 gap-1">
                               <Text
-                                className="text-[15.5px] font-extrabold text-tinta"
+                                className="text-15.5 font-extrabold text-tinta"
                                 numberOfLines={2}
                               >
                                 {r.asunto}
                               </Text>
-                              <Text className="text-[13px] text-gris" numberOfLines={1}>
+                              <Text className="text-13 text-gris" numberOfLines={1}>
                                 {[r.propiedad, r.inquilino].filter(Boolean).join(' · ') ||
                                   cat.texto}{' '}
                                 · {fechaCorta(r.creado.slice(0, 10))}

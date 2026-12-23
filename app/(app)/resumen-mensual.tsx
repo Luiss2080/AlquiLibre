@@ -25,12 +25,14 @@ import { resumenMes, ultimosPeriodos, type FilaMes } from '../../src/lib/resumen
 import { usePermiso } from '../../src/lib/sesion';
 import { vacios } from '../../src/ui/imagenes';
 import { periodoCorto, periodoLargo } from '../../src/ui/formato';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 import { volver } from '../../src/lib/navegacion';
 
 type Datos = Awaited<ReturnType<typeof datosParaResumen>>;
 
 export default function ResumenMensual() {
+  const colores = useColores();
   const db = useSQLiteContext();
   const router = useRouter();
   const dialogos = useDialogos();
@@ -122,7 +124,7 @@ export default function ResumenMensual() {
                 onPress={() => setIndice((i) => Math.min(i + 1, periodos.length - 1))}
               />
             </View>
-            <Text className="text-[18px] font-black text-tinta">
+            <Text className="text-18 font-black text-tinta">
               {periodoLargo(periodos[indice])}
             </Text>
             <View className="bg-secundario rounded-[22px]">
@@ -141,10 +143,10 @@ export default function ResumenMensual() {
             />
           ) : (
             <>
-              <Text className="text-[40px] font-black text-tinta tracking-[-1px]">
+              <Text className="text-40 font-black text-tinta tracking-[-1px]">
                 {formatearMontoCorto(actual.cobrado)}
               </Text>
-              <Text className="text-[13px] text-gris">
+              <Text className="text-13 text-gris">
                 de {formatearMontoCorto(actual.esperado)} esperados
               </Text>
               <View className="h-2.5 rounded-[5px] bg-linea overflow-hidden">
@@ -203,7 +205,7 @@ export default function ResumenMensual() {
                     />
                   </View>
                   <Text
-                    className="mt-1.5 text-[12px] text-gris"
+                    className="mt-1.5 text-12 text-gris"
                     style={activo && { color: colores.acentoOscuro, fontWeight: '900' }}
                   >
                     {periodoCorto(f.periodo).split(' ')[0]}
@@ -217,12 +219,12 @@ export default function ResumenMensual() {
               className="w-2.5 h-2.5 rounded-[5px] ml-1.5"
               style={{ backgroundColor: colores.primario }}
             />
-            <Text className="text-[13px] text-gris">Cobrado</Text>
+            <Text className="text-13 text-gris">Cobrado</Text>
             <View
               className="w-2.5 h-2.5 rounded-[5px] ml-1.5"
               style={{ backgroundColor: colores.linea }}
             />
-            <Text className="text-[13px] text-gris">Esperado</Text>
+            <Text className="text-13 text-gris">Esperado</Text>
           </View>
         </Hoja>
       </Aparece>

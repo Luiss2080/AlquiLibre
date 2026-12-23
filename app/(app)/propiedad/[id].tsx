@@ -146,26 +146,26 @@ export default function DetallePropiedad() {
                 icono={vigente ? 'person' : 'key'}
                 texto={vigente ? 'Ocupada' : 'Libre'}
               />
-              <Text className="text-[32px] font-black text-tinta tracking-[-0.5px]">
+              <Text className="text-32 font-black text-tinta tracking-[-0.5px]">
                 {formatearMontoCorto(propiedad.monto_mensual)}
               </Text>
-              <Text className="text-[13px] text-gris">de alquiler por mes</Text>
+              <Text className="text-13 text-gris">de alquiler por mes</Text>
             </View>
           </View>
           <View className="flex-row mt-4 border-t border-t-linea pt-3">
             <View className="flex-1 items-center">
-              <Text className="text-[17px] font-black text-tinta">{pagos.length}</Text>
-              <Text className="text-[13px] text-gris">pagos</Text>
+              <Text className="text-17 font-black text-tinta">{pagos.length}</Text>
+              <Text className="text-13 text-gris">pagos</Text>
             </View>
             <View className="flex-1 items-center">
-              <Text className="text-[17px] font-black text-tinta">
+              <Text className="text-17 font-black text-tinta">
                 {formatearMontoCorto(pagos.reduce((t, g) => t + g.monto, 0))}
               </Text>
-              <Text className="text-[13px] text-gris">cobrado en total</Text>
+              <Text className="text-13 text-gris">cobrado en total</Text>
             </View>
             <View className="flex-1 items-center">
-              <Text className="text-[17px] font-black text-tinta">{inquilinos.length}</Text>
-              <Text className="text-[13px] text-gris">inquilinos</Text>
+              <Text className="text-17 font-black text-tinta">{inquilinos.length}</Text>
+              <Text className="text-13 text-gris">inquilinos</Text>
             </View>
           </View>
         </Hoja>
@@ -186,10 +186,10 @@ export default function DetallePropiedad() {
               }
             />
             <View className="flex-row justify-between px-1">
-              <Text className="text-[13px] text-gris">
+              <Text className="text-13 text-gris">
                 Ingreso: {fechaCorta(vigente.fecha_ingreso)}
               </Text>
-              <Text className="text-[13px] text-gris">
+              <Text className="text-13 text-gris">
                 Garantía: {formatearMonto(vigente.garantia)}
               </Text>
             </View>
@@ -241,7 +241,7 @@ export default function DetallePropiedad() {
                   detalle={`Pagado el ${fechaCorta(g.fecha)}`}
                   onPress={() => router.push({ pathname: '/recibo/[id]', params: { id: g.id } })}
                   derecha={
-                    <Text className="text-[15px] font-extrabold text-tinta">
+                    <Text className="text-15 font-extrabold text-tinta">
                       {formatearMontoCorto(g.monto)}
                     </Text>
                   }
