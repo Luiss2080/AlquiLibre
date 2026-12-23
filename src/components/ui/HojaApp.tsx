@@ -92,19 +92,17 @@ export function HojaDeslizante({ visible, onCerrar, children }: { visible: boole
   const [montada, setMontada] = useState(visible);
   const [progreso] = useState(() => new Animated.Value(0));
   const nativo = Platform.OS !== 'web';
+  // Se monta en el mismo render en que se pide abrirla (sin efecto intermedio).
+  if (visible && !montada) setMontada(true);
+  if (!visible && montada && reducir) setMontada(false);
 
   useEffect(() => {
     if (visible) {
-      setMontada(true);
       if (reducir) progreso.setValue(1);
       else Animated.spring(progreso, { toValue: 1, useNativeDriver: nativo, damping: 18, stiffness: 180, mass: 0.9 }).start();
     } else if (montada) {
-      if (reducir) {
-        progreso.setValue(0);
-        setMontada(false);
-      } else {
-        Animated.timing(progreso, { toValue: 0, duration: 200, useNativeDriver: nativo }).start(() => setMontada(false));
-      }
+      if (reducir) progreso.setValue(0);
+      else Animated.timing(progreso, { toValue: 0, duration: 200, useNativeDriver: nativo }).start(() => setMontada(false));
     }
   }, [visible, montada, progreso, reducir, nativo]);
 
