@@ -1,0 +1,207 @@
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+
+import {
+  Aparece,
+  Avatar,
+  Aviso,
+  BotonContorno,
+  BotonDegradado,
+  BotonRedondo,
+  Cargando,
+  Chip,
+  EncabezadoApp,
+  FilaDato,
+  Hoja,
+  OpcionHoja,
+  Pantalla,
+  Separador,
+  TituloSeccion,
+  useDialogos,
+} from '../../../src/components/ui';
+import { leerPlantilla } from '../../../src/db/ajustes';
+import { darDeBaja, eliminarInquilino, obtenerInquilino } from '../../../src/db/inquilinos';
+import { listarCobros, listarPagosPorInquilino, type Cobro } from '../../../src/db/pagos';
+import { obtenerPropiedad } from '../../../src/db/propiedades';
+import type { Inquilino, Pago, Propiedad } from '../../../src/db/tipos';
+import { aplicarPlantilla, enlaceWhatsApp } from '../../../src/lib/avisos';
+import { metodoDe } from '../../../src/lib/catalogo';
+import { formatearMonto, formatearMontoCorto, hoyISO } from '../../../src/lib/format';
+import { reprogramarAvisos } from '../../../src/lib/notificaciones';
+import { diasParaVencer } from '../../../src/lib/pagos';
+import { usePermiso } from '../../../src/lib/sesion';
+import { vacios } from '../../../src/ui/imagenes';
+import { fechaCorta, periodoCorto } from '../../../src/ui/formato';
+import { colores, espacios } from '../../../src/ui/tokens';
+
+export default function DetalleInquilino() {
+  const db = useSQLiteContext();
+  const router = useRouter();
+  const dialogos = useDialogos();
+  const gestiona = usePermiso('gestionarInquilinos');
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const inquilinoId = Number(id);
+  const [inq, setInq] = useState<Inquilino | null | undefined>(undefined);
+  const [propiedad, setPropiedad] = useState<Propiedad | null>(null);
+  const [cobro, setCobro] = useState<Cobro | null>(null);
+  const [pagos, setPagos] = useState<Pago[]>([]);
+  const [plantilla, setPlantilla] = useState('');
+
+  const cargar = useCallback(() => {
+    obtenerInquilino(db, inquilinoId).then((i) => {
+      setInq(i);
+      if (i?.propiedad_id) obtenerPropiedad(db, i.propiedad_id).then(setPropiedad);
+    });
+    listarCobros(db).then((cs) => setCobro(cs.find((c) => c.inquilinoId === inquilinoId) ?? null));
+    listarPagosPorInquilino(db, inquilinoId).then(setPagos);
+    leerPlantilla(db).then(setPlantilla);
+  }, [db, inquilinoId]);
+  useFocusEffect(cargar);
+
+  async function baja() {
+    if (!inq) return;
+    const ok = await dialogos.confirmar({
+      titulo: `¿Dar de baja a «${inq.nombre}»?`,
+      mensaje: 'Se conserva su historial y sus recibos, y la propiedad queda libre.',
+      textoAceptar: 'Dar de baja',
+      icono: 'exit-outline',
+      peligro: true,
+    });
+    if (!ok) return;
+    await darDeBaja(db, inq.id, hoyISO());
+    await reprogramarAvisos(db);
+    cargar();
+  }
+
+  async function borrar() {
+    if (!inq) return;
+    const ok = await dialogos.confirmar({ titulo: `¿Borrar «${inq.nombre}»?`, mensaje: 'No se puede deshacer.', textoAceptar: 'Borrar', icono: 'trash-outline', peligro: true });
+    if (!ok) return;
+    try {
+      await eliminarInquilino(db, inq.id);
+      await reprogramarAvisos(db);
+      router.back();
+    } catch (e) {
+      await dialogos.avisar({ titulo: 'No se puede borrar', mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.', tipo: 'aviso' });
+    }
+  }
+
+  function whatsapp() {
+    if (!inq?.telefono || !cobro) return;
+    const texto = aplicarPlantilla(plantilla, { nombre: inq.nombre, propiedad: cobro.propiedad, saldo: formatearMonto(cobro.saldo) });
+    Linking.openURL(enlaceWhatsApp(inq.telefono, texto)).catch(() =>
+      dialogos.avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisa que esté instalado.', tipo: 'error' }),
+    );
+  }
+
+  const encabezado = (
+    <EncabezadoApp
+      titulo={inq?.nombre ?? 'Inquilino'}
+      subtitulo={propiedad ? propiedad.nombre : undefined}
+      onAtras={() => router.back()}
+      acciones={gestiona && inq ? <BotonRedondo icono="create-outline" etiqueta="Editar inquilino" onPress={() => router.push({ pathname: '/inquilino-form', params: { id: inq.id } })} /> : null}
+    />
+  );
+
+  if (inq === undefined) return <Pantalla encabezado={encabezado}><Cargando /></Pantalla>;
+  if (inq === null) {
+    return (
+      <Pantalla encabezado={encabezado}>
+        <Aviso imagen={vacios.error} titulo="No encontramos al inquilino" mensaje="Puede que se haya borrado." accion="Volver" onAccion={() => router.back()} />
+      </Pantalla>
+    );
+  }
+
+  const vigente = inq.fecha_baja === null;
+  const dias = diasParaVencer(inq.fin_contrato);
+  const total = pagos.reduce((t, g) => t + g.monto, 0);
+
+  return (
+    <Pantalla encabezado={encabezado}>
+      <Aparece>
+        <Hoja acento relleno={espacios.l} style={{ gap: espacios.m }}>
+          <View style={estilos.cabeza}>
+            <Avatar nombre={inq.nombre} tamano={60} />
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={estilos.chips}>
+                {!vigente ? (
+                  <Chip tono="neutro" texto={`De baja desde ${fechaCorta(inq.fecha_baja)}`} />
+                ) : cobro?.moroso ? (
+                  <Chip tono="peligro" icono="warning" texto={`${cobro.diasAtraso} días de atraso`} />
+                ) : (
+                  <Chip tono="exito" icono="checkmark" texto="Al día" />
+                )}
+                {vigente && dias !== null && dias <= 30 ? <Chip tono="aviso" texto={dias < 0 ? 'Contrato vencido' : `Vence en ${dias} días`} /> : null}
+              </View>
+              {vigente && cobro ? (
+                <>
+                  <Text style={estilos.monto}>{formatearMontoCorto(cobro.saldo)}</Text>
+                  <Text style={estilos.gris}>{cobro.saldo > 0 ? 'saldo de este mes' : 'pagó todo este mes'}</Text>
+                </>
+              ) : (
+                <Text style={estilos.gris}>{formatearMontoCorto(total)} pagados en total</Text>
+              )}
+            </View>
+          </View>
+        </Hoja>
+      </Aparece>
+
+      <Aparece indice={1}>
+        <Hoja relleno={espacios.l}>
+          <FilaDato etiqueta="Teléfono" valor={inq.telefono ?? '—'} />
+          <FilaDato etiqueta="Día de cobro" valor={`Día ${inq.dia_cobro} de cada mes`} />
+          <FilaDato etiqueta="Ingreso" valor={fechaCorta(inq.fecha_ingreso)} />
+          <FilaDato etiqueta="Fin de contrato" valor={inq.fin_contrato ? fechaCorta(inq.fin_contrato) : 'Indefinido'} />
+          <FilaDato etiqueta="Garantía" valor={formatearMonto(inq.garantia)} separador={false} />
+        </Hoja>
+      </Aparece>
+
+      {vigente ? (
+        <Aparece indice={2} style={{ gap: espacios.m }}>
+          <BotonDegradado texto="Registrar pago" icono="cash-outline" variante="acento" onPress={() => router.push({ pathname: '/registrar-pago', params: { inquilinoId: inq.id } })} />
+          {inq.telefono && cobro && cobro.saldo > 0 ? <BotonContorno texto="Cobrar por WhatsApp" icono="logo-whatsapp" onPress={whatsapp} /> : null}
+        </Aparece>
+      ) : null}
+
+      <TituloSeccion titulo="Pagos" subtitulo={`${pagos.length} registrados`} />
+      <Hoja relleno={espacios.m}>
+        {pagos.length === 0 ? (
+          <Aviso plano imagen={vacios.pagos} mensaje="Todavía no tiene pagos." />
+        ) : (
+          pagos.map((g, i) => (
+            <View key={g.id}>
+              {i > 0 ? <Separador /> : null}
+              <OpcionHoja
+                icono={metodoDe(g.metodo).icono}
+                variante="acento"
+                texto={periodoCorto(g.periodo)}
+                detalle={`${fechaCorta(g.fecha)} · ${metodoDe(g.metodo).texto}`}
+                onPress={() => router.push({ pathname: '/recibo/[id]', params: { id: g.id } })}
+                derecha={<Text style={estilos.montoFila}>{formatearMontoCorto(g.monto)}</Text>}
+              />
+            </View>
+          ))
+        )}
+      </Hoja>
+
+      {gestiona ? (
+        vigente ? (
+          <BotonContorno texto="Dar de baja" icono="exit-outline" peligro onPress={baja} />
+        ) : pagos.length === 0 ? (
+          <BotonContorno texto="Borrar inquilino" icono="trash-outline" peligro onPress={borrar} />
+        ) : null
+      ) : null}
+      {gestiona && vigente && pagos.length === 0 ? <BotonContorno texto="Borrar inquilino" icono="trash-outline" peligro onPress={borrar} /> : null}
+    </Pantalla>
+  );
+}
+
+const estilos = StyleSheet.create({
+  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  monto: { fontSize: 30, fontWeight: '900', color: colores.tinta },
+  gris: { fontSize: 13, color: colores.gris },
+  montoFila: { fontSize: 15, fontWeight: '800', color: colores.tinta },
+});
