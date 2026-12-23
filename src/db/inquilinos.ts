@@ -65,3 +65,23 @@ export async function actualizarInquilino(db: SQLiteDatabase, id: number, d: Nue
 export async function darDeBaja(db: SQLiteDatabase, id: number, fecha: string): Promise<void> {
   await db.runAsync('UPDATE inquilinos SET fecha_baja = ? WHERE id = ? AND fecha_baja IS NULL', fecha, id);
 }
+
+export type InquilinoConPropiedad = Inquilino & { propiedad: string | null; tipo: string | null; pagos: number };
+
+/** Todos los inquilinos con su propiedad y cuántos pagos tienen (vigentes primero). */
+export async function listarInquilinos(db: SQLiteDatabase): Promise<InquilinoConPropiedad[]> {
+  return db.getAllAsync<InquilinoConPropiedad>(
+    `SELECT i.*, p.nombre AS propiedad, p.tipo, (SELECT COUNT(*) FROM pagos g WHERE g.inquilino_id = i.id) AS pagos
+     FROM inquilinos i LEFT JOIN propiedades p ON p.id = i.propiedad_id
+     ORDER BY i.fecha_baja IS NOT NULL, i.nombre`,
+  );
+}
+
+export const ERROR_CON_PAGOS = 'Este inquilino tiene pagos registrados: dalo de baja para conservar su historial';
+
+/** RN-08: solo se borra un inquilino sin pagos; con pagos se da de baja. */
+export async function eliminarInquilino(db: SQLiteDatabase, id: number): Promise<void> {
+  const f = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM pagos WHERE inquilino_id = ?', id);
+  if ((f?.n ?? 0) > 0) throw new Error(ERROR_CON_PAGOS);
+  await db.runAsync('DELETE FROM inquilinos WHERE id = ?', id);
+}

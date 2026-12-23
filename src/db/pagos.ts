@@ -10,6 +10,7 @@ export interface Cobro extends EstadoCobro {
   telefono: string | null;
   propiedadId: number;
   propiedad: string;
+  tipo: string;
   montoMensual: number;
   diaCobro: number;
   finContrato: string | null;
@@ -32,12 +33,15 @@ export async function registrarPago(db: SQLiteDatabase, d: NuevoPago, montoMensu
     if (d.monto > saldo) throw new Error(`El monto supera el saldo (${saldo.toFixed(2)})`);
     const numero = d.recibo_nro ?? (await proximoNumeroRecibo(db));
     const r = await db.runAsync(
-      'INSERT INTO pagos (inquilino_id, periodo, monto, fecha, recibo_nro) VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO pagos (inquilino_id, periodo, monto, fecha, recibo_nro, nota, metodo, registrado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       d.inquilino_id,
       d.periodo,
       d.monto,
       d.fecha,
       numero,
+      d.nota,
+      d.metodo,
+      d.registrado_por,
     );
     id = r.lastInsertRowId;
   });
@@ -53,6 +57,7 @@ interface FilaCobro {
   fin_contrato: string | null;
   propiedad_id: number;
   propiedad: string;
+  tipo: string;
   monto_mensual: number;
   pagado: number;
 }
@@ -62,7 +67,7 @@ export async function listarCobros(db: SQLiteDatabase, hoy: Date = new Date()): 
   const periodo = periodoDe(hoy);
   const filas = await db.getAllAsync<FilaCobro>(
     `SELECT i.id, i.nombre, i.telefono, i.dia_cobro, i.fecha_ingreso, i.fin_contrato,
-            p.id AS propiedad_id, p.nombre AS propiedad, p.monto_mensual,
+            p.id AS propiedad_id, p.nombre AS propiedad, p.tipo, p.monto_mensual,
             COALESCE((SELECT SUM(g.monto) FROM pagos g WHERE g.inquilino_id = i.id AND g.periodo = ?), 0) AS pagado
      FROM inquilinos i JOIN propiedades p ON p.id = i.propiedad_id
      WHERE i.fecha_baja IS NULL ORDER BY i.nombre`,
@@ -85,6 +90,7 @@ export async function listarCobros(db: SQLiteDatabase, hoy: Date = new Date()): 
     telefono: f.telefono,
     propiedadId: f.propiedad_id,
     propiedad: f.propiedad,
+    tipo: f.tipo,
     montoMensual: f.monto_mensual,
     diaCobro: f.dia_cobro,
     finContrato: f.fin_contrato,
@@ -154,14 +160,33 @@ export async function asegurarNumeroRecibo(db: SQLiteDatabase, pagoId: number): 
   return numero;
 }
 
-export async function datosDeRecibo(db: SQLiteDatabase, pagoId: number): Promise<DatosRecibo & { telefono: string | null }> {
+export interface PagoDeLista extends PagoConInquilino {
+  propiedad: string | null;
+  tipo: string | null;
+}
+
+/** Todos los recibos (pagos), del más reciente al más antiguo (pantalla Recibos). */
+export async function listarRecibos(db: SQLiteDatabase): Promise<PagoDeLista[]> {
+  return db.getAllAsync<PagoDeLista>(
+    `SELECT g.*, i.nombre AS inquilino, p.nombre AS propiedad, p.tipo FROM pagos g
+     JOIN inquilinos i ON i.id = g.inquilino_id LEFT JOIN propiedades p ON p.id = i.propiedad_id
+     ORDER BY g.fecha DESC, g.id DESC`,
+  );
+}
+
+export async function listarPagosPorInquilino(db: SQLiteDatabase, inquilinoId: number): Promise<Pago[]> {
+  return db.getAllAsync<Pago>('SELECT * FROM pagos WHERE inquilino_id = ? ORDER BY periodo DESC, id DESC', inquilinoId);
+}
+
+export async function datosDeRecibo(db: SQLiteDatabase, pagoId: number): Promise<DatosRecibo & { telefono: string | null; tipo: string | null }> {
   const numero = await asegurarNumeroRecibo(db, pagoId);
   const f = await db.getFirstAsync<{
     fecha: string; periodo: string; monto: number; telefono: string | null; inquilino: string;
     propiedad: string | null; monto_mensual: number | null; inquilino_id: number;
+    metodo: string; nota: string | null; registrado_por: string | null; tipo: string | null;
   }>(
-    `SELECT g.fecha, g.periodo, g.monto, g.inquilino_id, i.nombre AS inquilino, i.telefono,
-            p.nombre AS propiedad, p.monto_mensual
+    `SELECT g.fecha, g.periodo, g.monto, g.inquilino_id, g.metodo, g.nota, g.registrado_por, i.nombre AS inquilino, i.telefono,
+            p.nombre AS propiedad, p.monto_mensual, p.tipo
      FROM pagos g JOIN inquilinos i ON i.id = g.inquilino_id LEFT JOIN propiedades p ON p.id = i.propiedad_id
      WHERE g.id = ?`,
     pagoId,
@@ -180,6 +205,10 @@ export async function datosDeRecibo(db: SQLiteDatabase, pagoId: number): Promise
     periodo: f.periodo,
     monto: f.monto,
     saldoPendiente: Math.max(0, Math.round(((f.monto_mensual ?? 0) - (pagado?.t ?? 0)) * 100) / 100),
+    metodo: f.metodo,
+    nota: f.nota,
+    registradoPor: f.registrado_por,
+    tipo: f.tipo,
   };
 }
 
