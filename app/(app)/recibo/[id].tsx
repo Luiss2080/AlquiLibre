@@ -4,13 +4,32 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Image, Linking, StyleSheet, Text, View } from 'react-native';
 
-import { Aparece, Aviso, BotonContorno, BotonDegradado, Cargando, EncabezadoApp, FilaDato, Hoja, Pantalla, useDialogos } from '../../../src/components/ui';
+import {
+  Aparece,
+  Aviso,
+  BotonContorno,
+  BotonDegradado,
+  Cargando,
+  EncabezadoApp,
+  FilaDato,
+  Hoja,
+  Pantalla,
+  useDialogos,
+} from '../../../src/components/ui';
 import { leerDatosDuenio } from '../../../src/db/ajustes';
 import { datosDeRecibo } from '../../../src/db/pagos';
 import { enlaceWhatsApp } from '../../../src/lib/avisos';
 import { compartirPdf, TEXTO_COMPARTIR_PDF } from '../../../src/lib/compartir';
 import { formatearMonto } from '../../../src/lib/format';
-import { fechaLegible, formatearNumeroRecibo, htmlRecibo, mensajeWhatsApp, textoMetodo, type DatosDuenio, type DatosRecibo } from '../../../src/lib/recibo';
+import {
+  fechaLegible,
+  formatearNumeroRecibo,
+  htmlRecibo,
+  mensajeWhatsApp,
+  textoMetodo,
+  type DatosDuenio,
+  type DatosRecibo,
+} from '../../../src/lib/recibo';
 import { marca, recibo as imagenRecibo, vacios } from '../../../src/ui/imagenes';
 import { periodoLargo } from '../../../src/ui/formato';
 import { colores, espacios } from '../../../src/ui/tokens';
@@ -44,10 +63,19 @@ export default function Recibo() {
     try {
       const html = htmlRecibo(d, duenio ?? undefined);
       const listo = await compartirPdf(html, `Recibo ${formatearNumeroRecibo(d.numero)}`);
-      if (!listo) await dialogos.avisar({ titulo: 'No disponible', mensaje: 'Este teléfono no permite compartir archivos.', tipo: 'aviso' });
+      if (!listo)
+        await dialogos.avisar({
+          titulo: 'No disponible',
+          mensaje: 'Este teléfono no permite compartir archivos.',
+          tipo: 'aviso',
+        });
     } catch (e) {
       console.error(e);
-      await dialogos.avisar({ titulo: 'No se pudo generar el PDF', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+      await dialogos.avisar({
+        titulo: 'No se pudo generar el PDF',
+        mensaje: 'Inténtalo de nuevo.',
+        tipo: 'error',
+      });
     } finally {
       setGenerando(false);
     }
@@ -56,56 +84,91 @@ export default function Recibo() {
   function whatsapp() {
     if (!d?.telefono) return;
     Linking.openURL(enlaceWhatsApp(d.telefono, mensajeWhatsApp(d))).catch(() =>
-      dialogos.avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisa que esté instalado.', tipo: 'error' }),
+      dialogos.avisar({
+        titulo: 'No se pudo abrir WhatsApp',
+        mensaje: 'Revisa que esté instalado.',
+        tipo: 'error',
+      }),
     );
   }
 
   const encabezado = (
-    <EncabezadoApp titulo={d ? `Recibo ${formatearNumeroRecibo(d.numero)}` : 'Recibo'} subtitulo={d ? `${d.inquilino} · ${periodoLargo(d.periodo)}` : undefined} onAtras={() => volver(router)} />
+    <EncabezadoApp
+      titulo={d ? `Recibo ${formatearNumeroRecibo(d.numero)}` : 'Recibo'}
+      subtitulo={d ? `${d.inquilino} · ${periodoLargo(d.periodo)}` : undefined}
+      onAtras={() => volver(router)}
+    />
   );
 
   if (error) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso imagen={vacios.error} titulo="No se pudo cargar" mensaje="Inténtalo de nuevo." accion="Volver" onAccion={() => volver(router)} />
+        <Aviso
+          imagen={vacios.error}
+          titulo="No se pudo cargar"
+          mensaje="Inténtalo de nuevo."
+          accion="Volver"
+          onAccion={() => volver(router)}
+        />
       </Pantalla>
     );
   }
-  if (!d) return <Pantalla encabezado={encabezado}><Cargando /></Pantalla>;
+  if (!d)
+    return (
+      <Pantalla encabezado={encabezado}>
+        <Cargando />
+      </Pantalla>
+    );
 
   return (
     <Pantalla
       encabezado={encabezado}
       pie={
         <View style={{ gap: espacios.s }}>
-          <BotonDegradado texto={TEXTO_COMPARTIR_PDF} icono="share-social-outline" onPress={compartir} cargando={generando} />
-          {d.telefono ? <BotonContorno texto="Avisar por WhatsApp" icono="logo-whatsapp" onPress={whatsapp} /> : null}
+          <BotonDegradado
+            texto={TEXTO_COMPARTIR_PDF}
+            icono="share-social-outline"
+            onPress={compartir}
+            cargando={generando}
+          />
+          {d.telefono ? (
+            <BotonContorno texto="Avisar por WhatsApp" icono="logo-whatsapp" onPress={whatsapp} />
+          ) : null}
         </View>
       }
     >
       {nuevo ? (
         <Aparece>
-          <Hoja relleno={espacios.m} style={estilos.exito}>
+          <Hoja relleno={espacios.m} className="flex-row items-center gap-2" style={{ backgroundColor: '#ECFDF5' }}>
             <Ionicons name="checkmark-circle" size={26} color={colores.acento} />
-            <Text style={estilos.textoExito}>Pago registrado. Este es su recibo.</Text>
+            <Text className="flex-1 text-[14.5px] font-bold text-acento-oscuro">
+              Pago registrado. Este es su recibo.
+            </Text>
           </Hoja>
         </Aparece>
       ) : null}
       <Aparece indice={1}>
-        <Hoja relleno={0} style={estilos.recibo}>
-          <View style={estilos.franja}>
+        <Hoja relleno={0} className="overflow-hidden">
+          <View className="h-24 justify-center bg-white">
             <Image source={imagenRecibo.marca} style={estilos.ondas} resizeMode="cover" />
-            <View style={estilos.filaMarca}>
+            <View className="flex-row items-center gap-3 px-4">
               <Image source={marca.icono} style={estilos.logo} />
               <View style={{ flex: 1 }}>
-                <Text style={estilos.app}>AlquiLibre</Text>
-                <Text style={estilos.subApp}>Recibo de alquiler</Text>
+                <Text className="text-[18px] font-black text-profundo">AlquiLibre</Text>
+                <Text className="text-[12.5px] text-gris">Recibo de alquiler</Text>
               </View>
-              <Text style={estilos.numero}>{formatearNumeroRecibo(d.numero)}</Text>
+              <Text className="text-[15px] font-black text-white bg-[rgba(30,58,138,0.85)] px-2.5 py-1 rounded-pildora overflow-hidden">
+                {formatearNumeroRecibo(d.numero)}
+              </Text>
             </View>
           </View>
           <View style={{ paddingHorizontal: espacios.l, paddingBottom: espacios.l }}>
-            {duenio?.nombre ? <Text style={estilos.duenio}>Propietario: {duenio.nombre}{duenio.ci ? ` · CI ${duenio.ci}` : ''}</Text> : null}
+            {duenio?.nombre ? (
+              <Text className="text-[13px] text-gris mt-2">
+                Propietario: {duenio.nombre}
+                {duenio.ci ? ` · CI ${duenio.ci}` : ''}
+              </Text>
+            ) : null}
             <FilaDato etiqueta="Fecha" valor={fechaLegible(d.fecha)} />
             <FilaDato etiqueta="Recibí de" valor={d.inquilino} />
             <FilaDato etiqueta="Propiedad" valor={d.propiedad} />
@@ -113,10 +176,16 @@ export default function Recibo() {
             <FilaDato etiqueta="Forma de pago" valor={textoMetodo(d.metodo)} />
             {d.nota ? <FilaDato etiqueta="Nota" valor={d.nota} /> : null}
             {d.registradoPor ? <FilaDato etiqueta="Cobró" valor={d.registradoPor} /> : null}
-            <FilaDato etiqueta="Saldo pendiente del período" valor={formatearMonto(d.saldoPendiente)} separador={false} />
-            <View style={estilos.total}>
-              <Text style={estilos.totalEtiqueta}>Total recibido</Text>
-              <Text style={estilos.totalValor}>{formatearMonto(d.monto)}</Text>
+            <FilaDato
+              etiqueta="Saldo pendiente del período"
+              valor={formatearMonto(d.saldoPendiente)}
+              separador={false}
+            />
+            <View className="mt-3 bg-fondo rounded-boton p-4 items-end">
+              <Text className="text-[13px] text-gris">Total recibido</Text>
+              <Text className="text-[32px] font-black text-profundo">
+                {formatearMonto(d.monto)}
+              </Text>
             </View>
           </View>
         </Hoja>
@@ -126,18 +195,6 @@ export default function Recibo() {
 }
 
 const estilos = StyleSheet.create({
-  exito: { flexDirection: 'row', alignItems: 'center', gap: espacios.s, backgroundColor: '#ECFDF5' },
-  textoExito: { flex: 1, fontSize: 14.5, fontWeight: '700', color: colores.acentoOscuro },
-  recibo: { overflow: 'hidden' },
-  franja: { height: 96, justifyContent: 'center', backgroundColor: colores.blanco },
   ondas: { position: 'absolute', right: 0, top: 0, height: 96, width: 384 },
-  filaMarca: { flexDirection: 'row', alignItems: 'center', gap: espacios.m, paddingHorizontal: espacios.l },
   logo: { width: 48, height: 48, borderRadius: 14 },
-  app: { fontSize: 18, fontWeight: '900', color: colores.profundo },
-  subApp: { fontSize: 12.5, color: colores.gris },
-  numero: { fontSize: 15, fontWeight: '900', color: colores.blanco, backgroundColor: 'rgba(30,58,138,0.85)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  duenio: { fontSize: 13, color: colores.gris, marginTop: espacios.s },
-  total: { marginTop: espacios.m, backgroundColor: colores.fondo, borderRadius: 18, padding: espacios.l, alignItems: 'flex-end' },
-  totalEtiqueta: { fontSize: 13, color: colores.gris },
-  totalValor: { fontSize: 32, fontWeight: '900', color: colores.profundo },
 });
