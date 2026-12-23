@@ -133,7 +133,7 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 | Indicador | Cómo se mide | Meta |
 |---|---|---|
 | Avance de tareas | Issues cerrados / 36 | 100 % al lanzar |
-| Historias aceptadas | Casos CP- marcados ✔ / 11 | 100 % |
+| Historias aceptadas | Casos CP- aprobados / 11 | 100 % |
 | Reglas cubiertas | RN con prueba / 7 | 100 % |
 | Ritmo | Días reales vs estimados por fase | Desvío menor al 50 % |
 | Calidad | Errores abiertos al cierre de fase | 0 críticos |
