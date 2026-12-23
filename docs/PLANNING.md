@@ -5,11 +5,11 @@ Guía para construir el MVP **fase por fase**. Complementa a [ROADMAP.md](ROADMA
 ## Forma de trabajo
 
 1. **Una fase por rama:** `git checkout -b fase-N-nombre`.
-2. **Un issue por tarea** (usá los títulos de abajo) y un milestone por fase en GitHub.
+2. **Un issue por tarea** (usa los títulos de abajo) y un milestone por fase en GitHub.
 3. **Commits chicos** con prefijo: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
 4. **Pull request al cerrar la fase** con la lista de criterios de salida marcada.
 5. **Primero la lógica pura y sus pruebas** (en `src/lib/`), después la pantalla que la usa.
-6. **Probá en el teléfono** al terminar cada tarea de pantalla, no solo al final de la fase.
+6. **Prueba en el teléfono** al terminar cada tarea de pantalla, no solo al final de la fase.
 
 ### Definición de «terminado» (vale para toda tarea y fase)
 
@@ -190,7 +190,7 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 ## Plantilla de issue
 
-Copiá esto al crear cada issue:
+Copia esto al crear cada issue:
 
 ```
 Título: [F2-T1] <descripción de la tarea>
@@ -242,13 +242,13 @@ Guía para no perder el hilo: cada día tiene tareas concretas. Si un día se at
 ## Rutina diaria
 
 1. Empezá releyendo la tarea del día en [BACKLOG.md](BACKLOG.md) y su regla o historia en [SPEC.md](SPEC.md).
-2. Escribí primero la prueba de la lógica, después el código.
-3. Probá en el teléfono antes de hacer commit.
-4. Cerrá el día con un commit, el issue marcado y una línea en el CHANGELOG si corresponde.
+2. Escribe primero la prueba de la lógica, después el código.
+3. Prueba en el teléfono antes de hacer commit.
+4. Cierra el día con un commit, el issue marcado y una línea en el CHANGELOG si corresponde.
 
 ## Qué hacer si te trabás
 
-- Más de 2 horas sin avanzar: simplificá la tarea al caso mínimo y anotá lo que quedó fuera como issue `mejora`.
+- Más de 2 horas sin avanzar: simplificá la tarea al caso mínimo y anota lo que quedó fuera como issue `mejora`.
 - Duda de alcance: la respuesta está en la sección 2 del [SPEC](SPEC.md); si no está, no entra al MVP.
 - Duda de datos o validaciones: [DATOS.md](DATOS.md).
 - Duda de pantallas: [PANTALLAS.md](PANTALLAS.md).
