@@ -29,6 +29,7 @@ import { DEMO, sembrarCuentasDemo, sesionDe, verificar } from '../src/db/cuentas
 import { validarCredenciales, type ErroresCuenta } from '../src/lib/cuenta';
 import { abrirSesion, recordarCuenta } from '../src/lib/sesion';
 import { cabeceras, marca } from '../src/ui/imagenes';
+import { ANCHO_HOJA } from '../src/ui/responsive';
 import { colores, espacios } from '../src/ui/tokens';
 
 /** Cuentas sembradas en la base local para probar cada rol (docs/CREDENCIALES.md). */
@@ -278,5 +279,6 @@ export default function Login() {
 
 const estilos = StyleSheet.create({
   logo: { width: 52, height: 52, borderRadius: 14 },
-  tarjeta: { marginTop: -72, marginHorizontal: espacios.l },
+  // En tablet la tarjeta no se estira: queda centrada con el ancho de las hojas.
+  tarjeta: { marginTop: -72, paddingHorizontal: espacios.l, width: '100%', maxWidth: ANCHO_HOJA + espacios.l * 2, alignSelf: 'center' },
 });
