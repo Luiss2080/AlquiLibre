@@ -20,13 +20,29 @@
 - Recibos numerados en PDF para compartir por WhatsApp.
 - Recordatorios de cobro y de vencimiento de contrato.
 - Resumen de ingresos por mes.
-- Cuentas locales con usuario y contraseña (dueño y encargado de cobros), sin servidor.
+- Cuentas locales con usuario y contraseña (dueño y encargado de cobros), sin servidor; límite de intentos.
+- Baja de contrato registrando qué pasó con la garantía (devuelta, en parte o retenida con motivo).
+- Actas de entrega y devolución con fotos por ambiente; firmadas no se modifican; comparación lado a lado.
+- Cambio de alquiler a mitad de contrato programado para el próximo mes.
+- Tema claro, oscuro o del sistema y tamaño de texto ajustable.
+- Bloqueo opcional con PIN y huella o rostro.
+- Respaldo en JSON: restaurar eligiendo el archivo o pegando el texto.
 
 > Sin servidores, sin suscripciones y sin servicios de pago: todos los datos viven en el dispositivo (SQLite).
 
 ## Diseño
 
-Maquetas de referencia (no son capturas reales): [Login](docs/assets/mockups/login.png) · [Inicio](docs/assets/mockups/inicio.png). Prompts en [PROMPTS-IMAGENES.md](docs/PROMPTS-IMAGENES.md).
+Capturas reales de la app (navegador, celular 412×915 y tablet 820×1180):
+
+| Login | Inicio | Inicio en oscuro | Acta con fotos |
+|---|---|---|---|
+| <img src="docs/assets/capturas/celular_login.png" width="180"> | <img src="docs/assets/capturas/celular_inicio.png" width="180"> | <img src="docs/assets/capturas/celular_inicio_oscuro.png" width="180"> | <img src="docs/assets/capturas/celular_acta.png" width="180"> |
+
+| Inquilino | Preferencias en oscuro | Tablet: inicio | Tablet: inmuebles |
+|---|---|---|---|
+| <img src="docs/assets/capturas/celular_inquilino.png" width="180"> | <img src="docs/assets/capturas/celular_preferencias_oscuro.png" width="180"> | <img src="docs/assets/capturas/tablet_inicio.png" width="200"> | <img src="docs/assets/capturas/tablet_inmuebles.png" width="200"> |
+
+Maquetas de referencia: [Login](docs/assets/mockups/login.png) · [Inicio](docs/assets/mockups/inicio.png). Prompts en [PROMPTS-IMAGENES.md](docs/PROMPTS-IMAGENES.md).
 
 Para probar en el navegador (react-native-web, la app es la misma de Android/iOS): `npx expo start --web --port 8085`. Cuentas de prueba en [CREDENCIALES.md](docs/CREDENCIALES.md).
 
@@ -44,9 +60,10 @@ Para probar en el navegador (react-native-web, la app es la misma de Android/iOS
 
 ### Modelo de datos
 
-- `propiedades` (id, nombre, direccion, monto_mensual)
-- `inquilinos` (id, propiedad_id, nombre, telefono, dia_cobro, fecha_ingreso, garantia)
-- `pagos` (id, inquilino_id, periodo, monto, fecha, recibo_nro)
+- `propiedades` (id, nombre, direccion, monto_mensual, tipo, monto_nuevo, monto_desde)
+- `inquilinos` (id, propiedad_id, nombre, telefono, dia_cobro, fecha_ingreso, garantia, fin_contrato, fecha_baja, garantia_devuelta, garantia_nota)
+- `pagos` (id, inquilino_id, periodo, monto, fecha, recibo_nro, nota, metodo, registrado_por)
+- `actas` y `acta_fotos` (entrega y devolución por ambiente), `reclamos`, `favoritos`, `avisos_leidos`, `ajustes`
 
 El detalle de cada tabla y la política de migraciones están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
