@@ -27,3 +27,14 @@ export async function compartirCsv(nombre: string, contenido: string, titulo: st
   await Sharing.shareAsync(archivo.uri, { mimeType: 'text/csv', dialogTitle: titulo });
   return true;
 }
+
+/** Guarda un archivo de texto (por ejemplo, el respaldo JSON) y abre la hoja de compartir. */
+export async function compartirArchivo(nombre: string, contenido: string, mimeType: string, titulo: string): Promise<boolean> {
+  const archivo = new File(Paths.cache, nombre);
+  if (archivo.exists) archivo.delete();
+  archivo.create();
+  archivo.write(contenido);
+  if (!(await Sharing.isAvailableAsync())) return false;
+  await Sharing.shareAsync(archivo.uri, { mimeType, dialogTitle: titulo });
+  return true;
+}
