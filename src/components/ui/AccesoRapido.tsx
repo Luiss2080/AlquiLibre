@@ -25,7 +25,7 @@ export function AccesoRapido({ icono, titulo, subtitulo, onPress, variante = 'ac
         className="absolute top-0 left-0 right-0 bottom-0 rounded-tarjeta overflow-hidden"
         pointerEvents="none"
       >
-        <View style={estilos.curva} />
+        <View className="absolute -bottom-[62px] -right-[46px] h-20 w-[110px] -rotate-[24deg] rounded-tl-[80px] bg-acento opacity-[0.9]" />
       </View>
       <IconoMarca icono={icono} tamano={52} variante={variante} />
       <Text className="mt-2 text-[15px] font-extrabold text-tinta text-center" numberOfLines={1}>
@@ -52,16 +52,5 @@ const estilos = StyleSheet.create({
     paddingVertical: espacios.m,
     paddingHorizontal: espacios.xs,
     ...sombra,
-  },
-  curva: {
-    position: 'absolute',
-    right: -46,
-    bottom: -62,
-    width: 110,
-    height: 80,
-    borderTopLeftRadius: 80,
-    backgroundColor: colores.acento,
-    opacity: 0.9,
-    transform: [{ rotate: '-24deg' }],
   },
 });
