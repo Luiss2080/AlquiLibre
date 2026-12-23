@@ -73,7 +73,7 @@ export function FilaDeslizable({ children, acciones }: Props) {
 
 const estilos = StyleSheet.create({
   envoltura: { borderRadius: radios.boton, overflow: 'hidden' },
-  acciones: { ...StyleSheet.absoluteFillObject, flexDirection: 'row', justifyContent: 'flex-end' },
+  acciones: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'flex-end' },
   accion: { width: ANCHO_ACCION, alignItems: 'center', justifyContent: 'center', gap: 4 },
   textoAccion: { color: colores.blanco, fontSize: 12, fontWeight: '800' },
   frente: { backgroundColor: colores.blanco },
