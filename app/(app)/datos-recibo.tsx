@@ -7,6 +7,7 @@ import { guardarDatosDuenio, leerDatosDuenio } from '../../src/db/ajustes';
 import { useAvisoCambios } from '../../src/hooks/useAvisoCambios';
 import { usePermiso, useSesion } from '../../src/lib/sesion';
 import { espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 type Form = { nombre: string; telefono: string; ci: string };
 
@@ -42,10 +43,10 @@ export default function DatosRecibo() {
     setOriginal(f);
     permitirSalida();
     await dialogos.avisar({ titulo: 'Guardado', mensaje: 'Tus datos aparecerán en los recibos nuevos y en los reimpresos.', tipo: 'exito' });
-    router.back();
+    volver(router);
   }
 
-  const encabezado = <EncabezadoApp titulo="Datos para el recibo" subtitulo="Aparecen en cada PDF" onAtras={() => router.back()} />;
+  const encabezado = <EncabezadoApp titulo="Datos para el recibo" subtitulo="Aparecen en cada PDF" onAtras={() => volver(router)} />;
   if (!permitido) {
     return (
       <Pantalla encabezado={encabezado}>

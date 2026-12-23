@@ -27,6 +27,7 @@ import { usePermiso } from '../../src/lib/sesion';
 import { validarInquilino, type Errores } from '../../src/lib/validacion';
 import { tipos, vacios } from '../../src/ui/imagenes';
 import { colores, espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 type Form = { nombre: string; telefono: string; dia_cobro: string; fecha_ingreso: string; garantia: string; fin_contrato: string };
 type Plazo = '6' | '12' | '24' | 'indefinido';
@@ -116,7 +117,7 @@ export default function FormularioInquilino() {
       else await actualizarInquilino(db, editando, r.datos);
       await reprogramarAvisos(db);
       permitirSalida();
-      router.back();
+      volver(router);
     } catch (e) {
       const ocupada = e instanceof Error && e.message === ERROR_OCUPADA;
       await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: ocupada ? ERROR_OCUPADA : 'Inténtalo de nuevo.', tipo: 'error' });
@@ -129,7 +130,7 @@ export default function FormularioInquilino() {
     <EncabezadoApp
       titulo={editando === null ? 'Nuevo inquilino' : 'Editar inquilino'}
       subtitulo={editando === null ? 'Contrato, día de cobro y garantía' : original.nombre}
-      onAtras={() => router.back()}
+      onAtras={() => volver(router)}
     />
   );
 

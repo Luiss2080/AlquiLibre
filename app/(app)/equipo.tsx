@@ -24,6 +24,7 @@ import { usePermiso, useSesion } from '../../src/lib/sesion';
 import { vacios } from '../../src/ui/imagenes';
 import { fechaCorta } from '../../src/ui/formato';
 import { espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 const VACIO: FormRegistro = { nombre: '', usuario: '', clave: '', confirmar: '' };
 
@@ -89,7 +90,7 @@ export default function Equipo() {
     setReseteando(null);
   }
 
-  const encabezado = <EncabezadoApp titulo="Equipo" subtitulo="Encargados de cobro" onAtras={() => router.back()} />;
+  const encabezado = <EncabezadoApp titulo="Equipo" subtitulo="Encargados de cobro" onAtras={() => volver(router)} />;
   if (!permitido) {
     return (
       <Pantalla encabezado={encabezado}>

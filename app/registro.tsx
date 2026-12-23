@@ -7,6 +7,7 @@ import { crearDuenio, ERROR_USUARIO_TOMADO, sesionDe } from '../src/db/cuentas';
 import { validarRegistro, type ErroresRegistro, type FormRegistro } from '../src/lib/cuenta';
 import { abrirSesion, recordarCuenta } from '../src/lib/sesion';
 import { colores, espacios } from '../src/ui/tokens';
+import { volver } from '../src/lib/navegacion';
 
 export default function Registro() {
   const router = useRouter();
@@ -48,7 +49,7 @@ export default function Registro() {
 
   return (
     <Pantalla
-      encabezado={<EncabezadoApp titulo="Crear cuenta" subtitulo="Para dueños de cuartos, casas y locales" onAtras={() => router.back()} />}
+      encabezado={<EncabezadoApp titulo="Crear cuenta" subtitulo="Para dueños de cuartos, casas y locales" onAtras={() => volver(router, '/login')} />}
       pie={<BotonDegradado texto="Crear cuenta y entrar" icono="person-add-outline" onPress={crear} cargando={guardando} />}
     >
       <Aparece>

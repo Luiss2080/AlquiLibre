@@ -6,6 +6,7 @@ import { cambiarClave } from '../../src/db/cuentas';
 import { validarCambioClave, type ErroresCambioClave, type FormCambioClave } from '../../src/lib/cuenta';
 import { useSesion } from '../../src/lib/sesion';
 import { espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 export default function CambiarClave() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function CambiarClave() {
         return;
       }
       await dialogos.avisar({ titulo: 'Contraseña cambiada', mensaje: 'La próxima vez entra con la nueva.', tipo: 'exito' });
-      router.back();
+      volver(router);
     } finally {
       setGuardando(false);
     }
@@ -35,7 +36,7 @@ export default function CambiarClave() {
 
   return (
     <Pantalla
-      encabezado={<EncabezadoApp titulo="Cambiar contraseña" subtitulo={sesion ? `@${sesion.usuario}` : undefined} onAtras={() => router.back()} />}
+      encabezado={<EncabezadoApp titulo="Cambiar contraseña" subtitulo={sesion ? `@${sesion.usuario}` : undefined} onAtras={() => volver(router)} />}
       pie={<BotonDegradado texto="Guardar contraseña" icono="key-outline" onPress={guardar} cargando={guardando} />}
     >
       <Aparece>

@@ -6,6 +6,7 @@ import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, TituloSe
 import { recuperarConCodigo } from '../src/db/cuentas';
 import { normalizarCodigo } from '../src/lib/cuenta';
 import { colores, espacios } from '../src/ui/tokens';
+import { volver } from '../src/lib/navegacion';
 
 type Form = { usuario: string; codigo: string; nueva: string; confirmar: string };
 
@@ -31,7 +32,7 @@ export default function Recuperar() {
       setGuardando(false);
       if (r === 'ok') {
         await dialogos.avisar({ titulo: 'Contraseña cambiada', mensaje: 'Ya puedes iniciar sesión con tu contraseña nueva.', tipo: 'exito' });
-        router.back();
+        volver(router, '/login');
       } else if (r === 'sin-cuenta') setErrores({ usuario: 'No hay una cuenta con ese usuario en este teléfono' });
       else if (r === 'codigo-incorrecto') setErrores({ codigo: 'El código no coincide' });
       else
@@ -47,7 +48,7 @@ export default function Recuperar() {
 
   return (
     <Pantalla
-      encabezado={<EncabezadoApp titulo="Recuperar acceso" subtitulo="Con tu código de recuperación" onAtras={() => router.back()} />}
+      encabezado={<EncabezadoApp titulo="Recuperar acceso" subtitulo="Con tu código de recuperación" onAtras={() => volver(router, '/login')} />}
       pie={<BotonDegradado texto="Cambiar contraseña" icono="key-outline" onPress={guardar} cargando={guardando} />}
     >
       <Aparece>

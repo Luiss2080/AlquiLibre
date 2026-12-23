@@ -10,6 +10,7 @@ import { aplicarPlantilla, enlaceWhatsApp } from '../../src/lib/avisos';
 import { formatearMonto, formatearMontoCorto } from '../../src/lib/format';
 import { vacios } from '../../src/ui/imagenes';
 import { colores, espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 export default function Morosos() {
   const db = useSQLiteContext();
@@ -41,7 +42,7 @@ export default function Morosos() {
         <EncabezadoApp
           titulo="Morosos"
           subtitulo={lista ? (lista.length ? `${lista.length} atrasados este mes` : 'Todos al día') : 'Cargando…'}
-          onAtras={() => router.back()}
+          onAtras={() => volver(router)}
         />
       }
     >

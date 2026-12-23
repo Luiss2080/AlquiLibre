@@ -12,6 +12,7 @@ import { usePermiso } from '../../src/lib/sesion';
 import { validarPropiedad, type Errores } from '../../src/lib/validacion';
 import { tipos } from '../../src/ui/imagenes';
 import { colores, espacios, radios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 type Form = { nombre: string; direccion: string; monto: string; tipo: string };
 const VACIO: Form = { nombre: '', direccion: '', monto: '', tipo: 'departamento' };
@@ -50,7 +51,7 @@ export default function FormularioPropiedad() {
       if (editando === null) await crearPropiedad(db, r.datos);
       else await actualizarPropiedad(db, editando, r.datos);
       permitirSalida();
-      router.back();
+      volver(router);
     } catch (e) {
       console.error(e);
       await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
@@ -75,7 +76,7 @@ export default function FormularioPropiedad() {
     <EncabezadoApp
       titulo={editando === null ? 'Nueva propiedad' : 'Editar propiedad'}
       subtitulo={editando === null ? 'Cuarto, casa, local u oficina' : original.nombre}
-      onAtras={() => router.back()}
+      onAtras={() => volver(router)}
     />
   );
 

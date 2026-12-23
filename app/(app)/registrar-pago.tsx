@@ -29,6 +29,7 @@ import { useSesion } from '../../src/lib/sesion';
 import { tipos, vacios } from '../../src/ui/imagenes';
 import { periodoLargo } from '../../src/ui/formato';
 import { colores, espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 const desplazar = (meses: number) => {
   const h = new Date();
@@ -102,7 +103,7 @@ export default function RegistrarPago() {
     }
   }
 
-  const encabezado = <EncabezadoApp titulo="Cobrar alquiler" subtitulo="Se emite el recibo numerado al guardar" onAtras={() => router.back()} />;
+  const encabezado = <EncabezadoApp titulo="Cobrar alquiler" subtitulo="Se emite el recibo numerado al guardar" onAtras={() => volver(router)} />;
 
   if (cobros === null) return <Pantalla encabezado={encabezado}><Cargando /></Pantalla>;
   if (cobros.length === 0) {

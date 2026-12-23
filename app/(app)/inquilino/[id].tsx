@@ -35,6 +35,7 @@ import { usePermiso } from '../../../src/lib/sesion';
 import { vacios } from '../../../src/ui/imagenes';
 import { fechaCorta, periodoCorto } from '../../../src/ui/formato';
 import { colores, espacios } from '../../../src/ui/tokens';
+import { volver } from '../../../src/lib/navegacion';
 
 export default function DetalleInquilino() {
   const db = useSQLiteContext();
@@ -82,7 +83,7 @@ export default function DetalleInquilino() {
     try {
       await eliminarInquilino(db, inq.id);
       await reprogramarAvisos(db);
-      router.back();
+      volver(router);
     } catch (e) {
       await dialogos.avisar({ titulo: 'No se puede borrar', mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.', tipo: 'aviso' });
     }
@@ -100,7 +101,7 @@ export default function DetalleInquilino() {
     <EncabezadoApp
       titulo={inq?.nombre ?? 'Inquilino'}
       subtitulo={propiedad ? propiedad.nombre : undefined}
-      onAtras={() => router.back()}
+      onAtras={() => volver(router)}
       acciones={gestiona && inq ? <BotonRedondo icono="create-outline" etiqueta="Editar inquilino" onPress={() => router.push({ pathname: '/inquilino-form', params: { id: inq.id } })} /> : null}
     />
   );
@@ -109,7 +110,7 @@ export default function DetalleInquilino() {
   if (inq === null) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso imagen={vacios.error} titulo="No encontramos al inquilino" mensaje="Puede que se haya borrado." accion="Volver" onAccion={() => router.back()} />
+        <Aviso imagen={vacios.error} titulo="No encontramos al inquilino" mensaje="Puede que se haya borrado." accion="Volver" onAccion={() => volver(router)} />
       </Pantalla>
     );
   }

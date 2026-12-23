@@ -15,6 +15,7 @@ import { fechaLegible, formatearNumeroRecibo, htmlRecibo, mensajeWhatsApp, texto
 import { marca, recibo as imagenRecibo, vacios } from '../../../src/ui/imagenes';
 import { periodoLargo } from '../../../src/ui/formato';
 import { colores, espacios } from '../../../src/ui/tokens';
+import { volver } from '../../../src/lib/navegacion';
 
 type Datos = DatosRecibo & { telefono: string | null };
 
@@ -69,13 +70,13 @@ export default function Recibo() {
   }
 
   const encabezado = (
-    <EncabezadoApp titulo={d ? `Recibo ${formatearNumeroRecibo(d.numero)}` : 'Recibo'} subtitulo={d ? `${d.inquilino} · ${periodoLargo(d.periodo)}` : undefined} onAtras={() => router.back()} />
+    <EncabezadoApp titulo={d ? `Recibo ${formatearNumeroRecibo(d.numero)}` : 'Recibo'} subtitulo={d ? `${d.inquilino} · ${periodoLargo(d.periodo)}` : undefined} onAtras={() => volver(router)} />
   );
 
   if (error) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso imagen={vacios.error} titulo="No se pudo cargar" mensaje="Inténtalo de nuevo." accion="Volver" onAccion={() => router.back()} />
+        <Aviso imagen={vacios.error} titulo="No se pudo cargar" mensaje="Inténtalo de nuevo." accion="Volver" onAccion={() => volver(router)} />
       </Pantalla>
     );
   }

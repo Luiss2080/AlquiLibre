@@ -30,6 +30,7 @@ import { usePermiso } from '../../../src/lib/sesion';
 import { tipos, vacios } from '../../../src/ui/imagenes';
 import { fechaCorta, periodoCorto } from '../../../src/ui/formato';
 import { colores, espacios } from '../../../src/ui/tokens';
+import { volver } from '../../../src/lib/navegacion';
 
 export default function DetallePropiedad() {
   const db = useSQLiteContext();
@@ -76,7 +77,7 @@ export default function DetallePropiedad() {
     <EncabezadoApp
       titulo={propiedad?.nombre ?? 'Propiedad'}
       subtitulo={propiedad ? `${tipo.texto}${propiedad.direccion ? ` · ${propiedad.direccion}` : ''}` : undefined}
-      onAtras={() => router.back()}
+      onAtras={() => volver(router)}
       acciones={
         gestiona && propiedad ? <BotonRedondo icono="create-outline" etiqueta="Editar propiedad" onPress={() => router.push({ pathname: '/propiedad-form', params: { id: propiedad.id } })} /> : null
       }
@@ -87,7 +88,7 @@ export default function DetallePropiedad() {
   if (propiedad === null) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso imagen={vacios.error} titulo="No encontramos la propiedad" mensaje="Puede que se haya borrado." accion="Volver" onAccion={() => router.back()} />
+        <Aviso imagen={vacios.error} titulo="No encontramos la propiedad" mensaje="Puede que se haya borrado." accion="Volver" onAccion={() => volver(router)} />
       </Pantalla>
     );
   }

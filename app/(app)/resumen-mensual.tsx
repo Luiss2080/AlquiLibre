@@ -14,6 +14,7 @@ import { usePermiso } from '../../src/lib/sesion';
 import { vacios } from '../../src/ui/imagenes';
 import { periodoCorto, periodoLargo } from '../../src/ui/formato';
 import { colores, espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 type Datos = Awaited<ReturnType<typeof datosParaResumen>>;
 
@@ -70,7 +71,7 @@ export default function ResumenMensual() {
     }
   }
 
-  const encabezado = <EncabezadoApp titulo="Resumen mensual" subtitulo="Cobrado vs. esperado" onAtras={() => router.back()} />;
+  const encabezado = <EncabezadoApp titulo="Resumen mensual" subtitulo="Cobrado vs. esperado" onAtras={() => volver(router)} />;
 
   if (!puedeVer) {
     return (

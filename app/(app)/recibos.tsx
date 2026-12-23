@@ -12,6 +12,7 @@ import { formatearNumeroRecibo } from '../../src/lib/recibo';
 import { tipos, vacios } from '../../src/ui/imagenes';
 import { fechaCorta, periodoLargo } from '../../src/ui/formato';
 import { colores, espacios } from '../../src/ui/tokens';
+import { volver } from '../../src/lib/navegacion';
 
 type Filtro = 'todos' | 'mes' | 'efectivo' | 'transferencia' | 'qr';
 
@@ -43,7 +44,7 @@ export default function Recibos() {
 
   return (
     <Pantalla
-      encabezado={<EncabezadoApp titulo="Recibos" subtitulo={lista ? `${lista.length} emitidos` : 'Cargando…'} onAtras={() => router.back()} />}
+      encabezado={<EncabezadoApp titulo="Recibos" subtitulo={lista ? `${lista.length} emitidos` : 'Cargando…'} onAtras={() => volver(router)} />}
     >
       <Aparece>
         <Hoja style={{ gap: espacios.m }}>
