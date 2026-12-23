@@ -13,6 +13,7 @@ import {
   Chip,
   Chips,
   EncabezadoApp,
+  ErrorCarga,
   EsqueletoLista,
   FilaDeslizable,
   Grilla,
@@ -49,7 +50,15 @@ export default function Reclamos() {
   const [busqueda, setBusqueda] = useState('');
   const [refrescando, setRefrescando] = useState(false);
 
-  const cargar = useCallback(() => listarReclamos(db).then(setLista), [db]);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(() => {
+    setErrorCarga(false);
+    return listarReclamos(db).then(setLista).catch(fallo);
+  }, [db]);
   useFocusEffect(
     useCallback(() => {
       cargar();
@@ -182,7 +191,9 @@ export default function Reclamos() {
         </Hoja>
       </Aparece>
 
-      {lista === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : lista === null ? (
         <EsqueletoLista />
       ) : visibles.length === 0 ? (
         <Aparece indice={1}>

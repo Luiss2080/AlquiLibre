@@ -9,6 +9,7 @@ import {
   Chips,
   Contador,
   EncabezadoApp,
+  ErrorCarga,
   Esqueleto,
   GraficoBarras,
   GraficoDona,
@@ -44,12 +45,19 @@ export default function EstadisticasPantalla() {
   const [metodos, setMetodos] = useState<{ metodo: string; total: number; cantidad: number }[]>([]);
   const [refrescando, setRefrescando] = useState(false);
 
+  const [errorCarga, setErrorCarga] = useState(false);
   const cargar = useCallback(async () => {
-    const periodos = ultimosPeriodos(Number(rango)).reverse();
-    const [d, s, m] = await Promise.all([datosParaResumen(db), estadisticas(db), pagosPorMetodo(db, periodos[0])]);
-    setFilas(periodos.map((p) => resumenMes(p, d.inquilinos, d.pagos)));
-    setStats(s);
-    setMetodos(m);
+    setErrorCarga(false);
+    try {
+      const periodos = ultimosPeriodos(Number(rango)).reverse();
+      const [d, s, m] = await Promise.all([datosParaResumen(db), estadisticas(db), pagosPorMetodo(db, periodos[0])]);
+      setFilas(periodos.map((p) => resumenMes(p, d.inquilinos, d.pagos)));
+      setStats(s);
+      setMetodos(m);
+    } catch (e) {
+      console.error(e);
+      setErrorCarga(true);
+    }
   }, [db, rango]);
   useFocusEffect(
     useCallback(() => {
@@ -105,7 +113,9 @@ export default function EstadisticasPantalla() {
         </Hoja>
       </Aparece>
 
-      {filas === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : filas === null ? (
         <Hoja style={{ gap: espacios.m }}>
           <Esqueleto alto={28} ancho="50%" />
           <Esqueleto alto={160} radio={16} />

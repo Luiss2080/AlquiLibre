@@ -11,6 +11,7 @@ import {
   Cargando,
   Chip,
   EncabezadoApp,
+  ErrorCarga,
   Hoja,
   Pantalla,
   TituloSeccion,
@@ -38,11 +39,16 @@ export default function ResumenMensual() {
   const [indice, setIndice] = useState(0);
   const [datos, setDatos] = useState<Datos | null>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      datosParaResumen(db).then(setDatos);
-    }, [db]),
-  );
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(() => {
+    setErrorCarga(false);
+    datosParaResumen(db).then(setDatos).catch(fallo);
+  }, [db]);
+  useFocusEffect(cargar);
 
   const filas: FilaMes[] = datos
     ? periodos.map((p) => resumenMes(p, datos.inquilinos, datos.pagos))
@@ -100,7 +106,7 @@ export default function ResumenMensual() {
   if (!datos || !actual)
     return (
       <Pantalla encabezado={encabezado}>
-        <Cargando />
+        {errorCarga ? <ErrorCarga onReintentar={cargar} /> : <Cargando />}
       </Pantalla>
     );
 

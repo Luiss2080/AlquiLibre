@@ -13,6 +13,7 @@ import {
   Chips,
   Contador,
   EncabezadoApp,
+  ErrorCarga,
   EsqueletoLista,
   Hoja,
   OpcionHoja,
@@ -58,7 +59,15 @@ export default function Historial() {
   const [orden, setOrden] = useState<Orden>('recientes');
   const [refrescando, setRefrescando] = useState(false);
 
-  const cargar = useCallback(() => listarHistorial(db).then(setLista), [db]);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(() => {
+    setErrorCarga(false);
+    return listarHistorial(db).then(setLista).catch(fallo);
+  }, [db]);
   useFocusEffect(
     useCallback(() => {
       cargar();
@@ -174,7 +183,9 @@ export default function Historial() {
         </Hoja>
       </Aparece>
 
-      {lista === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : lista === null ? (
         <EsqueletoLista filas={6} />
       ) : lista.length === 0 ? (
         <Aviso imagen={vacios.pagos} titulo="Todavía no hay pagos" mensaje="Cuando registres cobros, aparecerán aquí ordenados por fecha." accion="Registrar un pago" iconoAccion="cash-outline" onAccion={() => router.push('/registrar-pago')} />

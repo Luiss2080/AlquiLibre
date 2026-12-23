@@ -13,6 +13,7 @@ import {
   Chip,
   Contador,
   EncabezadoApp,
+  ErrorCarga,
   Esqueleto,
   Grilla,
   Hoja,
@@ -100,10 +101,16 @@ export default function Inicio() {
   const { ocultarMontos } = usePreferencias();
   const verResumen = usePermiso('verResumen');
 
+  const [errorCarga, setErrorCarga] = useState(false);
   const cargar = useCallback(() => {
     const hoy = new Date();
-    resumenDelMes(db).then(setResumen);
-    listarUltimosPagos(db, 4).then(setUltimos);
+    const fallo = (e: unknown) => {
+      console.error(e);
+      setErrorCarga(true);
+    };
+    setErrorCarga(false);
+    resumenDelMes(db).then(setResumen).catch(fallo);
+    listarUltimosPagos(db, 4).then(setUltimos).catch(fallo);
     listarCobros(db).then((cs) =>
       setVencimientos(
         cs
@@ -117,8 +124,8 @@ export default function Inicio() {
           )
           .slice(0, 3),
       ),
-    );
-    estadisticas(db).then(setStats);
+    ).catch(fallo);
+    estadisticas(db).then(setStats).catch(fallo);
     contarNoLeidos(db)
       .then(setNoLeidos)
       .catch(() => setNoLeidos(0));
@@ -191,6 +198,7 @@ export default function Inicio() {
         />
       }
     >
+      {errorCarga ? <ErrorCarga onReintentar={cargar} /> : null}
       <Aparece>
         <Hoja acento relleno={espacios.xl} style={{ gap: espacios.m }}>
           <View className="flex-row items-center gap-3">

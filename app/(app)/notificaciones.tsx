@@ -10,6 +10,7 @@ import {
   BotonRedondo,
   Chips,
   EncabezadoApp,
+  ErrorCarga,
   EsqueletoLista,
   FilaDeslizable,
   Hoja,
@@ -50,10 +51,20 @@ export default function Notificaciones() {
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [refrescando, setRefrescando] = useState(false);
 
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
   const cargar = useCallback(async () => {
-    const b = await leerBandeja(db);
-    setAvisos(b.avisos);
-    setLeidos(b.leidos);
+    setErrorCarga(false);
+    try {
+      const b = await leerBandeja(db);
+      setAvisos(b.avisos);
+      setLeidos(b.leidos);
+    } catch (e) {
+      fallo(e);
+    }
   }, [db]);
   useFocusEffect(
     useCallback(() => {
@@ -146,7 +157,9 @@ export default function Notificaciones() {
         </Hoja>
       </Aparece>
 
-      {avisos === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : avisos === null ? (
         <EsqueletoLista filas={5} />
       ) : visibles.length === 0 ? (
         <Aparece indice={1}>

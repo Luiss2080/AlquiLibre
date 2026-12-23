@@ -41,3 +41,4 @@ export type { AccionDeslizar } from './FilaDeslizable';
 export { GraficoBarras, GraficoDona, Leyenda } from './Graficos';
 export type { Porcion, SerieBarra } from './Graficos';
 export { FilaFormulario, Grilla } from './Grilla';
+export { ErrorCarga } from './ErrorCarga';

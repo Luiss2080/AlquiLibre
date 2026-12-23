@@ -13,6 +13,7 @@ import {
   Chip,
   Chips,
   EncabezadoApp,
+  ErrorCarga,
   Hoja,
   OpcionHoja,
   Pantalla,
@@ -47,12 +48,19 @@ export default function Inquilinos() {
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('vigentes');
 
-  useFocusEffect(
-    useCallback(() => {
-      listarInquilinos(db).then(setLista);
-      listarCobros(db).then((cs) => setCobros(new Map(cs.map((c) => [c.inquilinoId, c]))));
-    }, [db]),
-  );
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(() => {
+    setErrorCarga(false);
+    listarInquilinos(db).then(setLista).catch(fallo);
+    listarCobros(db)
+      .then((cs) => setCobros(new Map(cs.map((c) => [c.inquilinoId, c]))))
+      .catch(fallo);
+  }, [db]);
+  useFocusEffect(cargar);
 
   const vigentes = lista?.filter((i) => !i.fecha_baja).length ?? 0;
   const visibles = (lista ?? []).filter(
@@ -88,7 +96,9 @@ export default function Inquilinos() {
         </Hoja>
       </Aparece>
 
-      {lista === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : lista === null ? (
         <Cargando />
       ) : lista.length === 0 ? (
         <Aviso

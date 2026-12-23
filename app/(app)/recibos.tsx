@@ -11,6 +11,7 @@ import {
   Cargando,
   Chips,
   EncabezadoApp,
+  ErrorCarga,
   Hoja,
   OpcionHoja,
   Pantalla,
@@ -38,11 +39,16 @@ export default function Recibos() {
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('todos');
 
-  useFocusEffect(
-    useCallback(() => {
-      listarRecibos(db).then(setLista);
-    }, [db]),
-  );
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(() => {
+    setErrorCarga(false);
+    listarRecibos(db).then(setLista).catch(fallo);
+  }, [db]);
+  useFocusEffect(cargar);
 
   const mes = periodoDe();
   const visibles = (lista ?? []).filter(
@@ -117,7 +123,9 @@ export default function Recibos() {
         </Hoja>
       </Aparece>
 
-      {lista === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : lista === null ? (
         <Cargando />
       ) : lista.length === 0 ? (
         <Aviso

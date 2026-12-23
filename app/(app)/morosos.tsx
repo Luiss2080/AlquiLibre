@@ -12,6 +12,7 @@ import {
   Cargando,
   Chip,
   EncabezadoApp,
+  ErrorCarga,
   Hoja,
   IconoMarca,
   Pantalla,
@@ -33,14 +34,19 @@ export default function Morosos() {
   const [lista, setLista] = useState<Cobro[] | null>(null);
   const [plantilla, setPlantilla] = useState('');
 
-  useFocusEffect(
-    useCallback(() => {
-      leerPlantilla(db).then(setPlantilla);
-      listarCobros(db).then((c) =>
-        setLista(c.filter((x) => x.moroso).sort((a, b) => b.diasAtraso - a.diasAtraso)),
-      );
-    }, [db]),
-  );
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(() => {
+    setErrorCarga(false);
+    leerPlantilla(db).then(setPlantilla).catch(fallo);
+    listarCobros(db)
+      .then((c) => setLista(c.filter((x) => x.moroso).sort((a, b) => b.diasAtraso - a.diasAtraso)))
+      .catch(fallo);
+  }, [db]);
+  useFocusEffect(cargar);
 
   function whatsapp(c: Cobro) {
     if (!c.telefono) return;
@@ -76,7 +82,9 @@ export default function Morosos() {
         />
       }
     >
-      {lista === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : lista === null ? (
         <Cargando />
       ) : lista.length === 0 ? (
         <Aviso

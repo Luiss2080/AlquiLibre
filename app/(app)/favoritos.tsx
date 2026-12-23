@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { Aparece, Aviso, Chips, EncabezadoApp, EsqueletoLista, FilaDeslizable, Grilla, Hoja, OpcionHoja, Pantalla, useDialogos } from '../../src/components/ui';
+import { Aparece, Aviso, Chips, EncabezadoApp, ErrorCarga, EsqueletoLista, FilaDeslizable, Grilla, Hoja, OpcionHoja, Pantalla, useDialogos } from '../../src/components/ui';
 import { alternarFavorito, listarFavoritos, quitarFavorito, type Favorito, type TipoFavorito } from '../../src/db/favoritos';
 import { volver } from '../../src/lib/navegacion';
 import { tipos, vacios } from '../../src/ui/imagenes';
@@ -18,7 +18,15 @@ export default function Favoritos() {
   const [lista, setLista] = useState<Favorito[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>('todos');
 
-  const cargar = useCallback(() => listarFavoritos(db).then(setLista), [db]);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(() => {
+    setErrorCarga(false);
+    return listarFavoritos(db).then(setLista).catch(fallo);
+  }, [db]);
   useFocusEffect(
     useCallback(() => {
       cargar();
@@ -58,7 +66,9 @@ export default function Favoritos() {
           />
         </Hoja>
       </Aparece>
-      {lista === null ? (
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : lista === null ? (
         <EsqueletoLista />
       ) : visibles.length === 0 ? (
         <Aparece indice={1}>
