@@ -1,5 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { colores, degradados, radios } from '../../ui/tokens';
 import { FondoDegradado } from './FondoDegradado';
@@ -17,9 +24,22 @@ type Props = {
 };
 
 /** Botón principal en píldora con el degradado de marca. */
-export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado, style, variante = 'marca' }: Props) {
+export function BotonDegradado({
+  texto,
+  onPress,
+  icono,
+  cargando,
+  deshabilitado,
+  style,
+  variante = 'marca',
+}: Props) {
   const inactivo = deshabilitado || cargando;
-  const fondo = variante === 'acento' ? degradados.acento : variante === 'peligro' ? degradados.peligro : degradados.boton;
+  const fondo =
+    variante === 'acento'
+      ? degradados.acento
+      : variante === 'peligro'
+        ? degradados.peligro
+        : degradados.boton;
   return (
     <Pulsa
       onPress={onPress}
@@ -29,13 +49,15 @@ export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado,
       style={[estilos.boton, inactivo && estilos.inactivo, style]}
     >
       <FondoDegradado colores={fondo} radio={radios.pildora} horizontal />
-      <View style={estilos.fila}>
+      <View className="flex-row items-center justify-center px-4">
         {cargando ? (
           <ActivityIndicator color={colores.blanco} />
         ) : (
           <>
-            {icono ? <Ionicons name={icono} size={21} color={colores.blanco} style={estilos.icono} /> : null}
-            <Text style={estilos.texto}>{texto}</Text>
+            {icono ? (
+              <Ionicons name={icono} size={21} color={colores.blanco} style={estilos.icono} />
+            ) : null}
+            <Text className="text-white text-[16px] font-extrabold">{texto}</Text>
           </>
         )}
       </View>
@@ -54,7 +76,14 @@ type PropsContorno = {
 };
 
 /** Botón secundario en píldora con borde. */
-export function BotonContorno({ texto, onPress, icono, deshabilitado, style, peligro }: PropsContorno) {
+export function BotonContorno({
+  texto,
+  onPress,
+  icono,
+  deshabilitado,
+  style,
+  peligro,
+}: PropsContorno) {
   const color = peligro ? colores.peligro : colores.secundario;
   return (
     <Pulsa
@@ -62,11 +91,21 @@ export function BotonContorno({ texto, onPress, icono, deshabilitado, style, pel
       disabled={deshabilitado}
       accessibilityLabel={texto}
       accessibilityState={{ disabled: !!deshabilitado }}
-      style={[estilos.contorno, { borderColor: peligro ? '#FECACA' : '#BFDBFE', backgroundColor: peligro ? '#FEF2F2' : colores.blanco }, deshabilitado && estilos.inactivo, style]}
+      style={[
+        estilos.contorno,
+        {
+          borderColor: peligro ? '#FECACA' : '#BFDBFE',
+          backgroundColor: peligro ? '#FEF2F2' : colores.blanco,
+        },
+        deshabilitado && estilos.inactivo,
+        style,
+      ]}
     >
-      <View style={estilos.fila}>
+      <View className="flex-row items-center justify-center px-4">
         {icono ? <Ionicons name={icono} size={20} color={color} style={estilos.icono} /> : null}
-        <Text style={[estilos.texto, { color }]}>{texto}</Text>
+        <Text className="text-white text-[16px] font-extrabold" style={{ color }}>
+          {texto}
+        </Text>
       </View>
     </Pulsa>
   );
@@ -74,9 +113,12 @@ export function BotonContorno({ texto, onPress, icono, deshabilitado, style, pel
 
 const estilos = StyleSheet.create({
   boton: { height: 54, borderRadius: radios.pildora, overflow: 'hidden', justifyContent: 'center' },
-  contorno: { height: 54, borderRadius: radios.pildora, borderWidth: 1.5, justifyContent: 'center' },
+  contorno: {
+    height: 54,
+    borderRadius: radios.pildora,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+  },
   inactivo: { opacity: 0.55 },
-  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   icono: { marginRight: 8 },
-  texto: { color: colores.blanco, fontSize: 16, fontWeight: '800' },
 });
