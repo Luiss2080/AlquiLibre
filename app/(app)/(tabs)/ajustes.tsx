@@ -214,6 +214,4 @@ const estilos = StyleSheet.create({
   vista: { backgroundColor: '#ECFDF5', borderRadius: 18, padding: espacios.m, gap: 4 },
   vistaTitulo: { fontSize: 12, fontWeight: '800', color: colores.acentoOscuro },
   vistaTexto: { fontSize: 14, color: '#065F46', lineHeight: 19 },
-  acerca: { alignItems: 'center', gap: 4 },
-  acercaTitulo: { fontSize: 15, fontWeight: '800', color: colores.tinta },
 });
