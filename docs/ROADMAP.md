@@ -2,7 +2,7 @@
 
 > Que el dueño sepa quién pagó el alquiler, quién está atrasado y cuándo vence cada contrato.
 
-Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se puede **usar y probar en un teléfono**. Trabajá una fase a la vez y no pases a la siguiente hasta cumplir su criterio de salida.
+Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se puede **usar y probar en un teléfono**. Trabaja una fase a la vez y no pases a la siguiente hasta cumplir su criterio de salida.
 
 ## Resumen
 
@@ -115,7 +115,7 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 
 1. [SPEC.md](SPEC.md) define **qué** debe hacer la app (historias, reglas, pantallas, datos).
 2. [PLANNING.md](PLANNING.md) define **cómo** construirla fase por fase (tareas, pruebas, issues).
-3. Al cerrar una fase: marcá el estado acá, actualizá el [CHANGELOG](../CHANGELOG.md) y fusioná la rama a `main`.
+3. Al cerrar una fase: marca el estado acá, actualiza el [CHANGELOG](../CHANGELOG.md) y fusiona la rama a `main`.
 
 ## Trazabilidad: historias por fase
 
@@ -140,12 +140,12 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 
 ## Revisión de fin de fase
 
-Antes de pasar a la siguiente fase respondé por escrito (5 minutos):
+Antes de pasar a la siguiente fase responde por escrito (5 minutos):
 
 1. ¿Se cumplieron todos los criterios de salida?
 2. ¿Cuántos días tomó realmente frente a lo estimado?
 3. ¿Qué se recortó o se dejó para después?
-4. ¿Hay algo que cambie el SPEC? Actualizalo antes de seguir.
+4. ¿Hay algo que cambie el SPEC? Actualízalo antes de seguir.
 
 ## Documentos de apoyo
 
