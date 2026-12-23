@@ -30,3 +30,5 @@ export { Pantalla } from './Pantalla';
 export { Pulsa } from './Pulsa';
 export { TituloSeccion } from './TituloSeccion';
 export { useReducirMovimiento } from './movimiento';
+export { Toast } from './Toast';
+export type { DatosToast } from './Toast';

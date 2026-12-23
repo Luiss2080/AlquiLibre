@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { DialogoApp } from './DialogoApp';
 import { HojaApp, type OpcionHojaDatos } from './HojaApp';
 import type { VarianteIcono } from './IconoMarca';
+import { Toast, type DatosToast } from './Toast';
 
 type Icono = keyof typeof Ionicons.glyphMap;
 type Tipo = 'info' | 'exito' | 'error' | 'aviso';
@@ -26,6 +27,8 @@ type Api = {
   confirmar: (c: Confirmacion) => Promise<boolean>;
   /** Abre una hoja inferior con opciones. */
   opciones: (titulo: string, opciones: OpcionHojaDatos[]) => void;
+  /** Aviso breve abajo que se va solo; puede llevar «Deshacer». */
+  toast: (t: DatosToast) => void;
 };
 
 const Contexto = createContext<Api | null>(null);
@@ -36,7 +39,9 @@ type Estado = (Confirmacion & { conCancelar: boolean }) | null;
 export function DialogosProvider({ children }: { children: ReactNode }) {
   const [dialogo, setDialogo] = useState<Estado>(null);
   const [hoja, setHoja] = useState<{ titulo: string; opciones: OpcionHojaDatos[] } | null>(null);
+  const [toastActual, setToast] = useState<(DatosToast & { id: number }) | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
+  const cerrarToast = useCallback(() => setToast(null), []);
 
   const abrir = useCallback((d: Confirmacion, conCancelar: boolean) => {
     resolver.current?.(false);
@@ -58,6 +63,7 @@ export function DialogosProvider({ children }: { children: ReactNode }) {
       avisar: (a) => abrir(a, false).then(() => undefined),
       confirmar: (c) => abrir(c, true),
       opciones: (titulo, opciones) => setHoja({ titulo, opciones }),
+      toast: (d) => setToast({ ...d, id: Date.now() }),
     }),
     [abrir],
   );
@@ -78,6 +84,7 @@ export function DialogosProvider({ children }: { children: ReactNode }) {
         textoCancelar={dialogo?.conCancelar ? dialogo.textoCancelar ?? 'Cancelar' : undefined}
         onCancelar={dialogo?.conCancelar ? () => cerrar(false) : undefined}
       />
+      <Toast datos={toastActual} onCerrar={cerrarToast} />
       <HojaApp visible={!!hoja} titulo={hoja?.titulo ?? ''} opciones={hoja?.opciones ?? []} onCerrar={() => setHoja(null)} />
     </Contexto.Provider>
   );
