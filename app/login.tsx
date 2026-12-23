@@ -1,10 +1,29 @@
 import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Aparece, BotonDegradado, Campo, CuentasDemo, Hoja, ImagenAncha, useDialogos, type CuentaDemo } from '../src/components/ui';
+import {
+  Aparece,
+  BotonDegradado,
+  Campo,
+  CuentasDemo,
+  Hoja,
+  ImagenAncha,
+  useDialogos,
+  type CuentaDemo,
+} from '../src/components/ui';
 import { REDES } from '../src/config/redes';
 import { DEMO, sembrarCuentasDemo, sesionDe, verificar } from '../src/db/cuentas';
 import { validarCredenciales, type ErroresCuenta } from '../src/lib/cuenta';
@@ -14,9 +33,27 @@ import { colores, espacios } from '../src/ui/tokens';
 
 /** Cuentas sembradas en la base local para probar cada rol (docs/CREDENCIALES.md). */
 const CUENTAS_DEMO: CuentaDemo[] = [
-  { etiqueta: 'Dueña', detalle: 'Con morosos', icono: 'key', usuario: DEMO.duenia.usuario, clave: DEMO.duenia.clave },
-  { etiqueta: 'Encargado', detalle: 'Solo cobros', icono: 'wallet', usuario: DEMO.encargado.usuario, clave: DEMO.encargado.clave },
-  { etiqueta: 'Nuevo', detalle: 'Sin datos', icono: 'sparkles', usuario: DEMO.nuevo.usuario, clave: DEMO.nuevo.clave },
+  {
+    etiqueta: 'Dueña',
+    detalle: 'Con morosos',
+    icono: 'key',
+    usuario: DEMO.duenia.usuario,
+    clave: DEMO.duenia.clave,
+  },
+  {
+    etiqueta: 'Encargado',
+    detalle: 'Solo cobros',
+    icono: 'wallet',
+    usuario: DEMO.encargado.usuario,
+    clave: DEMO.encargado.clave,
+  },
+  {
+    etiqueta: 'Nuevo',
+    detalle: 'Sin datos',
+    icono: 'sparkles',
+    usuario: DEMO.nuevo.usuario,
+    clave: DEMO.nuevo.clave,
+  },
 ];
 
 export default function Login() {
@@ -30,7 +67,8 @@ export default function Login() {
   const [entrando, setEntrando] = useState(false);
 
   useEffect(() => {
-    if (__DEV__) sembrarCuentasDemo().catch((e) => console.warn('No se sembraron las cuentas de prueba', e));
+    if (__DEV__)
+      sembrarCuentasDemo().catch((e) => console.warn('No se sembraron las cuentas de prueba', e));
   }, []);
 
   async function entrar() {
@@ -43,7 +81,11 @@ export default function Login() {
       const cuenta = await verificar(usuario, clave);
       if (!cuenta) {
         setEntrando(false);
-        await dialogos.avisar({ titulo: 'No pudimos entrar', mensaje: 'Usuario o contraseña incorrectos.', tipo: 'error' });
+        await dialogos.avisar({
+          titulo: 'No pudimos entrar',
+          mensaje: 'Usuario o contraseña incorrectos.',
+          tipo: 'error',
+        });
         return;
       }
       await recordarCuenta(recordar ? cuenta.id : null);
@@ -52,44 +94,74 @@ export default function Login() {
     } catch (err) {
       console.error(err);
       setEntrando(false);
-      await dialogos.avisar({ titulo: 'Algo salió mal', mensaje: 'No se pudo abrir la base local. Inténtalo de nuevo.', tipo: 'error' });
+      await dialogos.avisar({
+        titulo: 'Algo salió mal',
+        mensaje: 'No se pudo abrir la base local. Inténtalo de nuevo.',
+        tipo: 'error',
+      });
     } finally {
       setEntrando(false);
     }
   }
 
   function abrirRed(red: (typeof REDES)[number]) {
-    if (!red.url) return dialogos.avisar({ titulo: red.etiqueta, mensaje: 'Muy pronto vas a encontrarnos aquí.', icono: 'megaphone-outline' });
+    if (!red.url)
+      return dialogos.avisar({
+        titulo: red.etiqueta,
+        mensaje: 'Muy pronto vas a encontrarnos aquí.',
+        icono: 'megaphone-outline',
+      });
     Linking.openURL(red.url);
   }
 
   return (
-    <View style={estilos.raiz}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <View className="flex-1 bg-white">
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <View>
-            <ImagenAncha source={cabeceras.login} proporcion={cabeceras.proporcionLogin} accessibilityIgnoresInvertColors />
-            <View style={[estilos.marca, { top: top + espacios.xl }]} accessible accessibilityRole="header" accessibilityLabel="AlquiLibre. Tus alquileres, cobros y recibos en un solo lugar">
-              <View style={estilos.filaMarca}>
+            <ImagenAncha
+              source={cabeceras.login}
+              proporcion={cabeceras.proporcionLogin}
+              accessibilityIgnoresInvertColors
+            />
+            <View
+              className="absolute left-5 max-w-[52%]"
+              style={{ top: top + espacios.xl }}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel="AlquiLibre. Tus alquileres, cobros y recibos en un solo lugar"
+            >
+              <View className="flex-row items-center gap-2.5">
                 <Image source={marca.icono} style={estilos.logo} />
-                <Text style={estilos.nombre}>
+                <Text className="text-[28px] font-black text-profundo tracking-[-0.5px]">
                   Alqui<Text style={{ color: colores.primario }}>Libre</Text>
                 </Text>
               </View>
-              <Text style={estilos.eslogan}>Tus alquileres, cobros y recibos en un solo lugar</Text>
+              <Text className="mt-1.5 text-[14px] font-bold text-tinta leading-[19px]">
+                Tus alquileres, cobros y recibos en un solo lugar
+              </Text>
             </View>
           </View>
 
           <Aparece indice={1} style={estilos.tarjeta}>
             <Hoja relleno={espacios.xxl} style={{ gap: espacios.l }}>
               <View>
-                <View style={estilos.filaTitulo}>
-                  <View style={estilos.barra} />
-                  <Text style={estilos.titulo} accessibilityRole="header">
+                <View className="flex-row items-center">
+                  <View className="w-1 h-6 rounded-[2px] bg-acento mr-2.5" />
+                  <Text className="text-[24px] font-black text-tinta" accessibilityRole="header">
                     Iniciar sesión
                   </Text>
                 </View>
-                <Text style={estilos.subtitulo}>Accede a tu cuenta para continuar</Text>
+                <Text className="mt-1 text-[14px] text-gris">
+                  Accede a tu cuenta para continuar
+                </Text>
               </View>
 
               <Campo
@@ -117,19 +189,29 @@ export default function Login() {
                 error={errores.clave}
               />
 
-              <View style={estilos.opciones}>
+              <View className="flex-row items-center justify-between flex-wrap gap-2">
                 <Pressable
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: recordar }}
                   onPress={() => setRecordar((v) => !v)}
-                  style={estilos.recordar}
+                  className="flex-row items-center gap-1.5"
                   hitSlop={6}
                 >
-                  <Ionicons name={recordar ? 'checkbox' : 'square-outline'} size={22} color={colores.secundario} />
-                  <Text style={estilos.textoOpcion}>Recordarme</Text>
+                  <Ionicons
+                    name={recordar ? 'checkbox' : 'square-outline'}
+                    size={22}
+                    color={colores.secundario}
+                  />
+                  <Text className="text-[14px] text-tinta">Recordarme</Text>
                 </Pressable>
-                <Pressable accessibilityRole="link" onPress={() => router.push('/recuperar')} hitSlop={6}>
-                  <Text style={estilos.enlace}>¿Olvidaste tu contraseña?</Text>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => router.push('/recuperar')}
+                  hitSlop={6}
+                >
+                  <Text className="text-[14px] font-extrabold text-secundario">
+                    ¿Olvidaste tu contraseña?
+                  </Text>
                 </Pressable>
               </View>
 
@@ -143,24 +225,45 @@ export default function Login() {
                 }}
               />
 
-              <BotonDegradado texto="Iniciar sesión" icono="log-in-outline" onPress={entrar} cargando={entrando} />
+              <BotonDegradado
+                texto="Iniciar sesión"
+                icono="log-in-outline"
+                onPress={entrar}
+                cargando={entrando}
+              />
             </Hoja>
           </Aparece>
 
-          <View style={estilos.pie}>
-            <Text style={estilos.textoPie}>¿No tienes cuenta?</Text>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/registro')} hitSlop={6}>
-              <Text style={estilos.enlace}>Crea una gratis</Text>
+          <View className="flex-row justify-center items-center mt-5 gap-1.5">
+            <Text className="text-[14px] text-gris">¿No tienes cuenta?</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/registro')}
+              hitSlop={6}
+            >
+              <Text className="text-[14px] font-extrabold text-secundario">Crea una gratis</Text>
             </Pressable>
           </View>
           <View style={{ flex: 1 }} />
-          <View style={estilos.zonaPie}>
-            <ImagenAncha source={cabeceras.pieLogin} proporcion={cabeceras.proporcionPie} accessibilityIgnoresInvertColors />
-            <View style={estilos.sobrePie}>
-              <Text style={estilos.lemaPie}>Cobra a tiempo, sin cuadernos</Text>
-              <View style={estilos.redes}>
+          <View className="mt-4">
+            <ImagenAncha
+              source={cabeceras.pieLogin}
+              proporcion={cabeceras.proporcionPie}
+              accessibilityIgnoresInvertColors
+            />
+            <View className="absolute left-0 right-0 bottom-0 top-[38%] items-center justify-center gap-2.5">
+              <Text className="text-white text-[15px] font-extrabold tracking-[0.2px]">
+                Cobra a tiempo, sin cuadernos
+              </Text>
+              <View className="flex-row gap-2.5">
                 {REDES.map((r) => (
-                  <Pressable key={r.id} onPress={() => abrirRed(r)} accessibilityRole="link" accessibilityLabel={r.etiqueta} style={estilos.red}>
+                  <Pressable
+                    key={r.id}
+                    onPress={() => abrirRed(r)}
+                    accessibilityRole="link"
+                    accessibilityLabel={r.etiqueta}
+                    className="w-[38px] h-[38px] rounded-[19px] bg-white items-center justify-center"
+                  >
                     <FontAwesome6 name={r.icono} size={16} color={colores.secundario} />
                   </Pressable>
                 ))}
@@ -174,27 +277,6 @@ export default function Login() {
 }
 
 const estilos = StyleSheet.create({
-  // Blanco como la parte baja de la cabecera y la de arriba de la ola del pie.
-  raiz: { flex: 1, backgroundColor: colores.blanco },
-  marca: { position: 'absolute', left: espacios.xl, maxWidth: '52%' },
-  filaMarca: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 52, height: 52, borderRadius: 14 },
-  nombre: { fontSize: 28, fontWeight: '900', color: colores.profundo, letterSpacing: -0.5 },
-  eslogan: { marginTop: 6, fontSize: 14, fontWeight: '700', color: colores.tinta, lineHeight: 19 },
   tarjeta: { marginTop: -72, marginHorizontal: espacios.l },
-  filaTitulo: { flexDirection: 'row', alignItems: 'center' },
-  barra: { width: 4, height: 24, borderRadius: 2, backgroundColor: colores.acento, marginRight: 10 },
-  titulo: { fontSize: 24, fontWeight: '900', color: colores.tinta },
-  subtitulo: { marginTop: 4, fontSize: 14, color: colores.gris },
-  opciones: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
-  recordar: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  textoOpcion: { fontSize: 14, color: colores.tinta },
-  enlace: { fontSize: 14, fontWeight: '800', color: colores.secundario },
-  pie: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: espacios.xl, gap: 6 },
-  textoPie: { fontSize: 14, color: colores.gris },
-  zonaPie: { marginTop: espacios.l },
-  sobrePie: { position: 'absolute', left: 0, right: 0, bottom: 0, top: '38%', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  lemaPie: { color: colores.blanco, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
-  redes: { flexDirection: 'row', gap: 10 },
-  red: { width: 38, height: 38, borderRadius: 19, backgroundColor: colores.blanco, alignItems: 'center', justifyContent: 'center' },
 });
