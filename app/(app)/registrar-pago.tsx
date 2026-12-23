@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -19,6 +20,8 @@ import {
   Separador,
   TituloSeccion,
   useDialogos,
+  CampoFecha,
+  FilaFormulario,
 } from '../../src/components/ui';
 import { listarCobros, registrarPago, saldoDe, type Cobro } from '../../src/db/pagos';
 import { useAvisoCambios } from '../../src/hooks/useAvisoCambios';
@@ -30,6 +33,14 @@ import { tipos, vacios } from '../../src/ui/imagenes';
 import { periodoLargo } from '../../src/ui/formato';
 import { colores, espacios } from '../../src/ui/tokens';
 import { volver } from '../../src/lib/navegacion';
+
+/** «2026-12» más n meses → «2027-01». Si el texto no es un período, parte del mes actual. */
+const moverPeriodo = (p: string, n: number) => {
+  const [a, m] = /^\d{4}-\d{2}$/.test(p)
+    ? p.split('-').map(Number)
+    : [new Date().getFullYear(), new Date().getMonth() + 1];
+  return periodoDe(new Date(a, m - 1 + n, 1));
+};
 
 const desplazar = (meses: number) => {
   const h = new Date();
@@ -43,7 +54,9 @@ export default function RegistrarPago() {
   const sesion = useSesion();
   const params = useLocalSearchParams<{ inquilinoId?: string }>();
   const [cobros, setCobros] = useState<Cobro[] | null>(null);
-  const [elegido, setElegido] = useState<number | null>(params.inquilinoId ? Number(params.inquilinoId) : null);
+  const [elegido, setElegido] = useState<number | null>(
+    params.inquilinoId ? Number(params.inquilinoId) : null,
+  );
   const [busqueda, setBusqueda] = useState('');
   const [periodo, setPeriodo] = useState(periodoDe());
   const [monto, setMonto] = useState('');
@@ -53,7 +66,9 @@ export default function RegistrarPago() {
   const [saldoLeido, setSaldoLeido] = useState<{ clave: string; valor: number } | null>(null);
   const [errores, setErrores] = useState<ErroresPago>({});
   const [guardando, setGuardando] = useState(false);
-  const { permitirSalida } = useAvisoCambios(elegido !== null && (nota.trim() !== '' || metodo !== 'efectivo'));
+  const { permitirSalida } = useAvisoCambios(
+    elegido !== null && (nota.trim() !== '' || metodo !== 'efectivo'),
+  );
 
   useEffect(() => {
     listarCobros(db).then(setCobros);
@@ -62,7 +77,8 @@ export default function RegistrarPago() {
   const cobro = cobros?.find((c) => c.inquilinoId === elegido) ?? null;
 
   // El saldo se lee de la base para el inquilino y período elegidos; si el período no es válido, no hay saldo.
-  const clave = cobro && /^\d{4}-\d{2}$/.test(periodo.trim()) ? `${cobro.inquilinoId}|${periodo.trim()}` : '';
+  const clave =
+    cobro && /^\d{4}-\d{2}$/.test(periodo.trim()) ? `${cobro.inquilinoId}|${periodo.trim()}` : '';
   const saldo = saldoLeido && saldoLeido.clave === clave ? saldoLeido.valor : null;
 
   useEffect(() => {
@@ -97,15 +113,30 @@ export default function RegistrarPago() {
       permitirSalida();
       router.replace({ pathname: '/recibo/[id]', params: { id, nuevo: '1' } });
     } catch (e) {
-      await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.', tipo: 'error' });
+      await dialogos.avisar({
+        titulo: 'No se pudo guardar',
+        mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        tipo: 'error',
+      });
     } finally {
       setGuardando(false);
     }
   }
 
-  const encabezado = <EncabezadoApp titulo="Cobrar alquiler" subtitulo="Se emite el recibo numerado al guardar" onAtras={() => volver(router)} />;
+  const encabezado = (
+    <EncabezadoApp
+      titulo="Cobrar alquiler"
+      subtitulo="Se emite el recibo numerado al guardar"
+      onAtras={() => volver(router)}
+    />
+  );
 
-  if (cobros === null) return <Pantalla encabezado={encabezado}><Cargando /></Pantalla>;
+  if (cobros === null)
+    return (
+      <Pantalla encabezado={encabezado}>
+        <Cargando />
+      </Pantalla>
+    );
   if (cobros.length === 0) {
     return (
       <Pantalla encabezado={encabezado}>
@@ -121,13 +152,25 @@ export default function RegistrarPago() {
     );
   }
 
-  const ordenados = [...cobros].sort((a, b) => Number(b.moroso) - Number(a.moroso) || b.saldo - a.saldo);
+  const ordenados = [...cobros].sort(
+    (a, b) => Number(b.moroso) - Number(a.moroso) || b.saldo - a.saldo,
+  );
   const visibles = ordenados.filter((c) => coincide(busqueda, c.nombre, c.propiedad));
 
   return (
     <Pantalla
       encabezado={encabezado}
-      pie={cobro ? <BotonDegradado texto={guardando ? 'Guardando…' : 'Guardar y emitir recibo'} icono="receipt-outline" variante="acento" onPress={guardar} cargando={guardando} /> : undefined}
+      pie={
+        cobro ? (
+          <BotonDegradado
+            texto={guardando ? 'Guardando…' : 'Guardar y emitir recibo'}
+            icono="receipt-outline"
+            variante="acento"
+            onPress={guardar}
+            cargando={guardando}
+          />
+        ) : undefined
+      }
     >
       <Aparece>
         <Hoja relleno={espacios.m} style={{ gap: espacios.s }}>
@@ -139,8 +182,13 @@ export default function RegistrarPago() {
                 texto={cobro.nombre}
                 detalle={`${cobro.propiedad} · ${formatearMontoCorto(cobro.montoMensual)} por mes`}
                 derecha={
-                  <Pressable onPress={() => setElegido(null)} accessibilityRole="button" accessibilityLabel="Cambiar de inquilino" style={estilos.cambiar}>
-                    <Text style={estilos.textoCambiar}>Cambiar</Text>
+                  <Pressable
+                    onPress={() => setElegido(null)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cambiar de inquilino"
+                    className="rounded-full bg-azul-claro px-3 py-1.5"
+                  >
+                    <Text className="text-[13px] font-extrabold text-secundario">Cambiar</Text>
                   </Pressable>
                 }
               />
@@ -149,7 +197,11 @@ export default function RegistrarPago() {
             <>
               <View style={{ paddingHorizontal: 4, paddingTop: 4, gap: espacios.m }}>
                 <TituloSeccion titulo="¿Quién paga?" subtitulo="Primero los atrasados" />
-                <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar inquilino o propiedad" />
+                <Buscador
+                  valor={busqueda}
+                  onCambiar={setBusqueda}
+                  placeholder="Buscar inquilino o propiedad"
+                />
               </View>
               {visibles.map((c, i) => (
                 <View key={c.inquilinoId}>
@@ -160,11 +212,21 @@ export default function RegistrarPago() {
                     texto={c.nombre}
                     detalle={`${c.propiedad} · saldo ${formatearMontoCorto(c.saldo)}`}
                     onPress={() => setElegido(c.inquilinoId)}
-                    derecha={c.moroso ? <Chip tono="peligro" texto="Atrasado" /> : c.saldo === 0 ? <Chip tono="exito" texto="Al día" /> : <Chip tono="aviso" texto="Pendiente" />}
+                    derecha={
+                      c.moroso ? (
+                        <Chip tono="peligro" texto="Atrasado" />
+                      ) : c.saldo === 0 ? (
+                        <Chip tono="exito" texto="Al día" />
+                      ) : (
+                        <Chip tono="aviso" texto="Pendiente" />
+                      )
+                    }
                   />
                 </View>
               ))}
-              {visibles.length === 0 ? <Aviso plano imagen={vacios.busqueda} mensaje="Nadie coincide con la búsqueda." /> : null}
+              {visibles.length === 0 ? (
+                <Aviso plano imagen={vacios.busqueda} mensaje="Nadie coincide con la búsqueda." />
+              ) : null}
             </>
           )}
         </Hoja>
@@ -174,7 +236,12 @@ export default function RegistrarPago() {
         <>
           <Aparece indice={1}>
             <Hoja acento relleno={espacios.l} style={{ gap: espacios.l }}>
-              <TituloSeccion titulo="Período" subtitulo={/^\d{4}-\d{2}$/.test(periodo) ? periodoLargo(periodo) : 'Formato AAAA-MM'} />
+              <TituloSeccion
+                titulo="Período"
+                subtitulo={
+                  /^\d{4}-\d{2}$/.test(periodo) ? periodoLargo(periodo) : 'Formato AAAA-MM'
+                }
+              />
               <Chips
                 etiqueta="Período"
                 valor={periodo}
@@ -185,10 +252,37 @@ export default function RegistrarPago() {
                   { valor: desplazar(1), texto: 'Adelantado' },
                 ]}
               />
-              <Campo etiqueta="Período (AAAA-MM)" icono="calendar-outline" value={periodo} onChangeText={setPeriodo} error={errores.periodo} maxLength={7} />
-              <View style={estilos.saldo}>
-                <Text style={estilos.saldoEtiqueta}>Saldo del período</Text>
-                <Text style={[estilos.saldoValor, saldo === 0 && { color: colores.acentoOscuro }]}>
+              <View className="flex-row items-center justify-between rounded-pildora border-[1.5px] border-linea bg-fondo p-1.5">
+                <Pressable
+                  onPress={() => setPeriodo(moverPeriodo(periodo, -1))}
+                  accessibilityRole="button"
+                  accessibilityLabel="Mes anterior"
+                  className="h-10 w-10 items-center justify-center rounded-full bg-azul-claro"
+                >
+                  <Ionicons name="chevron-back" size={20} color={colores.secundario} />
+                </Pressable>
+                <Text className="text-[15px] font-extrabold text-tinta">
+                  {/^\d{4}-\d{2}$/.test(periodo) ? periodoLargo(periodo) : periodo}
+                </Text>
+                <Pressable
+                  onPress={() => setPeriodo(moverPeriodo(periodo, 1))}
+                  accessibilityRole="button"
+                  accessibilityLabel="Mes siguiente"
+                  className="h-10 w-10 items-center justify-center rounded-full bg-azul-claro"
+                >
+                  <Ionicons name="chevron-forward" size={20} color={colores.secundario} />
+                </Pressable>
+              </View>
+              {errores.periodo ? (
+                <Text className="ml-3 text-[12.5px] font-semibold text-peligro">
+                  {errores.periodo}
+                </Text>
+              ) : null}
+              <View className="flex-row items-center justify-between rounded-boton bg-fondo p-3">
+                <Text className="text-[14px] text-gris">Saldo del período</Text>
+                <Text
+                  className={`text-lg font-black ${saldo === 0 ? 'text-acento-oscuro' : 'text-tinta'}`}
+                >
                   {saldo === null ? '—' : saldo === 0 ? 'Completo' : formatearMonto(saldo)}
                 </Text>
               </View>
@@ -198,33 +292,46 @@ export default function RegistrarPago() {
           <Aparece indice={2}>
             <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
               <TituloSeccion titulo="Pago" />
-              <Campo
-                etiqueta="Monto (Bs)"
-                icono="cash-outline"
-                value={monto}
-                onChangeText={setMonto}
-                keyboardType="decimal-pad"
-                error={errores.monto}
-                ayuda="Puede ser parcial: el resto queda pendiente"
-              />
-              <Campo
-                etiqueta="Fecha (AAAA-MM-DD)"
-                icono="today-outline"
-                value={fecha}
-                onChangeText={setFecha}
-                error={errores.fecha}
-                maxLength={10}
-                derecha={
-                  <Pressable onPress={() => setFecha(hoyISO())} accessibilityRole="button" accessibilityLabel="Usar la fecha de hoy" style={estilos.cambiar}>
-                    <Text style={estilos.textoCambiar}>Hoy</Text>
-                  </Pressable>
-                }
-              />
-              <View style={{ gap: espacios.s }}>
-                <Text style={estilos.etiqueta}>Forma de pago</Text>
-                <Chips etiqueta="Forma de pago" valor={metodo} onCambiar={setMetodo} opciones={METODOS_PAGO.map((m) => ({ valor: m.valor, texto: m.texto, icono: m.icono }))} />
+              <FilaFormulario>
+                <Campo
+                  etiqueta="Monto (Bs)"
+                  icono="cash-outline"
+                  value={monto}
+                  onChangeText={setMonto}
+                  keyboardType="decimal-pad"
+                  error={errores.monto}
+                  ayuda="Puede ser parcial: el resto queda pendiente"
+                />
+                <CampoFecha
+                  etiqueta="Fecha del pago"
+                  icono="today-outline"
+                  valor={fecha}
+                  onCambiar={setFecha}
+                  error={errores.fecha}
+                />
+              </FilaFormulario>
+              <View className="gap-2">
+                <Text className="ml-1 text-[13px] font-bold text-tinta">Forma de pago</Text>
+                <Chips
+                  etiqueta="Forma de pago"
+                  valor={metodo}
+                  onCambiar={setMetodo}
+                  opciones={METODOS_PAGO.map((m) => ({
+                    valor: m.valor,
+                    texto: m.texto,
+                    icono: m.icono,
+                  }))}
+                />
               </View>
-              <Campo etiqueta="Nota (opcional)" icono="create-outline" value={nota} onChangeText={setNota} placeholder="Ej.: pagó con billetes de 100" multiline maxLength={140} />
+              <Campo
+                etiqueta="Nota (opcional)"
+                icono="create-outline"
+                value={nota}
+                onChangeText={setNota}
+                placeholder="Ej.: pagó con billetes de 100"
+                multiline
+                maxLength={140}
+              />
             </Hoja>
           </Aparece>
         </>
@@ -232,12 +339,3 @@ export default function RegistrarPago() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  cambiar: { backgroundColor: colores.azulClaro, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  textoCambiar: { color: colores.secundario, fontWeight: '800', fontSize: 13 },
-  saldo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colores.fondo, borderRadius: 18, padding: espacios.m },
-  saldoEtiqueta: { fontSize: 14, color: colores.gris },
-  saldoValor: { fontSize: 18, fontWeight: '900', color: colores.tinta },
-  etiqueta: { fontSize: 13, fontWeight: '700', color: colores.tinta, marginLeft: 4 },
-});
