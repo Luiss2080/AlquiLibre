@@ -29,6 +29,8 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 
 ## 3. Issues del MVP
 
+> Estado al 23/12/2026: las 36 tareas están hechas salvo la parte «probar en un teléfono real» de F2-T8, F3-T8, F4-T7 y F5-T7 (ver [PLANNING.md](PLANNING.md) y [AUDITORIA.md](AUDITORIA.md#cumplimiento-de-documentos)).
+
 ### Fase 1 — Estructura base y navegación
 
 | ID | Título | Historias | Etiquetas | Prioridad | Horas |
@@ -101,13 +103,15 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 
 | Idea | Esfuerzo | Valor |
 |---|---|---|
-| Modo oscuro | Bajo | Medio |
+| Modo oscuro (hecho) | Bajo | Medio |
 | Búsqueda y filtros avanzados (hecho) | Medio | Alto |
 | Estadísticas y gráficos simples (hecho) | Medio | Medio |
 | Respaldo y restauración de la base (hecho, JSON) | Medio | Alto |
-| Publicación en Google Play | Bajo | Alto |
 | Sincronización opcional entre dispositivos | Alto | Depende de demanda |
 | Reclamos de inquilinos con seguimiento (hecho) | Medio | Alto |
 | Favoritos y bandeja de notificaciones (hecho) | Bajo | Medio |
-| Restaurar respaldo eligiendo el archivo (hoy se pega el contenido) | Bajo | Medio |
-| Tamaño de letra ajustable | Bajo | Medio |
+| Restaurar respaldo eligiendo el archivo (hecho) | Bajo | Medio |
+| Tamaño de letra ajustable (hecho) | Bajo | Medio |
+| Bloqueo con PIN y huella (hecho) | Bajo | Alto |
+| Baja con garantía y actas con fotos (hecho, de la propuesta v2) | Medio | Alto |
+| Publicación en Google Play (pago y decisión tuyos) | Bajo | Alto |

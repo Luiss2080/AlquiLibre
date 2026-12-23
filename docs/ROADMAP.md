@@ -90,11 +90,13 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 
 ## Estado
 
-- [ ] **Fase 1:** Estructura base y navegación
-- [ ] **Fase 2:** Propiedades e inquilinos
-- [ ] **Fase 3:** Pagos y morosos
-- [ ] **Fase 4:** Recibos en PDF
-- [ ] **Fase 5:** Recordatorios y resumen mensual
+Las cinco fases están hechas y probadas en el navegador (celular y tablet) y con pruebas automáticas; la prueba en un teléfono real y el APK quedan para el piloto. Detalle ítem por ítem en [AUDITORIA.md](AUDITORIA.md#cumplimiento-de-documentos).
+
+- [x] **Fase 1:** Estructura base y navegación
+- [x] **Fase 2:** Propiedades e inquilinos
+- [x] **Fase 3:** Pagos y morosos
+- [x] **Fase 4:** Recibos en PDF
+- [x] **Fase 5:** Recordatorios y resumen mensual
 
 ## Dependencias y supuestos
 
@@ -104,12 +106,13 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 
 ## Después del MVP (v1.1 en adelante)
 
-- [ ] Modo oscuro.
+- [x] Modo oscuro (Claro, Oscuro o Sistema en Preferencias) y tamaño de texto ajustable.
 - [x] Búsqueda y filtros avanzados en las listas (historial de pagos con rango, método y orden; reclamos y avisos con filtros).
 - [x] Estadísticas y gráficos simples (pantalla Estadísticas con barras de cobranza, ocupación y métodos de pago; contadores animados en Inicio).
-- [ ] Publicación en Google Play (cuenta de desarrollador, pago único de USD 25).
-- [x] Respaldo y restauración de los datos (archivo JSON; restaurar pegando el contenido).
-- [ ] Sincronización opcional entre dispositivos (solo si hay demanda real).
+- [ ] Publicación en Google Play (cuenta de desarrollador, pago único de USD 25). *(Pago y decisión tuyos.)*
+- [x] Respaldo y restauración de los datos (archivo JSON; restaurar eligiendo el archivo o pegando el contenido).
+- [ ] Sincronización opcional entre dispositivos (solo si hay demanda real). *(Necesita un servidor: fuera del alcance offline.)*
+- [x] Bloqueo con PIN y huella, límite de intentos, baja con garantía, actas con fotos y cambio de alquiler programado (de la [propuesta v2](PROPUESTA.md)).
 
 ## Cómo usar este documento
 
