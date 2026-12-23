@@ -26,10 +26,13 @@ export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }
   const [progreso] = useState(() => new Animated.Value(0));
   const [visible, setVisible] = useState(datos);
   const nativo = Platform.OS !== 'web';
+  // Ajustes de estado durante el render (no en efectos): mostrar el nuevo aviso al instante
+  // y, si no hay animación, quitarlo apenas se cierra.
+  if (datos && datos !== visible) setVisible(datos);
+  if (!datos && visible && reducir) setVisible(null);
 
   useEffect(() => {
     if (!datos) return;
-    setVisible(datos);
     progreso.setValue(reducir ? 1 : 0);
     if (!reducir) Animated.spring(progreso, { toValue: 1, useNativeDriver: nativo, damping: 16, stiffness: 200 }).start();
     const espera = setTimeout(onCerrar, datos.duracion ?? (datos.accion ? 6000 : 4000));
@@ -38,8 +41,8 @@ export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }
 
   useEffect(() => {
     if (datos || !visible) return;
-    if (reducir) setVisible(null);
-    else Animated.timing(progreso, { toValue: 0, duration: 180, useNativeDriver: nativo }).start(() => setVisible(null));
+    if (reducir) return;
+    Animated.timing(progreso, { toValue: 0, duration: 180, useNativeDriver: nativo }).start(() => setVisible(null));
   }, [datos, visible, progreso, reducir, nativo]);
 
   if (!visible) return null;
