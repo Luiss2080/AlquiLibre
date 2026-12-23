@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 
 import { Acordeon, Aparece, Aviso, Buscador, Chips, EncabezadoApp, Hoja, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../../src/components/ui';
 import { PREGUNTAS, TEMAS, URL_REPORTAR } from '../../src/lib/ayuda';
@@ -8,7 +8,7 @@ import { coincide } from '../../src/lib/catalogo';
 import { volver } from '../../src/lib/navegacion';
 import { cambiarPreferencia } from '../../src/lib/preferencias';
 import { vacios } from '../../src/ui/imagenes';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
 
 export default function Ayuda() {
   const router = useRouter();
@@ -69,11 +69,7 @@ export default function Ayuda() {
           <OpcionHoja icono="information-circle" texto="Acerca de AlquiLibre" detalle="Versión, términos y privacidad" onPress={() => router.push('/acerca')} />
         </Hoja>
       </Aparece>
-      <Text style={estilos.nota}>AlquiLibre funciona sin internet. Para el soporte en línea sí necesitas conexión.</Text>
+      <Text className="text-center text-nota text-gris">AlquiLibre funciona sin internet. Para el soporte en línea sí necesitas conexión.</Text>
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  nota: { fontSize: 12.5, color: colores.gris, textAlign: 'center' },
-});
