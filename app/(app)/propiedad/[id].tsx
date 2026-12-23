@@ -95,7 +95,7 @@ export default function DetallePropiedad() {
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece>
-        <Hoja acento relleno={espacios.l}>
+        <Hoja relleno={espacios.l}>
           <View style={estilos.cabeza}>
             <View style={estilos.cajaImagen}>
               <Image source={tipos[propiedad.tipo] ?? tipos.departamento} style={estilos.imagen} resizeMode="contain" accessibilityLabel={tipo.texto} />
