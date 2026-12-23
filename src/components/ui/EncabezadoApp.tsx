@@ -29,8 +29,10 @@ export function BotonRedondo({ icono, etiqueta, onPress, contador }: BotonRedond
     >
       <Ionicons name={icono} size={22} color={colores.blanco} />
       {contador ? (
-        <View style={estilos.globo}>
-          <Text style={estilos.textoGlobo}>{contador > 9 ? '9+' : contador}</Text>
+        <View className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-[9px] px-1 bg-peligro items-center justify-center border-[2px] border-white">
+          <Text className="text-white text-[10px] font-extrabold">
+            {contador > 9 ? '9+' : contador}
+          </Text>
         </View>
       ) : null}
     </Pressable>
@@ -74,10 +76,8 @@ export function EncabezadoApp({
   const { tablet } = useDiseno();
   return (
     <View
-      style={[
-        estilos.cabecera,
-        { paddingTop: top + espacios.m, paddingBottom: solape + espacios.xl },
-      ]}
+      className="px-5 bg-profundo rounded-bl-[28px] rounded-br-[28px] overflow-hidden"
+      style={{ paddingTop: top + espacios.m, paddingBottom: solape + espacios.xl }}
     >
       <ImagenFondo
         source={imagen}
@@ -93,27 +93,34 @@ export function EncabezadoApp({
         pointerEvents="none"
       />
       <View style={tablet ? estilos.centrado : null}>
-        <View style={estilos.fila}>
+        <View className="flex-row items-center min-h-12">
           {onAtras ? (
             <BotonRedondo icono="chevron-back" etiqueta="Volver" onPress={onAtras} />
           ) : null}
           {izquierda}
-          <View style={estilos.textos}>
+          <View className="flex-1 mx-3">
             {antetitulo ? (
-              <Text style={estilos.antetitulo} numberOfLines={1}>
+              <Text className="text-[rgba(255,255,255,0.85)] text-[13.5px]" numberOfLines={1}>
                 {antetitulo}
               </Text>
             ) : null}
-            <Text accessibilityRole="header" style={estilos.titulo} numberOfLines={1}>
+            <Text
+              accessibilityRole="header"
+              className="text-white text-[22px] font-extrabold"
+              numberOfLines={1}
+            >
               {titulo}
             </Text>
             {subtitulo ? (
-              <Text style={estilos.subtitulo} numberOfLines={1}>
+              <Text
+                className="text-[rgba(255,255,255,0.88)] text-[13.5px] mt-0.5"
+                numberOfLines={1}
+              >
                 {subtitulo}
               </Text>
             ) : null}
           </View>
-          <View style={estilos.acciones}>{acciones}</View>
+          <View className="flex-row gap-2">{acciones}</View>
         </View>
         {children}
       </View>
@@ -122,20 +129,7 @@ export function EncabezadoApp({
 }
 
 const estilos = StyleSheet.create({
-  cabecera: {
-    paddingHorizontal: espacios.xl,
-    backgroundColor: colores.profundo,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    overflow: 'hidden',
-  },
-  fila: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
   centrado: { width: '100%', maxWidth: ANCHO_CONTENIDO, alignSelf: 'center' },
-  textos: { flex: 1, marginHorizontal: espacios.m },
-  antetitulo: { color: 'rgba(255,255,255,0.85)', fontSize: 13.5 },
-  titulo: { color: colores.blanco, fontSize: 22, fontWeight: '800' },
-  subtitulo: { color: 'rgba(255,255,255,0.88)', fontSize: 13.5, marginTop: 2 },
-  acciones: { flexDirection: 'row', gap: espacios.s },
   redondo: {
     width: 44,
     height: 44,
@@ -146,19 +140,4 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  globo: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    backgroundColor: colores.peligro,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colores.blanco,
-  },
-  textoGlobo: { color: colores.blanco, fontSize: 10, fontWeight: '800' },
 });
