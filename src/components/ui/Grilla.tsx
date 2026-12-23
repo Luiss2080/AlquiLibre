@@ -1,5 +1,5 @@
 import { Children, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useDiseno } from '../../ui/responsive';
 import { espacios } from '../../ui/tokens';
@@ -18,7 +18,7 @@ export function Grilla({ children, columnas, separacion = espacios.l }: Props) {
   const hijos = Children.toArray(children).filter(Boolean);
   if (n === 1) return <View style={{ gap: separacion }}>{hijos}</View>;
   return (
-    <View style={[estilos.fila, { gap: separacion }]}>
+    <View className="flex-row flex-wrap items-start" style={{ gap: separacion }}>
       {hijos.map((h, i) => (
         <View key={i} style={{ width: `${100 / n - 2}%`, flexGrow: 1 }}>
           {h}
@@ -33,16 +33,14 @@ export function FilaFormulario({ children }: { children: ReactNode }) {
   const { tablet } = useDiseno();
   if (!tablet) return <>{children}</>;
   return (
-    <View style={[estilos.fila, { gap: espacios.l }]}>
-      {Children.toArray(children).filter(Boolean).map((h, i) => (
-        <View key={i} style={{ flex: 1, minWidth: 0 }}>
-          {h}
-        </View>
-      ))}
+    <View className="flex-row flex-wrap items-start" style={{ gap: espacios.l }}>
+      {Children.toArray(children)
+        .filter(Boolean)
+        .map((h, i) => (
+          <View key={i} style={{ flex: 1, minWidth: 0 }}>
+            {h}
+          </View>
+        ))}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start' },
-});
