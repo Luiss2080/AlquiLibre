@@ -16,16 +16,23 @@ type Props = {
 /** Tarjeta con ícono de marca, título y subtítulo, con curva de acento en la esquina (CrucePass). */
 export function AccesoRapido({ icono, titulo, subtitulo, onPress, variante = 'acento' }: Props) {
   return (
-    <Pulsa onPress={onPress} accessibilityLabel={subtitulo ? `${titulo} ${subtitulo}` : titulo} style={estilos.tarjeta}>
-      <View style={estilos.recorte} pointerEvents="none">
+    <Pulsa
+      onPress={onPress}
+      accessibilityLabel={subtitulo ? `${titulo} ${subtitulo}` : titulo}
+      style={estilos.tarjeta}
+    >
+      <View
+        className="absolute top-0 left-0 right-0 bottom-0 rounded-tarjeta overflow-hidden"
+        pointerEvents="none"
+      >
         <View style={estilos.curva} />
       </View>
       <IconoMarca icono={icono} tamano={52} variante={variante} />
-      <Text style={estilos.titulo} numberOfLines={1}>
+      <Text className="mt-2 text-[15px] font-extrabold text-tinta text-center" numberOfLines={1}>
         {titulo}
       </Text>
       {subtitulo ? (
-        <Text style={estilos.subtitulo} numberOfLines={1}>
+        <Text className="text-[12.5px] text-gris text-center mt-px" numberOfLines={1}>
           {subtitulo}
         </Text>
       ) : null}
@@ -46,7 +53,6 @@ const estilos = StyleSheet.create({
     paddingHorizontal: espacios.xs,
     ...sombra,
   },
-  recorte: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radios.tarjeta, overflow: 'hidden' },
   curva: {
     position: 'absolute',
     right: -46,
@@ -58,6 +64,4 @@ const estilos = StyleSheet.create({
     opacity: 0.9,
     transform: [{ rotate: '-24deg' }],
   },
-  titulo: { marginTop: espacios.s, fontSize: 15, fontWeight: '800', color: colores.tinta, textAlign: 'center' },
-  subtitulo: { fontSize: 12.5, color: colores.gris, textAlign: 'center', marginTop: 1 },
 });
