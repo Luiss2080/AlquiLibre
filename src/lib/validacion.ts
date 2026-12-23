@@ -107,3 +107,19 @@ export function validarInquilino(f: FormInquilino, propiedadId: number | null): 
 export function puedeAsignarInquilino(inquilinos: { fecha_baja: string | null }[]): boolean {
   return !inquilinos.some((i) => i.fecha_baja === null);
 }
+
+/** Normaliza un nombre para compararlo: sin tildes, sin mayúsculas y sin espacios de más. */
+export function normalizarNombre(nombre: string): string {
+  return nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Hay otra propiedad (distinta de `idPropio`) con el mismo nombre. */
+export function nombreRepetido(nombre: string, existentes: { id: number; nombre: string }[], idPropio: number | null = null): boolean {
+  const n = normalizarNombre(nombre);
+  return n !== '' && existentes.some((e) => e.id !== idPropio && normalizarNombre(e.nombre) === n);
+}

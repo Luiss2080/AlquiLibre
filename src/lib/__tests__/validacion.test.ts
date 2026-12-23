@@ -1,6 +1,7 @@
 import {
   aNumero,
   fechaValida,
+  nombreRepetido,
   puedeAsignarInquilino,
   validarInquilino,
   validarPropiedad,
@@ -100,5 +101,24 @@ describe('puedeAsignarInquilino (RN-01)', () => {
   });
   it('bloquea si hay uno vigente', () => {
     expect(puedeAsignarInquilino([{ fecha_baja: '2026-01-01' }, { fecha_baja: null }])).toBe(false);
+  });
+});
+
+describe('nombreRepetido', () => {
+  const existentes = [
+    { id: 1, nombre: 'Depto 3B' },
+    { id: 2, nombre: 'Casa del Jardín' },
+  ];
+  it('detecta el mismo nombre sin importar mayúsculas, tildes ni espacios', () => {
+    expect(nombreRepetido('depto  3b', existentes)).toBe(true);
+    expect(nombreRepetido('casa del jardin', existentes)).toBe(true);
+  });
+  it('no cuenta a la misma propiedad al editarla', () => {
+    expect(nombreRepetido('Depto 3B', existentes, 1)).toBe(false);
+    expect(nombreRepetido('Depto 3B', existentes, 2)).toBe(true);
+  });
+  it('acepta nombres nuevos y vacíos', () => {
+    expect(nombreRepetido('Local centro', existentes)).toBe(false);
+    expect(nombreRepetido('   ', existentes)).toBe(false);
   });
 });

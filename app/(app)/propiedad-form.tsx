@@ -20,13 +20,14 @@ import {
   actualizarPropiedad,
   crearPropiedad,
   eliminarPropiedad,
+  listarPropiedades,
   obtenerPropiedad,
 } from '../../src/db/propiedades';
 import type { NuevoPropiedad } from '../../src/db/tipos';
 import { useAvisoCambios } from '../../src/hooks/useAvisoCambios';
 import { TIPOS_PROPIEDAD } from '../../src/lib/catalogo';
 import { usePermiso } from '../../src/lib/sesion';
-import { validarPropiedad, type Errores } from '../../src/lib/validacion';
+import { nombreRepetido, validarPropiedad, type Errores } from '../../src/lib/validacion';
 import { tipos } from '../../src/ui/imagenes';
 import { colores, espacios, radios } from '../../src/ui/tokens';
 import { volver } from '../../src/lib/navegacion';
@@ -72,6 +73,10 @@ export default function FormularioPropiedad() {
       tipo: f.tipo,
     });
     if (!r.ok) return setErrores(r.errores);
+    const existentes = await listarPropiedades(db).catch(() => []);
+    if (nombreRepetido(r.datos.nombre, existentes, editando)) {
+      return setErrores({ nombre: 'Ya tienes una propiedad con ese nombre' });
+    }
     setErrores({});
     setGuardando(true);
     try {
@@ -142,6 +147,7 @@ export default function FormularioPropiedad() {
           icono="save-outline"
           onPress={guardar}
           cargando={guardando}
+          deshabilitado={!hayCambios}
         />
       }
     >
