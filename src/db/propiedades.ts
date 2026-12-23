@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { planCambioAlquiler } from '../lib/alquiler';
+import { periodoDe } from '../lib/pagos';
 import type { NuevoPropiedad, Propiedad } from './tipos';
 
 export interface PropiedadConEstado extends Propiedad {
@@ -28,14 +30,30 @@ export async function crearPropiedad(db: SQLiteDatabase, d: NuevoPropiedad): Pro
   return r.lastInsertRowId;
 }
 
-export async function actualizarPropiedad(db: SQLiteDatabase, id: number, d: NuevoPropiedad): Promise<void> {
+export async function actualizarPropiedad(db: SQLiteDatabase, id: number, d: NuevoPropiedad, hoy: Date = new Date()): Promise<void> {
+  const actual = await db.getFirstAsync<{ monto_mensual: number; ocupada: number }>(
+    'SELECT monto_mensual, EXISTS (SELECT 1 FROM inquilinos WHERE propiedad_id = ? AND fecha_baja IS NULL) AS ocupada FROM propiedades WHERE id = ?',
+    id,
+    id,
+  );
+  const plan = planCambioAlquiler(actual?.monto_mensual ?? d.monto_mensual, d.monto_mensual, !!actual?.ocupada, hoy);
   await db.runAsync(
-    'UPDATE propiedades SET nombre = ?, direccion = ?, monto_mensual = ?, tipo = ? WHERE id = ?',
+    'UPDATE propiedades SET nombre = ?, direccion = ?, monto_mensual = ?, monto_nuevo = ?, monto_desde = ?, tipo = ? WHERE id = ?',
     d.nombre,
     d.direccion,
-    d.monto_mensual,
+    plan.monto_mensual,
+    plan.monto_nuevo,
+    plan.monto_desde,
     d.tipo,
     id,
+  );
+}
+
+/** Aplica los cambios de alquiler programados cuyo período ya empezó. */
+export async function aplicarCambiosDeAlquiler(db: SQLiteDatabase, hoy: Date = new Date()): Promise<void> {
+  await db.runAsync(
+    'UPDATE propiedades SET monto_mensual = monto_nuevo, monto_nuevo = NULL, monto_desde = NULL WHERE monto_desde IS NOT NULL AND monto_nuevo IS NOT NULL AND monto_desde <= ?',
+    periodoDe(hoy),
   );
 }
 

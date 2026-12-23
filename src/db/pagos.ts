@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { siguienteNumeroRecibo, type DatosRecibo } from '../lib/recibo';
 import { estadoCobro, periodoDe, saldoPeriodo, type EstadoCobro } from '../lib/pagos';
+import { aplicarCambiosDeAlquiler } from './propiedades';
 import type { NuevoPago, Pago } from './tipos';
 
 export interface Cobro extends EstadoCobro {
@@ -65,6 +66,7 @@ interface FilaCobro {
 /** Estado de cobro del mes actual de cada inquilino vigente con propiedad. */
 export async function listarCobros(db: SQLiteDatabase, hoy: Date = new Date()): Promise<Cobro[]> {
   const periodo = periodoDe(hoy);
+  await aplicarCambiosDeAlquiler(db, hoy);
   const filas = await db.getAllAsync<FilaCobro>(
     `SELECT i.id, i.nombre, i.telefono, i.dia_cobro, i.fecha_ingreso, i.fin_contrato,
             p.id AS propiedad_id, p.nombre AS propiedad, p.tipo, p.monto_mensual,

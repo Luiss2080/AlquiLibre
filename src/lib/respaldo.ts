@@ -4,7 +4,7 @@ export const VERSION_RESPALDO = 1;
 
 /** Columnas permitidas por tabla, en el orden de restauración (padres antes que hijos). */
 export const COLUMNAS: Record<string, string[]> = {
-  propiedades: ['id', 'nombre', 'direccion', 'monto_mensual', 'tipo'],
+  propiedades: ['id', 'nombre', 'direccion', 'monto_mensual', 'tipo', 'monto_nuevo', 'monto_desde'],
   inquilinos: ['id', 'propiedad_id', 'nombre', 'telefono', 'dia_cobro', 'fecha_ingreso', 'garantia', 'fin_contrato', 'fecha_baja', 'garantia_devuelta', 'garantia_nota'],
   pagos: ['id', 'inquilino_id', 'periodo', 'monto', 'fecha', 'recibo_nro', 'nota', 'metodo', 'registrado_por'],
   ajustes: ['clave', 'valor'],

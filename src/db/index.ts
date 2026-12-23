@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { BASE_DEMO_CON_DATOS, sembrarDatosDemo } from './demo';
+import { aplicarCambiosDeAlquiler } from './propiedades';
 import { MIGRACIONES } from './schema';
 
 export const DB_NAME = 'alquilibre.db';
@@ -35,6 +36,9 @@ async function migrar(db: SQLiteDatabase): Promise<void> {
       await db.execAsync(`PRAGMA user_version = ${i + 1}`);
     });
   }
+
+  // Cambios de alquiler programados que ya entraron en vigor (también se revisa en Inicio y Morosos).
+  await aplicarCambiosDeAlquiler(db);
 
   // Datos de demostración solo en la base de la cuenta «Dueña» y solo en desarrollo.
   if (__DEV__ && db.databasePath?.endsWith(BASE_DEMO_CON_DATOS)) await sembrarDatosDemo(db);

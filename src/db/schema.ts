@@ -73,6 +73,9 @@ CREATE TABLE IF NOT EXISTS acta_fotos (
 );
 CREATE INDEX IF NOT EXISTS idx_acta_fotos_acta ON acta_fotos(acta_id);
 ${TRIGGERS_ACTAS}`,
+  // 8 (SPEC §7): un cambio de alquiler con la propiedad ocupada se programa para el próximo período.
+  `ALTER TABLE propiedades ADD COLUMN monto_nuevo REAL;
+ALTER TABLE propiedades ADD COLUMN monto_desde TEXT;`,
 ];
 
 export const TABLAS = ['propiedades', 'inquilinos', 'pagos'] as const;

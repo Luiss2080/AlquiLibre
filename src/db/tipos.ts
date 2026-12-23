@@ -5,8 +5,11 @@ export interface Propiedad {
   monto_mensual: number;
   /** Tipo del catálogo (departamento, casa, cuarto, local, oficina, garaje). */
   tipo: string;
+  /** Cambio de alquiler programado (propiedad ocupada): nuevo monto y desde qué período AAAA-MM. */
+  monto_nuevo?: number | null;
+  monto_desde?: string | null;
 }
-export type NuevoPropiedad = Omit<Propiedad, 'id'>;
+export type NuevoPropiedad = Omit<Propiedad, 'id' | 'monto_nuevo' | 'monto_desde'>;
 
 export interface Inquilino {
   id: number;
