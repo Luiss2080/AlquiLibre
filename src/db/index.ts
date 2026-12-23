@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { BASE_DEMO_CON_DATOS, sembrarDatosDemo } from './demo';
 import { MIGRACIONES } from './schema';
 
 export const DB_NAME = 'alquilibre.db';
@@ -16,4 +17,7 @@ export async function migrarBaseDeDatos(db: SQLiteDatabase): Promise<void> {
       await db.execAsync(`PRAGMA user_version = ${i + 1}`);
     });
   }
+
+  // Datos de demostración solo en la base de la cuenta «Dueña» y solo en desarrollo.
+  if (__DEV__ && db.databasePath?.endsWith(BASE_DEMO_CON_DATOS)) await sembrarDatosDemo(db);
 }
