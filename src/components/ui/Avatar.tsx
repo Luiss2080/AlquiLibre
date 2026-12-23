@@ -19,14 +19,31 @@ export function Avatar({ nombre, tamano = 44, claro, foto, color }: Props) {
   const forma = { width: tamano, height: tamano, borderRadius: tamano / 2 };
   return (
     <View
-      style={[estilos.circulo, forma, claro ? estilos.claro : estilos.oscuro, color && !foto ? { backgroundColor: color } : null]}
+      style={[
+        estilos.circulo,
+        forma,
+        claro ? estilos.claro : estilos.oscuro,
+        color && !foto ? { backgroundColor: color } : null,
+      ]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
       {foto ? (
-        <Image source={{ uri: foto }} style={[forma, claro ? { width: tamano - 4, height: tamano - 4 } : null]} accessibilityIgnoresInvertColors />
+        <Image
+          source={{ uri: foto }}
+          style={[forma, claro ? { width: tamano - 4, height: tamano - 4 } : null]}
+          accessibilityIgnoresInvertColors
+        />
       ) : (
-        <Text style={[estilos.texto, { fontSize: tamano * 0.42, color: claro || color ? colores.blanco : colores.profundo }]}>{inicial}</Text>
+        <Text
+          className="font-extrabold"
+          style={{
+            fontSize: tamano * 0.42,
+            color: claro || color ? colores.blanco : colores.profundo,
+          }}
+        >
+          {inicial}
+        </Text>
       )}
     </View>
   );
@@ -40,7 +57,10 @@ export function AvatarCuenta(props: Omit<Props, 'foto' | 'color'>) {
 
 const estilos = StyleSheet.create({
   circulo: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  claro: { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' },
+  claro: {
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.7)',
+  },
   oscuro: { backgroundColor: colores.azulClaro },
-  texto: { fontWeight: '800' },
 });
