@@ -36,15 +36,7 @@ const estilos = StyleSheet.create({
   },
   // La curva va recortada por una vista con el mismo radio que la hoja.
   recorte: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radios.tarjeta, overflow: 'hidden' },
-  curva: { position: 'absolute', right: -150, bottom: -130, width: 320, height: 200, borderRadius: 160, transform: [{ rotate: '-20deg' }] },
-  tapa: {
-    position: 'absolute',
-    right: -172,
-    bottom: -154,
-    width: 320,
-    height: 200,
-    borderRadius: 160,
-    backgroundColor: colores.blanco,
-    transform: [{ rotate: '-20deg' }],
-  },
+  // Arco verde: círculo con degradado y otro blanco corrido hacia la esquina; queda una media luna.
+  curva: { position: 'absolute', right: -130, bottom: -130, width: 210, height: 210, borderRadius: 105 },
+  tapa: { position: 'absolute', right: -144, bottom: -144, width: 210, height: 210, borderRadius: 105, backgroundColor: colores.blanco },
 });
