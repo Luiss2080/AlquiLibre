@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -167,7 +167,7 @@ export default function Notificaciones() {
               const ic = ICONO[a.tipo];
               return (
                 <Aparece key={a.clave} indice={n * 3 + i + 2}>
-                  <View style={estilos.sombra}>
+                  <View className="rounded-boton bg-white shadow-fila">
                     <FilaDeslizable
                       acciones={[
                         {
@@ -187,20 +187,20 @@ export default function Notificaciones() {
                           ])
                         }
                         accessibilityLabel={`${leido ? '' : 'Sin leer. '}${a.titulo}. ${a.mensaje}`}
-                        style={[estilos.fila, !leido && estilos.filaNueva]}
+                        style={{ padding: espacios.l, backgroundColor: leido ? colores.blanco : '#F8FBFF' }}
                       >
-                        <View style={estilos.contenido}>
-                          <View style={[estilos.icono, { backgroundColor: ic.fondo }]}>
+                        <View className="flex-row items-start gap-3">
+                          <View className="h-11 w-11 items-center justify-center rounded-icono" style={{ backgroundColor: ic.fondo }}>
                             <Ionicons name={ic.icono} size={22} color={ic.color} />
                           </View>
-                          <View style={{ flex: 1, gap: 2 }}>
-                            <Text style={[estilos.titulo, leido && estilos.tituloLeido]} numberOfLines={2}>
+                          <View className="flex-1 gap-0.5">
+                            <Text className={`text-[15px] ${leido ? 'font-semibold text-[#334155]' : 'font-extrabold text-tinta'}`} numberOfLines={2}>
                               {a.titulo}
                             </Text>
-                            <Text style={estilos.mensaje}>{a.mensaje}</Text>
-                            <Text style={estilos.fecha}>{fechaCorta(a.fecha)}</Text>
+                            <Text className="text-[13.5px] leading-[18px] text-gris">{a.mensaje}</Text>
+                            <Text className="mt-0.5 text-xs text-gris-claro">{fechaCorta(a.fecha)}</Text>
                           </View>
-                          {!leido ? <View style={estilos.punto} accessibilityElementsHidden /> : null}
+                          {!leido ? <View className="mt-1.5 h-2.5 w-2.5 rounded-full bg-secundario" accessibilityElementsHidden /> : null}
                         </View>
                       </Pulsa>
                     </FilaDeslizable>
@@ -211,21 +211,7 @@ export default function Notificaciones() {
           </View>
         ))
       )}
-      {avisos && avisos.length > 0 ? <Text style={estilos.pista}>Desliza un aviso a la izquierda o mantenlo presionado para más opciones.</Text> : null}
+      {avisos && avisos.length > 0 ? <Text className="text-center text-nota text-gris">Desliza un aviso a la izquierda o mantenlo presionado para más opciones.</Text> : null}
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  sombra: { borderRadius: 18, backgroundColor: colores.blanco, shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  fila: { padding: espacios.l, backgroundColor: colores.blanco },
-  filaNueva: { backgroundColor: '#F8FBFF' },
-  contenido: { flexDirection: 'row', alignItems: 'flex-start', gap: espacios.m },
-  icono: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  titulo: { fontSize: 15, fontWeight: '800', color: colores.tinta },
-  tituloLeido: { fontWeight: '600', color: '#334155' },
-  mensaje: { fontSize: 13.5, color: colores.gris, lineHeight: 18 },
-  fecha: { fontSize: 12, color: '#94A3B8', marginTop: 2 },
-  punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colores.secundario, marginTop: 6 },
-  pista: { fontSize: 12.5, color: colores.gris, textAlign: 'center' },
-});
