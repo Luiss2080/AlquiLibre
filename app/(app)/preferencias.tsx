@@ -1,12 +1,14 @@
 import type { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 
-import { Aparece, Chips, EncabezadoApp, Hoja, IconoMarca, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos, type OpcionChip } from '../../src/components/ui';
+import { Aparece, BotonContorno, BotonDegradado, Campo, Chips, EncabezadoApp, Hoja, IconoMarca, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos, type OpcionChip } from '../../src/components/ui';
 import { volver } from '../../src/lib/navegacion';
 import { cambiarPreferencia, usePreferencias, type EscalaTexto, type Tema } from '../../src/lib/preferencias';
 import { olvidarPerfil } from '../../src/lib/perfil';
-import { cerrarSesion, recordarCuenta } from '../../src/lib/sesion';
+import { activarBloqueo, cambiarBiometria, configBloqueo, desactivarBloqueo, hayBiometria, validarPin } from '../../src/lib/bloqueo';
+import { cerrarSesion, recordarCuenta, useSesion } from '../../src/lib/sesion';
 import { espacios } from '../../src/ui/tokens';
 import { useColores } from '../../src/ui/tema';
 
@@ -35,6 +37,57 @@ export default function PreferenciasPantalla() {
   const router = useRouter();
   const dialogos = useDialogos();
   const p = usePreferencias();
+  const sesion = useSesion();
+  // Bloqueo con PIN (RN-09): estado guardado en el almacén seguro, por cuenta.
+  const [conPin, setConPin] = useState(false);
+  const [conBio, setConBio] = useState(false);
+  const [bioDisponible, setBioDisponible] = useState(false);
+  const [creandoPin, setCreandoPin] = useState(false);
+  const [pin, setPin] = useState('');
+  const [pin2, setPin2] = useState('');
+  const [errorPin, setErrorPin] = useState('');
+
+  useEffect(() => {
+    if (!sesion) return;
+    configBloqueo(sesion.cuentaId).then((c) => {
+      setConPin(c !== null);
+      setConBio(c?.biometria === true);
+    });
+    hayBiometria().then(setBioDisponible);
+  }, [sesion]);
+
+  async function guardarPin() {
+    const e = validarPin(pin, pin2);
+    setErrorPin(e ?? '');
+    if (e || !sesion) return;
+    try {
+      await activarBloqueo(sesion.cuentaId, pin, bioDisponible);
+      setConPin(true);
+      setConBio(bioDisponible);
+      setCreandoPin(false);
+      setPin('');
+      setPin2('');
+      dialogos.toast({ mensaje: 'Bloqueo activado: te pediremos el PIN al abrir la app' });
+    } catch (err) {
+      console.error(err);
+      await dialogos.avisar({ titulo: 'No se pudo guardar el PIN', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+    }
+  }
+
+  async function quitarPin() {
+    if (!sesion) return;
+    const ok = await dialogos.confirmar({
+      titulo: '¿Quitar el bloqueo?',
+      mensaje: 'La app ya no pedirá el PIN al abrirse en este teléfono.',
+      icono: 'lock-open-outline',
+      textoAceptar: 'Quitar bloqueo',
+    });
+    if (!ok) return;
+    await desactivarBloqueo(sesion.cuentaId);
+    setConPin(false);
+    setConBio(false);
+    dialogos.toast({ mensaje: 'Bloqueo desactivado', tipo: 'info' });
+  }
 
   async function olvidar() {
     const ok = await dialogos.confirmar({
@@ -125,6 +178,62 @@ export default function PreferenciasPantalla() {
       </Aparece>
 
       <Aparece indice={2}>
+        <TituloSeccion titulo="Bloqueo de la app" subtitulo="PIN al abrir y al volver después de 1 minuto" icono="lock-closed" />
+      </Aparece>
+      <Aparece indice={2}>
+        <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
+          <View className="flex-row items-center gap-3">
+            <IconoMarca icono="keypad" tamano={44} />
+            <View className="flex-1">
+              <Text className="text-15 font-extrabold text-tinta">Pedir PIN</Text>
+              <Text className="mt-0.5 text-13 leading-18 text-gris">Sirve con «Recordarme»: nadie entra aunque tenga tu teléfono desbloqueado.</Text>
+            </View>
+            <Switch
+              value={conPin || creandoPin}
+              onValueChange={(v) => (v ? setCreandoPin(true) : creandoPin ? setCreandoPin(false) : quitarPin())}
+              accessibilityLabel="Pedir PIN"
+              trackColor={{ true: colores.acento, false: colores.linea }}
+              thumbColor={colores.blanco}
+            />
+          </View>
+          {creandoPin ? (
+            <View className="gap-3">
+              <Campo etiqueta="PIN nuevo (4 a 6 números)" icono="keypad-outline" value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))} secreto keyboardType="number-pad" placeholder="••••" />
+              <Campo etiqueta="Repite el PIN" icono="shield-checkmark-outline" value={pin2} onChangeText={(t) => setPin2(t.replace(/\D/g, '').slice(0, 6))} secreto keyboardType="number-pad" placeholder="••••" error={errorPin} />
+              <BotonDegradado texto="Activar bloqueo" icono="lock-closed-outline" onPress={guardarPin} />
+              <BotonContorno texto="Cancelar" onPress={() => { setCreandoPin(false); setErrorPin(''); }} />
+            </View>
+          ) : null}
+          {conPin ? (
+            <>
+              <View className="h-px bg-linea" />
+              <View className="flex-row items-center gap-3">
+                <IconoMarca icono="finger-print" tamano={44} variante="acento" />
+                <View className="flex-1">
+                  <Text className="text-15 font-extrabold text-tinta">Usar huella o rostro</Text>
+                  <Text className="mt-0.5 text-13 leading-18 text-gris">
+                    {bioDisponible ? 'Desbloquea sin escribir el PIN.' : 'Este equipo no tiene huella ni rostro registrados; usa el PIN.'}
+                  </Text>
+                </View>
+                <Switch
+                  value={conBio}
+                  disabled={!bioDisponible}
+                  onValueChange={async (v) => {
+                    if (!sesion) return;
+                    await cambiarBiometria(sesion.cuentaId, v);
+                    setConBio(v);
+                  }}
+                  accessibilityLabel="Usar huella o rostro"
+                  trackColor={{ true: colores.acento, false: colores.linea }}
+                  thumbColor={colores.blanco}
+                />
+              </View>
+            </>
+          ) : null}
+        </Hoja>
+      </Aparece>
+
+      <Aparece indice={3}>
         <TituloSeccion titulo="Avisos y seguridad" icono="shield-checkmark" />
       </Aparece>
       <Aparece indice={3}>
