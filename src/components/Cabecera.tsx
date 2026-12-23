@@ -12,7 +12,7 @@ export function FondoIlustrado({ alto, children }: { alto: number; children: Rea
   return (
     <View style={{ height: alto, overflow: 'hidden', borderBottomLeftRadius: 28, borderBottomRightRadius: 28, backgroundColor: colores.profundo }}>
       <Image
-        source={require('../../assets/images/login-hero.png')}
+        source={require('../../assets/images/cabeceras/login-hero.png')}
         resizeMode="cover"
         accessibilityElementsHidden
         style={{ position: 'absolute', right: 0, top: 0, height: alto, width: alto * ASPECTO }}

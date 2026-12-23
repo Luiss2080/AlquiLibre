@@ -91,10 +91,10 @@ export default function Login() {
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="pb-8" keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={{ height: 270, overflow: 'hidden' }}>
-          <Image source={require('../assets/images/login-hero.png')} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, height: 270, width: 270 * 1.929 }} accessibilityElementsHidden />
+          <Image source={require('../assets/images/cabeceras/login-hero.png')} resizeMode="cover" style={{ position: 'absolute', right: 0, top: 0, height: 270, width: 270 * 1.929 }} accessibilityElementsHidden />
           <View className="bg-white/85 rounded-2xl p-3 self-start" style={{ marginTop: 56, marginLeft: 16 }}>
             <View className="flex-row items-center gap-3">
-              <Image source={require('../assets/images/app-icon.png')} style={{ width: 60, height: 60, borderRadius: 16 }} accessibilityLabel="Logo de AlquiLibre" />
+              <Image source={require('../assets/images/marca/app-icon.png')} style={{ width: 60, height: 60, borderRadius: 16 }} accessibilityLabel="Logo de AlquiLibre" />
               <Text className="text-brand-800 text-3xl font-extrabold">
                 Alqui<Text className="text-brand-500">Libre</Text>
               </Text>

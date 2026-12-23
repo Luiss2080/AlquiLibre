@@ -14,7 +14,7 @@
     "android": {
       "package": "com.luiss2080.alquilibre",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/app-icon.png",
+        "foregroundImage": "./assets/images/marca/app-icon.png",
         "backgroundColor": "#FFFFFF"
       },
       "versionCode": 1
@@ -26,9 +26,9 @@
     "experiments": {
       "typedRoutes": true
     },
-    "icon": "./assets/images/app-icon.png",
+    "icon": "./assets/images/marca/app-icon.png",
     "splash": {
-      "image": "./assets/images/app-icon.png",
+      "image": "./assets/images/marca/app-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     }

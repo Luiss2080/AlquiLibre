@@ -86,7 +86,7 @@ export default function Inicio() {
         <View style={{ paddingTop: top + 10, paddingHorizontal: 16 }}>
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <Image source={require('../../assets/images/app-icon.png')} style={{ width: 28, height: 28, borderRadius: 8 }} accessibilityLabel="Logo" />
+              <Image source={require('../../assets/images/marca/app-icon.png')} style={{ width: 28, height: 28, borderRadius: 8 }} accessibilityLabel="Logo" />
               <Text className="text-white text-lg font-extrabold">{NOMBRE}</Text>
             </View>
             <View className="flex-row gap-2">
@@ -116,7 +116,7 @@ export default function Inicio() {
       <View className="px-3 -mt-10 gap-3">
         <Tarjeta decorada className="gap-3">
           <View className="flex-row items-center gap-3">
-            <Image source={require('../../assets/images/app-icon.png')} style={{ width: 52, height: 52, borderRadius: 14 }} accessibilityLabel="Logo" />
+            <Image source={require('../../assets/images/marca/app-icon.png')} style={{ width: 52, height: 52, borderRadius: 14 }} accessibilityLabel="Logo" />
             <View className="w-px h-12 bg-slate-200" />
             <View className="flex-1">
               <Text className="text-slate-600 font-semibold">Cobrado en {nombreMes(ahora)}</Text>
@@ -206,7 +206,7 @@ export default function Inicio() {
             <Text className="text-ink text-lg font-bold">Últimos pagos</Text>
           </View>
           {ultimos.length === 0 ? (
-            <EstadoVacio imagen={require('../../assets/images/empty-pagos.png')} icono="card" mensaje="Todavía no hay pagos. Registra el primero con «Registrar pago»" />
+            <EstadoVacio imagen={require('../../assets/images/vacios/empty-pagos.png')} icono="card" mensaje="Todavía no hay pagos. Registra el primero con «Registrar pago»" />
           ) : (
             ultimos.map((g) => (
               <View key={g.id} className="flex-row items-center py-2 border-b border-slate-100">
