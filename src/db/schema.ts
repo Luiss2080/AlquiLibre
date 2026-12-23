@@ -1,4 +1,4 @@
-// Cada elemento es una migración. Para cambiar el esquema, AGREGÁ uno nuevo al final;
+// Cada elemento es una migración. Para cambiar el esquema, AGREGA uno nuevo al final;
 // nunca edites uno ya publicado.
 export const MIGRACIONES: string[] = [
   `CREATE TABLE propiedades (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, direccion TEXT, monto_mensual REAL NOT NULL);
@@ -23,6 +23,24 @@ CREATE INDEX idx_pagos_periodo ON pagos(periodo);`,
 ALTER TABLE pagos ADD COLUMN nota TEXT;
 ALTER TABLE pagos ADD COLUMN metodo TEXT NOT NULL DEFAULT 'efectivo';
 ALTER TABLE pagos ADD COLUMN registrado_por TEXT;`,
+  // 6 (segunda vuelta CrucePass): favoritos, avisos leídos y reclamos de inquilinos con seguimiento.
+  // Todo con IF NOT EXISTS: si se corta a medias y se reintenta, no falla.
+  `CREATE TABLE IF NOT EXISTS favoritos (tipo TEXT NOT NULL CHECK (tipo IN ('propiedad', 'inquilino')), ref_id INTEGER NOT NULL, creado TEXT NOT NULL, PRIMARY KEY (tipo, ref_id));
+CREATE TABLE IF NOT EXISTS avisos_leidos (clave TEXT PRIMARY KEY, leido TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reclamos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  propiedad_id INTEGER REFERENCES propiedades(id) ON DELETE SET NULL,
+  inquilino_id INTEGER REFERENCES inquilinos(id) ON DELETE SET NULL,
+  categoria TEXT NOT NULL DEFAULT 'mantenimiento',
+  asunto TEXT NOT NULL,
+  detalle TEXT,
+  prioridad TEXT NOT NULL DEFAULT 'media' CHECK (prioridad IN ('baja', 'media', 'alta')),
+  estado TEXT NOT NULL DEFAULT 'abierto' CHECK (estado IN ('abierto', 'en_curso', 'resuelto')),
+  creado TEXT NOT NULL,
+  actualizado TEXT NOT NULL,
+  autor TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_reclamos_estado ON reclamos(estado);`,
 ];
 
 export const TABLAS = ['propiedades', 'inquilinos', 'pagos'] as const;
