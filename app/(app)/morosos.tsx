@@ -1,15 +1,29 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
-import { Aparece, Avatar, Aviso, BotonContorno, BotonDegradado, Cargando, Chip, EncabezadoApp, Hoja, IconoMarca, Pantalla, TituloSeccion, useDialogos } from '../../src/components/ui';
+import {
+  Aparece,
+  Avatar,
+  Aviso,
+  BotonContorno,
+  BotonDegradado,
+  Cargando,
+  Chip,
+  EncabezadoApp,
+  Hoja,
+  IconoMarca,
+  Pantalla,
+  TituloSeccion,
+  useDialogos,
+} from '../../src/components/ui';
 import { leerPlantilla } from '../../src/db/ajustes';
 import { listarCobros, type Cobro } from '../../src/db/pagos';
 import { aplicarPlantilla, enlaceWhatsApp } from '../../src/lib/avisos';
 import { formatearMonto, formatearMontoCorto } from '../../src/lib/format';
 import { vacios } from '../../src/ui/imagenes';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
 import { volver } from '../../src/lib/navegacion';
 
 export default function Morosos() {
@@ -22,15 +36,25 @@ export default function Morosos() {
   useFocusEffect(
     useCallback(() => {
       leerPlantilla(db).then(setPlantilla);
-      listarCobros(db).then((c) => setLista(c.filter((x) => x.moroso).sort((a, b) => b.diasAtraso - a.diasAtraso)));
+      listarCobros(db).then((c) =>
+        setLista(c.filter((x) => x.moroso).sort((a, b) => b.diasAtraso - a.diasAtraso)),
+      );
     }, [db]),
   );
 
   function whatsapp(c: Cobro) {
     if (!c.telefono) return;
-    const texto = aplicarPlantilla(plantilla, { nombre: c.nombre, propiedad: c.propiedad, saldo: formatearMonto(c.saldo) });
+    const texto = aplicarPlantilla(plantilla, {
+      nombre: c.nombre,
+      propiedad: c.propiedad,
+      saldo: formatearMonto(c.saldo),
+    });
     Linking.openURL(enlaceWhatsApp(c.telefono, texto)).catch(() =>
-      dialogos.avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisa que esté instalado.', tipo: 'error' }),
+      dialogos.avisar({
+        titulo: 'No se pudo abrir WhatsApp',
+        mensaje: 'Revisa que esté instalado.',
+        tipo: 'error',
+      }),
     );
   }
 
@@ -41,7 +65,13 @@ export default function Morosos() {
       encabezado={
         <EncabezadoApp
           titulo="Morosos"
-          subtitulo={lista ? (lista.length ? `${lista.length} atrasados este mes` : 'Todos al día') : 'Cargando…'}
+          subtitulo={
+            lista
+              ? lista.length
+                ? `${lista.length} atrasados este mes`
+                : 'Todos al día'
+              : 'Cargando…'
+          }
           onAtras={() => volver(router)}
         />
       }
@@ -49,16 +79,22 @@ export default function Morosos() {
       {lista === null ? (
         <Cargando />
       ) : lista.length === 0 ? (
-        <Aviso imagen={vacios.alDia} titulo="¡Nadie está atrasado!" mensaje="Todos tus inquilinos pagaron lo que vencía este mes." />
+        <Aviso
+          imagen={vacios.alDia}
+          titulo="¡Nadie está atrasado!"
+          mensaje="Todos tus inquilinos pagaron lo que vencía este mes."
+        />
       ) : (
         <>
           <Aparece>
             <Hoja acento relleno={espacios.l}>
-              <View style={estilos.resumen}>
+              <View className="flex-row items-center gap-4">
                 <IconoMarca icono="warning" variante="peligro" tamano={52} />
                 <View style={{ flex: 1 }}>
-                  <Text style={estilos.gris}>Por cobrar este mes</Text>
-                  <Text style={estilos.total}>{formatearMontoCorto(total)}</Text>
+                  <Text className="text-[12.5px] text-gris">Por cobrar este mes</Text>
+                  <Text className="text-[34px] font-black text-peligro">
+                    {formatearMontoCorto(total)}
+                  </Text>
                 </View>
               </View>
             </Hoja>
@@ -67,33 +103,55 @@ export default function Morosos() {
           {lista.map((c, i) => (
             <Aparece key={c.inquilinoId} indice={i + 1}>
               <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-                <View style={estilos.fila}>
+                <View className="flex-row items-center gap-3">
                   <Avatar nombre={c.nombre} tamano={48} />
                   <View style={{ flex: 1 }}>
-                    <Text style={estilos.nombre}>{c.nombre}</Text>
-                    <Text style={estilos.gris}>
+                    <Text className="text-[16px] font-extrabold text-tinta">{c.nombre}</Text>
+                    <Text className="text-[12.5px] text-gris">
                       {c.propiedad} · cobra el día {c.diaCobro}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={estilos.saldo}>{formatearMontoCorto(c.saldo)}</Text>
-                    <Text style={estilos.gris}>de {formatearMontoCorto(c.montoMensual)}</Text>
+                    <Text className="text-[18px] font-black text-peligro">
+                      {formatearMontoCorto(c.saldo)}
+                    </Text>
+                    <Text className="text-[12.5px] text-gris">
+                      de {formatearMontoCorto(c.montoMensual)}
+                    </Text>
                   </View>
                 </View>
-                <View style={estilos.chips}>
-                  <Chip tono="peligro" icono="time" texto={`${c.diasAtraso} ${c.diasAtraso === 1 ? 'día' : 'días'} de atraso`} />
+                <View className="flex-row flex-wrap gap-1.5">
+                  <Chip
+                    tono="peligro"
+                    icono="time"
+                    texto={`${c.diasAtraso} ${c.diasAtraso === 1 ? 'día' : 'días'} de atraso`}
+                  />
                   {c.saldo < c.montoMensual ? <Chip tono="info" texto="Pago parcial" /> : null}
-                  {c.contratoVencido ? <Chip tono="aviso" icono="alert-circle" texto="Contrato vencido" /> : null}
+                  {c.contratoVencido ? (
+                    <Chip tono="aviso" icono="alert-circle" texto="Contrato vencido" />
+                  ) : null}
                 </View>
-                <View style={estilos.botones}>
+                <View className="flex-row gap-2">
                   <BotonDegradado
                     texto="Cobrar"
                     icono="cash-outline"
                     variante="acento"
                     style={{ flex: 1 }}
-                    onPress={() => router.push({ pathname: '/registrar-pago', params: { inquilinoId: c.inquilinoId } })}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/registrar-pago',
+                        params: { inquilinoId: c.inquilinoId },
+                      })
+                    }
                   />
-                  {c.telefono ? <BotonContorno texto="WhatsApp" icono="logo-whatsapp" style={{ flex: 1 }} onPress={() => whatsapp(c)} /> : null}
+                  {c.telefono ? (
+                    <BotonContorno
+                      texto="WhatsApp"
+                      icono="logo-whatsapp"
+                      style={{ flex: 1 }}
+                      onPress={() => whatsapp(c)}
+                    />
+                  ) : null}
                 </View>
               </Hoja>
             </Aparece>
@@ -103,14 +161,3 @@ export default function Morosos() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  resumen: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  total: { fontSize: 34, fontWeight: '900', color: colores.peligro },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  nombre: { fontSize: 16, fontWeight: '800', color: colores.tinta },
-  gris: { fontSize: 12.5, color: colores.gris },
-  saldo: { fontSize: 18, fontWeight: '900', color: colores.peligro },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  botones: { flexDirection: 'row', gap: espacios.s },
-});
