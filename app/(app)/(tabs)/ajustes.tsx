@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Switch, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -18,9 +18,20 @@ import {
   TituloSeccion,
   useDialogos,
 } from '../../../src/components/ui';
-import { avisosActivos, CLAVE_AVISOS, CLAVE_PLANTILLA, guardarAjuste, leerPlantilla } from '../../../src/db/ajustes';
+import {
+  avisosActivos,
+  CLAVE_AVISOS,
+  CLAVE_PLANTILLA,
+  guardarAjuste,
+  leerPlantilla,
+} from '../../../src/db/ajustes';
 import { aplicarPlantilla, PLANTILLA_POR_DEFECTO } from '../../../src/lib/avisos';
-import { estadoPermiso, pedirPermiso, reprogramarAvisos, type EstadoPermiso } from '../../../src/lib/notificaciones';
+import {
+  estadoPermiso,
+  pedirPermiso,
+  reprogramarAvisos,
+  type EstadoPermiso,
+} from '../../../src/lib/notificaciones';
 import { etiquetaRol } from '../../../src/lib/roles';
 import { cerrarSesion, usePermiso, useSesion } from '../../../src/lib/sesion';
 import { colores, espacios } from '../../../src/ui/tokens';
@@ -28,7 +39,8 @@ import { colores, espacios } from '../../../src/ui/tokens';
 const TEXTO_PERMISO: Record<EstadoPermiso, string> = {
   concedido: 'Permiso concedido: recibirás avisos de cobro y de vencimiento.',
   pendiente: 'Aún no diste permiso para las notificaciones.',
-  denegado: 'Las notificaciones están bloqueadas. Actívalas en Ajustes del teléfono › Aplicaciones › AlquiLibre › Notificaciones.',
+  denegado:
+    'Las notificaciones están bloqueadas. Actívalas en Ajustes del teléfono › Aplicaciones › AlquiLibre › Notificaciones.',
 };
 
 export default function Ajustes() {
@@ -49,7 +61,9 @@ export default function Ajustes() {
 
   useFocusEffect(
     useCallback(() => {
-      estadoPermiso().then(setPermiso).catch(() => setPermiso('denegado'));
+      estadoPermiso()
+        .then(setPermiso)
+        .catch(() => setPermiso('denegado'));
       avisosActivos(db).then(setActivos);
       leerPlantilla(db).then((p) => {
         setPlantilla(p);
@@ -76,15 +90,27 @@ export default function Ajustes() {
     setErrorPlantilla('');
     await guardarAjuste(db, CLAVE_PLANTILLA, plantilla.trim());
     setGuardada(plantilla.trim());
-    await dialogos.avisar({ titulo: 'Guardado', mensaje: 'Se usará al cobrar por WhatsApp.', tipo: 'exito' });
+    await dialogos.avisar({
+      titulo: 'Guardado',
+      mensaje: 'Se usará al cobrar por WhatsApp.',
+      tipo: 'exito',
+    });
   }
 
   async function salir() {
-    const ok = await dialogos.confirmar({ titulo: '¿Cerrar sesión?', mensaje: 'Tus datos quedan guardados en este teléfono.', icono: 'log-out-outline' });
+    const ok = await dialogos.confirmar({
+      titulo: '¿Cerrar sesión?',
+      mensaje: 'Tus datos quedan guardados en este teléfono.',
+      icono: 'log-out-outline',
+    });
     if (ok) await cerrarSesion();
   }
 
-  const vista = aplicarPlantilla(plantilla, { nombre: 'Carla', propiedad: 'Depto 3B', saldo: 'Bs 500,00' });
+  const vista = aplicarPlantilla(plantilla, {
+    nombre: 'Carla',
+    propiedad: 'Depto 3B',
+    saldo: 'Bs 500,00',
+  });
 
   return (
     <Pantalla
@@ -100,33 +126,64 @@ export default function Ajustes() {
     >
       <Aparece>
         <Hoja relleno={espacios.m}>
-          <OpcionHoja icono="person-circle" texto="Mi perfil" detalle="Foto, color del avatar y nombre" onPress={() => router.push('/perfil')} />
+          <OpcionHoja
+            icono="person-circle"
+            texto="Mi perfil"
+            detalle="Foto, color del avatar y nombre"
+            onPress={() => router.push('/perfil')}
+          />
           <Separador />
-          <OpcionHoja icono="options" texto="Preferencias" detalle="Ocultar montos, animaciones y seguridad" onPress={() => router.push('/preferencias')} />
+          <OpcionHoja
+            icono="options"
+            texto="Preferencias"
+            detalle="Ocultar montos, animaciones y seguridad"
+            onPress={() => router.push('/preferencias')}
+          />
           <Separador />
-          <OpcionHoja icono="key" texto="Cambiar contraseña" detalle="Pide la actual por seguridad" onPress={() => router.push('/cambiar-clave')} />
+          <OpcionHoja
+            icono="key"
+            texto="Cambiar contraseña"
+            detalle="Pide la actual por seguridad"
+            onPress={() => router.push('/cambiar-clave')}
+          />
           {gestionaEquipo ? (
             <>
               <Separador />
-              <OpcionHoja icono="people" texto="Equipo" detalle="Encargados de cobro que usan este teléfono" onPress={() => router.push('/equipo')} />
+              <OpcionHoja
+                icono="people"
+                texto="Equipo"
+                detalle="Encargados de cobro que usan este teléfono"
+                onPress={() => router.push('/equipo')}
+              />
             </>
           ) : null}
           {datosRecibo ? (
             <>
               <Separador />
-              <OpcionHoja icono="id-card" texto="Datos para el recibo" detalle="Tu nombre, CI y teléfono en cada PDF" onPress={() => router.push('/datos-recibo')} />
+              <OpcionHoja
+                icono="id-card"
+                texto="Datos para el recibo"
+                detalle="Tu nombre, CI y teléfono en cada PDF"
+                onPress={() => router.push('/datos-recibo')}
+              />
             </>
           ) : null}
         </Hoja>
       </Aparece>
 
       <Aparece indice={1}>
-        <TituloSeccion titulo="Avisos" subtitulo="Día de cobro · contratos a 30 y 7 días" icono="notifications" />
+        <TituloSeccion
+          titulo="Avisos"
+          subtitulo="Día de cobro · contratos a 30 y 7 días"
+          icono="notifications"
+        />
       </Aparece>
       <Aparece indice={2}>
         <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-          <View style={estilos.fila}>
-            <Text style={estilos.textoFila}>Recordatorios en el teléfono</Text>
+          <View className="flex-row items-center justify-between gap-2">
+            <Text className="text-[15px] font-bold text-tinta flex-1">
+              Recordatorios en el teléfono
+            </Text>
             <Switch
               value={activos}
               onValueChange={alternar}
@@ -135,13 +192,34 @@ export default function Ajustes() {
               thumbColor={colores.blanco}
             />
           </View>
-          <View style={estilos.fila}>
-            <Chip tono={permiso === 'concedido' ? 'exito' : permiso === 'denegado' ? 'peligro' : 'aviso'} texto={permiso === 'concedido' ? 'Permitidas' : permiso === 'denegado' ? 'Bloqueadas' : 'Sin permiso'} />
-            {programados !== null ? <Text style={estilos.nota}>{programados} avisos programados</Text> : null}
+          <View className="flex-row items-center justify-between gap-2">
+            <Chip
+              tono={
+                permiso === 'concedido' ? 'exito' : permiso === 'denegado' ? 'peligro' : 'aviso'
+              }
+              texto={
+                permiso === 'concedido'
+                  ? 'Permitidas'
+                  : permiso === 'denegado'
+                    ? 'Bloqueadas'
+                    : 'Sin permiso'
+              }
+            />
+            {programados !== null ? (
+              <Text className="text-[13px] text-gris leading-[18px]">
+                {programados} avisos programados
+              </Text>
+            ) : null}
           </View>
-          <Text style={estilos.nota}>{TEXTO_PERMISO[permiso]}</Text>
+          <Text className="text-[13px] text-gris leading-[18px]">{TEXTO_PERMISO[permiso]}</Text>
           {permiso !== 'concedido' ? (
-            <BotonContorno texto={permiso === 'denegado' ? 'Abrir ajustes del teléfono' : 'Permitir notificaciones'} icono="notifications-outline" onPress={pedir} />
+            <BotonContorno
+              texto={
+                permiso === 'denegado' ? 'Abrir ajustes del teléfono' : 'Permitir notificaciones'
+              }
+              icono="notifications-outline"
+              onPress={pedir}
+            />
           ) : null}
         </Hoja>
       </Aparece>
@@ -149,17 +227,36 @@ export default function Ajustes() {
       {editaPlantilla ? (
         <>
           <Aparece indice={3}>
-            <TituloSeccion titulo="Mensaje de cobro" subtitulo="Usa {nombre}, {propiedad} y {saldo}" icono="chatbubble-ellipses" />
+            <TituloSeccion
+              titulo="Mensaje de cobro"
+              subtitulo="Usa {nombre}, {propiedad} y {saldo}"
+              icono="chatbubble-ellipses"
+            />
           </Aparece>
           <Aparece indice={4}>
             <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
-              <Campo etiqueta="Mensaje por WhatsApp" icono="logo-whatsapp" value={plantilla} onChangeText={setPlantilla} multiline error={errorPlantilla} />
-              <View style={estilos.vista}>
-                <Text style={estilos.vistaTitulo}>Vista previa</Text>
-                <Text style={estilos.vistaTexto}>{vista}</Text>
+              <Campo
+                etiqueta="Mensaje por WhatsApp"
+                icono="logo-whatsapp"
+                value={plantilla}
+                onChangeText={setPlantilla}
+                multiline
+                error={errorPlantilla}
+              />
+              <View className="bg-[#ECFDF5] rounded-boton p-3 gap-1">
+                <Text className="text-[12px] font-extrabold text-acento-oscuro">Vista previa</Text>
+                <Text className="text-[14px] text-[#065F46] leading-[19px]">{vista}</Text>
               </View>
-              <BotonDegradado texto="Guardar mensaje" icono="save-outline" onPress={guardarPlantilla} deshabilitado={plantilla.trim() === guardada} />
-              <BotonContorno texto="Restablecer el mensaje original" onPress={() => setPlantilla(PLANTILLA_POR_DEFECTO)} />
+              <BotonDegradado
+                texto="Guardar mensaje"
+                icono="save-outline"
+                onPress={guardarPlantilla}
+                deshabilitado={plantilla.trim() === guardada}
+              />
+              <BotonContorno
+                texto="Restablecer el mensaje original"
+                onPress={() => setPlantilla(PLANTILLA_POR_DEFECTO)}
+              />
             </Hoja>
           </Aparece>
         </>
@@ -172,23 +269,65 @@ export default function Ajustes() {
         <Hoja relleno={espacios.m}>
           {verResumen ? (
             <>
-              <OpcionHoja icono="stats-chart" variante="acento" texto="Estadísticas" detalle="Gráficos de cobranza, ocupación y morosidad" onPress={() => router.push('/estadisticas')} />
+              <OpcionHoja
+                icono="stats-chart"
+                variante="acento"
+                texto="Estadísticas"
+                detalle="Gráficos de cobranza, ocupación y morosidad"
+                onPress={() => router.push('/estadisticas')}
+              />
               <Separador />
-              <OpcionHoja icono="bar-chart" variante="acento" texto="Resumen mensual" detalle="Cobrado vs. esperado y exportar a CSV" onPress={() => router.push('/resumen-mensual')} />
+              <OpcionHoja
+                icono="bar-chart"
+                variante="acento"
+                texto="Resumen mensual"
+                detalle="Cobrado vs. esperado y exportar a CSV"
+                onPress={() => router.push('/resumen-mensual')}
+              />
               <Separador />
             </>
           ) : null}
-          <OpcionHoja icono="time" variante="acento" texto="Historial de pagos" detalle="Con filtros, orden y búsqueda" onPress={() => router.push('/historial')} />
+          <OpcionHoja
+            icono="time"
+            variante="acento"
+            texto="Historial de pagos"
+            detalle="Con filtros, orden y búsqueda"
+            onPress={() => router.push('/historial')}
+          />
           <Separador />
-          <OpcionHoja icono="document-text" variante="acento" texto="Recibos" detalle="Todos los recibos emitidos" onPress={() => router.push('/recibos')} />
+          <OpcionHoja
+            icono="document-text"
+            variante="acento"
+            texto="Recibos"
+            detalle="Todos los recibos emitidos"
+            onPress={() => router.push('/recibos')}
+          />
           <Separador />
-          <OpcionHoja icono="star" variante="acento" texto="Favoritos" detalle="Propiedades e inquilinos guardados" onPress={() => router.push('/favoritos')} />
+          <OpcionHoja
+            icono="star"
+            variante="acento"
+            texto="Favoritos"
+            detalle="Propiedades e inquilinos guardados"
+            onPress={() => router.push('/favoritos')}
+          />
           <Separador />
-          <OpcionHoja icono="construct" variante="acento" texto="Reclamos" detalle="Pedidos de tus inquilinos y su estado" onPress={() => router.push('/reclamos')} />
+          <OpcionHoja
+            icono="construct"
+            variante="acento"
+            texto="Reclamos"
+            detalle="Pedidos de tus inquilinos y su estado"
+            onPress={() => router.push('/reclamos')}
+          />
           {verResumen ? (
             <>
               <Separador />
-              <OpcionHoja icono="cloud-upload" variante="acento" texto="Respaldo" detalle="Guardar o recuperar tus datos" onPress={() => router.push('/respaldo')} />
+              <OpcionHoja
+                icono="cloud-upload"
+                variante="acento"
+                texto="Respaldo"
+                detalle="Guardar o recuperar tus datos"
+                onPress={() => router.push('/respaldo')}
+              />
             </>
           ) : null}
         </Hoja>
@@ -196,9 +335,19 @@ export default function Ajustes() {
 
       <Aparece indice={7}>
         <Hoja relleno={espacios.m}>
-          <OpcionHoja icono="help-buoy" texto="Ayuda" detalle="Preguntas frecuentes y soporte" onPress={() => router.push('/ayuda')} />
+          <OpcionHoja
+            icono="help-buoy"
+            texto="Ayuda"
+            detalle="Preguntas frecuentes y soporte"
+            onPress={() => router.push('/ayuda')}
+          />
           <Separador />
-          <OpcionHoja icono="information-circle" texto="Acerca de AlquiLibre" detalle="Versión, términos y privacidad" onPress={() => router.push('/acerca')} />
+          <OpcionHoja
+            icono="information-circle"
+            texto="Acerca de AlquiLibre"
+            detalle="Versión, términos y privacidad"
+            onPress={() => router.push('/acerca')}
+          />
         </Hoja>
       </Aparece>
 
@@ -206,12 +355,3 @@ export default function Ajustes() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacios.s },
-  textoFila: { fontSize: 15, fontWeight: '700', color: colores.tinta, flex: 1 },
-  nota: { fontSize: 13, color: colores.gris, lineHeight: 18 },
-  vista: { backgroundColor: '#ECFDF5', borderRadius: 18, padding: espacios.m, gap: 4 },
-  vistaTitulo: { fontSize: 12, fontWeight: '800', color: colores.acentoOscuro },
-  vistaTexto: { fontSize: 14, color: '#065F46', lineHeight: 19 },
-});
