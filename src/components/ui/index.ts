@@ -1,6 +1,6 @@
 export { AccesoRapido } from './AccesoRapido';
 export { Aparece } from './Aparece';
-export { Avatar } from './Avatar';
+export { Avatar, AvatarCuenta } from './Avatar';
 export { Aviso } from './Aviso';
 export { BarraInferior } from './BarraInferior';
 export type { Pestana } from './BarraInferior';

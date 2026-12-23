@@ -1,29 +1,45 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { usePerfil } from '../../lib/perfil';
 import { colores } from '../../ui/tokens';
 
-type Props = { nombre: string; tamano?: number; claro?: boolean };
+type Props = {
+  nombre: string;
+  tamano?: number;
+  claro?: boolean;
+  /** Foto (URI o data:) en lugar de la inicial. */
+  foto?: string | null;
+  /** Color de fondo cuando no hay foto. */
+  color?: string | null;
+};
 
-/** Círculo con la inicial (sobre la cabecera va translúcido). */
-export function Avatar({ nombre, tamano = 44, claro }: Props) {
+/** Círculo con la foto o la inicial (sobre la cabecera va con borde translúcido). */
+export function Avatar({ nombre, tamano = 44, claro, foto, color }: Props) {
   const inicial = nombre.trim().charAt(0).toUpperCase() || '?';
+  const forma = { width: tamano, height: tamano, borderRadius: tamano / 2 };
   return (
     <View
-      style={[
-        estilos.circulo,
-        { width: tamano, height: tamano, borderRadius: tamano / 2 },
-        claro ? estilos.claro : estilos.oscuro,
-      ]}
+      style={[estilos.circulo, forma, claro ? estilos.claro : estilos.oscuro, color && !foto ? { backgroundColor: color } : null]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Text style={[estilos.texto, { fontSize: tamano * 0.42, color: claro ? colores.blanco : colores.profundo }]}>{inicial}</Text>
+      {foto ? (
+        <Image source={{ uri: foto }} style={[forma, claro ? { width: tamano - 4, height: tamano - 4 } : null]} accessibilityIgnoresInvertColors />
+      ) : (
+        <Text style={[estilos.texto, { fontSize: tamano * 0.42, color: claro || color ? colores.blanco : colores.profundo }]}>{inicial}</Text>
+      )}
     </View>
   );
 }
 
+/** Avatar de la cuenta con sesión abierta (usa su foto o su color si los eligió en Perfil). */
+export function AvatarCuenta(props: Omit<Props, 'foto' | 'color'>) {
+  const perfil = usePerfil();
+  return <Avatar {...props} foto={perfil.foto} color={perfil.color} />;
+}
+
 const estilos = StyleSheet.create({
-  circulo: { alignItems: 'center', justifyContent: 'center' },
+  circulo: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   claro: { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' },
   oscuro: { backgroundColor: colores.azulClaro },
   texto: { fontWeight: '800' },
