@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { obtenerCuenta, sesionDe } from '../../src/db/cuentas';
 import { migrarBaseDeDatos } from '../../src/db';
 import { reprogramarAvisos } from '../../src/lib/notificaciones';
+import { cargarPerfil } from '../../src/lib/perfil';
 import { abrirSesion, cuentaRecordada, useSesion } from '../../src/lib/sesion';
 import { colores } from '../../src/ui/tokens';
 
@@ -25,6 +26,10 @@ function Avisos() {
 export default function AppLayout() {
   const sesion = useSesion();
   const [revisando, setRevisando] = useState(sesion === null);
+
+  useEffect(() => {
+    if (sesion) cargarPerfil(sesion.cuentaId).catch(() => undefined);
+  }, [sesion]);
 
   useEffect(() => {
     if (sesion) return;
