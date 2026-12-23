@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colores, radios } from '../../ui/tokens';
@@ -28,18 +28,27 @@ export function FilaDeslizable({ children, acciones }: Props) {
     else Animated.spring(x, { toValue: a, useNativeDriver: nativo, damping: 20, stiffness: 220 }).start();
   };
 
+  // El PanResponder se crea una vez; lee el tope y mover() actuales desde una ref.
+  const actual = useRef({ tope, mover });
+  useEffect(() => {
+    actual.current = { tope, mover };
+  });
+  // Las funciones del PanResponder solo leen las refs al deslizar, nunca durante el render.
+  // eslint-disable-next-line react-hooks/refs
   const [pan] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
       onPanResponderMove: (_, g) => {
-        const base = abierta.current ? tope : 0;
-        x.setValue(Math.max(tope - 20, Math.min(0, base + g.dx)));
+        const { tope: t } = actual.current;
+        const base = abierta.current ? t : 0;
+        x.setValue(Math.max(t - 20, Math.min(0, base + g.dx)));
       },
       onPanResponderRelease: (_, g) => {
-        const base = abierta.current ? tope : 0;
-        mover(base + g.dx < tope / 2 ? tope : 0);
+        const { tope: t, mover: m } = actual.current;
+        const base = abierta.current ? t : 0;
+        m(base + g.dx < t / 2 ? t : 0);
       },
-      onPanResponderTerminate: () => mover(abierta.current ? tope : 0),
+      onPanResponderTerminate: () => actual.current.mover(abierta.current ? actual.current.tope : 0),
     }),
   );
 
