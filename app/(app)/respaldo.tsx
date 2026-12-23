@@ -1,9 +1,9 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { Aparece, Aviso, BotonContorno, BotonDegradado, Campo, EncabezadoApp, Grilla, Hoja, IconoMarca, Pantalla, TituloSeccion, useDialogos } from '../../src/components/ui';
+import { Aparece, Aviso, BotonContorno, BotonDegradado, Campo, EncabezadoApp, Hoja, IconoMarca, Pantalla, TituloSeccion, useDialogos } from '../../src/components/ui';
 import { exportarDatos, restaurarDatos } from '../../src/db/respaldo';
 import { compartirArchivo } from '../../src/lib/compartir';
 import { hoyISO } from '../../src/lib/format';
@@ -11,7 +11,7 @@ import { volver } from '../../src/lib/navegacion';
 import { reprogramarAvisos } from '../../src/lib/notificaciones';
 import { leerRespaldo } from '../../src/lib/respaldo';
 import { usePermiso } from '../../src/lib/sesion';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
 
 const NOMBRES: Record<string, string> = { propiedades: 'Propiedades', inquilinos: 'Inquilinos', pagos: 'Pagos', reclamos: 'Reclamos', favoritos: 'Favoritos' };
 
@@ -92,23 +92,23 @@ export default function RespaldoPantalla() {
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece>
-        <Grilla columnas={3} separacion={espacios.m}>
+        <View className="flex-row gap-3">
           {Object.entries(NOMBRES).slice(0, 3).map(([t, n]) => (
-            <Hoja key={t} relleno={espacios.l} style={estilos.dato}>
-              <Text style={estilos.numero}>{conteo[t] ?? 0}</Text>
-              <Text style={estilos.gris}>{n}</Text>
-            </Hoja>
+            <View key={t} className="flex-1 items-center gap-0.5 rounded-tarjeta bg-white p-4 shadow-hoja">
+              <Text className="text-2xl font-black text-tinta">{conteo[t] ?? 0}</Text>
+              <Text className="text-[13px] text-gris">{n}</Text>
+            </View>
           ))}
-        </Grilla>
+        </View>
       </Aparece>
 
       <Aparece indice={1}>
         <Hoja acento relleno={espacios.xl} style={{ gap: espacios.m }}>
-          <View style={estilos.fila}>
+          <View className="flex-row items-center gap-3">
             <IconoMarca icono="cloud-upload" tamano={52} variante="acento" />
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.titulo}>Crear respaldo</Text>
-              <Text style={estilos.gris}>Un archivo con tus propiedades, inquilinos, pagos, reclamos y ajustes. No incluye contraseñas.</Text>
+            <View className="flex-1">
+              <Text className="text-[17px] font-extrabold text-tinta">Crear respaldo</Text>
+              <Text className="text-[13px] leading-[18px] text-gris">Un archivo con tus propiedades, inquilinos, pagos, reclamos y ajustes. No incluye contraseñas.</Text>
             </View>
           </View>
           <BotonDegradado texto="Crear y compartir respaldo" icono="share-outline" variante="acento" onPress={crear} cargando={trabajando} />
@@ -122,18 +122,9 @@ export default function RespaldoPantalla() {
         <Hoja style={{ gap: espacios.m }}>
           <Campo etiqueta="Contenido del respaldo" icono="clipboard-outline" placeholder='{"app":"AlquiLibre", ...}' value={texto} onChangeText={setTexto} multiline error={error} autoCapitalize="none" autoCorrect={false} />
           <BotonContorno texto="Restaurar este respaldo" icono="refresh-outline" onPress={restaurar} />
-          <Text style={estilos.nota}>Restaurar reemplaza todos los datos de alquiler de esta cuenta. Las cuentas y contraseñas no cambian.</Text>
+          <Text className="text-nota text-gris">Restaurar reemplaza todos los datos de alquiler de esta cuenta. Las cuentas y contraseñas no cambian.</Text>
         </Hoja>
       </Aparece>
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  dato: { alignItems: 'center', gap: 2 },
-  numero: { fontSize: 26, fontWeight: '900', color: colores.tinta },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  titulo: { fontSize: 17, fontWeight: '800', color: colores.tinta },
-  gris: { fontSize: 13, color: colores.gris, lineHeight: 18 },
-  nota: { fontSize: 12.5, color: colores.gris, lineHeight: 18 },
-});
