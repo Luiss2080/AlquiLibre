@@ -106,7 +106,8 @@ export default function ResumenMensual() {
               <View style={estilos.chips}>
                 <Chip tono="exito" texto={`${avance}% cobrado`} />
                 <Chip tono="aviso" texto={`Pendiente ${formatearMontoCorto(actual.pendiente)}`} />
-                <Chip tono="peligro" texto={`Morosos: ${actual.morosos}`} />
+                {/* HU-06: en el mes en curso aún no hay morosos del período; se cuentan al cerrar el mes. */}
+                {indice === 0 ? <Chip tono="info" texto="Mes en curso" /> : <Chip tono="peligro" texto={`Morosos: ${actual.morosos}`} />}
               </View>
             </>
           )}
