@@ -67,8 +67,11 @@ export function BarraInferior({ state, navigateToTab, pestanas, central, onCentr
 }
 
 const estilos = StyleSheet.create({
-  envoltura: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12 },
+  envoltura: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, alignItems: 'center' },
+  // Centrada y con ancho máximo: en tablet no se estira de lado a lado.
   barra: {
+    width: '100%',
+    maxWidth: 640,
     flexDirection: 'row',
     alignItems: 'flex-end',
     height: 70,

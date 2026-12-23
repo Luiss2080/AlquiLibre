@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cabeceras } from '../../ui/imagenes';
+import { ANCHO_CONTENIDO, useDiseno } from '../../ui/responsive';
 import { colores, degradados, espacios } from '../../ui/tokens';
 import { ImagenFondo } from './ImagenFondo';
 
@@ -70,9 +71,20 @@ export function EncabezadoApp({
   antetitulo,
 }: Props) {
   const { top } = useSafeAreaInsets();
+  const { tablet } = useDiseno();
   return (
-    <View style={[estilos.cabecera, { paddingTop: top + espacios.m, paddingBottom: solape + espacios.xl }]}>
-      <ImagenFondo source={imagen} alinear="derecha" proporcion={proporcion} accessibilityIgnoresInvertColors />
+    <View
+      style={[
+        estilos.cabecera,
+        { paddingTop: top + espacios.m, paddingBottom: solape + espacios.xl },
+      ]}
+    >
+      <ImagenFondo
+        source={imagen}
+        alinear="derecha"
+        proporcion={proporcion}
+        accessibilityIgnoresInvertColors
+      />
       <LinearGradient
         colors={degradados.cabecera as unknown as [string, string, string]}
         start={{ x: 0, y: 0 }}
@@ -80,27 +92,31 @@ export function EncabezadoApp({
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-      <View style={estilos.fila}>
-        {onAtras ? <BotonRedondo icono="chevron-back" etiqueta="Volver" onPress={onAtras} /> : null}
-        {izquierda}
-        <View style={estilos.textos}>
-          {antetitulo ? (
-            <Text style={estilos.antetitulo} numberOfLines={1}>
-              {antetitulo}
-            </Text>
+      <View style={tablet ? estilos.centrado : null}>
+        <View style={estilos.fila}>
+          {onAtras ? (
+            <BotonRedondo icono="chevron-back" etiqueta="Volver" onPress={onAtras} />
           ) : null}
-          <Text accessibilityRole="header" style={estilos.titulo} numberOfLines={1}>
-            {titulo}
-          </Text>
-          {subtitulo ? (
-            <Text style={estilos.subtitulo} numberOfLines={1}>
-              {subtitulo}
+          {izquierda}
+          <View style={estilos.textos}>
+            {antetitulo ? (
+              <Text style={estilos.antetitulo} numberOfLines={1}>
+                {antetitulo}
+              </Text>
+            ) : null}
+            <Text accessibilityRole="header" style={estilos.titulo} numberOfLines={1}>
+              {titulo}
             </Text>
-          ) : null}
+            {subtitulo ? (
+              <Text style={estilos.subtitulo} numberOfLines={1}>
+                {subtitulo}
+              </Text>
+            ) : null}
+          </View>
+          <View style={estilos.acciones}>{acciones}</View>
         </View>
-        <View style={estilos.acciones}>{acciones}</View>
+        {children}
       </View>
-      {children}
     </View>
   );
 }
@@ -114,6 +130,7 @@ const estilos = StyleSheet.create({
     overflow: 'hidden',
   },
   fila: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
+  centrado: { width: '100%', maxWidth: ANCHO_CONTENIDO, alignSelf: 'center' },
   textos: { flex: 1, marginHorizontal: espacios.m },
   antetitulo: { color: 'rgba(255,255,255,0.85)', fontSize: 13.5 },
   titulo: { color: colores.blanco, fontSize: 22, fontWeight: '800' },
