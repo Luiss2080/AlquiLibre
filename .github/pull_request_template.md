@@ -20,6 +20,6 @@ Closes #
 - [ ] Pasa el linter (`npm run lint`)
 - [ ] Pasan las pruebas (`npm test`)
 - [ ] Actualicé la documentación si corresponde
-- [ ] No subí credenciales ni archivos `.env`
+- [ ] No sube credenciales ni archivos `.env`
 
 ## 📸 Capturas (si aplica)
