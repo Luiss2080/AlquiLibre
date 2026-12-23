@@ -7,7 +7,7 @@ En una compilación de producción no aparecen ni se siembran.
 | Cuenta | Usuario | Contraseña | Rol | Código de recuperación | Qué muestra |
 |---|---|---|---|---|---|
 | Dueña | `duena` | `alquiler123` | Dueño/a (Rosa Méndez) | `ROSA-2026` | 7 propiedades (2 libres), 5 contratos vigentes y 1 anterior, 6 meses de pagos con 28 recibos, 3 morosos (uno con pago parcial y otro con contrato vencido) |
-| Encargado | `cobrador` | `cobros123` | Encargado/a de cobros de la Dueña (Mario Quispe) | — (lo restablece la dueña en Ajustes › Equipo) | Los mismos datos de la Dueña, pero solo puede cobrar, emitir recibos y avisar; no crea ni borra propiedades, no cambia contratos ni ve el resumen de ingresos |
+| Encargado | `cobrador` | `cobros123` | Encargado/a de cobros de la Dueña (Mario Quispe) | — (lo restablece la dueña en Ajustes › Equipo) | Los mismos datos de la Dueña, pero solo puede cobrar, emitir recibos y avisar; no crea ni borra propiedades, no cambia contratos ni ve el resumen de ingresos (en Inicio ve lo que falta cobrar y el avance en %, no el total cobrado; ver RN-10 en SPEC) |
 | Nuevo | `nuevo` | `nuevo123` | Dueño/a (Daniel Rocha) | `NUEV-2026` | Base vacía: estados vacíos con ilustración en Inicio, Inmuebles, Inquilinos, Cobrar y Recibos |
 
 ## Cómo verla en el navegador

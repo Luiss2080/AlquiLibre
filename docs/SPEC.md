@@ -52,6 +52,7 @@ Reglas que el código **debe** cumplir. Cada una se cubre con pruebas automátic
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
 - **RN-08** Un inquilino con pagos no se borra: se da de baja (`fecha_baja`) y conserva su historial y recibos. Solo se puede borrar un inquilino sin pagos.
 - **RN-09** La app pide usuario y contraseña al abrirse, salvo que el usuario haya marcado «Recordarme». Las cuentas son locales (`alquilibre-cuentas.db`, contraseña con hash y sal); «Recordarme» guarda solo el id en `expo-secure-store`. El dueño recupera el acceso con su código de recuperación; al encargado le pone una contraseña nueva su dueño.
+- **RN-10** El encargado de cobros no ve los ingresos del dueño. En Inicio su tarjeta principal muestra **lo que falta cobrar este mes** y el avance en porcentaje (lo necesita para trabajar), nunca el total cobrado ni el esperado; Estadísticas y Resumen mensual quedan solo para el dueño. Sí ve el monto de cada pago que registra y de cada recibo, porque los emite él.
 
 ## 4. Historias de usuario y criterios de aceptación
 

@@ -137,6 +137,7 @@ export default function Inicio() {
   const cobrado = resumen?.cobrado ?? 0;
   const esperado = resumen?.esperado ?? 0;
   const morosos = resumen?.morosos ?? 0;
+  const pendiente = resumen?.pendiente ?? 0;
   const avance = esperado > 0 ? Math.min(100, Math.round((cobrado / esperado) * 100)) : 0;
   const nombre = sesion?.nombre.split(' ')[0] ?? '';
   const sinPropiedades = resumen !== null && stats.propiedades === 0;
@@ -196,7 +197,9 @@ export default function Inicio() {
             <Image source={marca.icono} style={estilos.logo} accessibilityIgnoresInvertColors />
             <View style={{ flex: 1 }}>
               <Text className="text-[22px] font-black text-tinta">AlquiLibre</Text>
-              <Text className="text-[13.5px] text-gris">Cobrado en {nombreMes(ahora)}</Text>
+              <Text className="text-[13.5px] text-gris">
+                {verResumen ? 'Cobrado' : 'Falta cobrar'} en {nombreMes(ahora)}
+              </Text>
             </View>
           </View>
           <View className="min-h-14 flex-row items-center justify-between gap-3">
@@ -209,12 +212,20 @@ export default function Inicio() {
               >
                 Bs •••
               </Text>
-            ) : (
+            ) : verResumen ? (
               <Contador
                 valor={cobrado}
                 formato={formatearMontoCorto}
                 className="text-[44px] font-black text-tinta tracking-[-1px]"
                 accessibilityLabel={`Cobrado: ${formatearMontoCorto(cobrado)} de ${formatearMontoCorto(esperado)}`}
+              />
+            ) : (
+              // El encargado no ve los ingresos del dueño: ve lo que le falta cobrar.
+              <Contador
+                valor={pendiente}
+                formato={formatearMontoCorto}
+                className="text-[44px] font-black text-tinta tracking-[-1px]"
+                accessibilityLabel={`Falta cobrar: ${formatearMontoCorto(pendiente)}`}
               />
             )}
             <Pressable
@@ -233,15 +244,17 @@ export default function Inicio() {
           </View>
           <BarraAvance avance={avance} />
           <Text className="text-[13.5px] text-gris">
-            {avance}% de {monto(esperado)} esperados este mes
+            {verResumen
+              ? `${avance}% de ${monto(esperado)} esperados este mes`
+              : `${avance}% de los alquileres del mes ya cobrado`}
           </Text>
           <View className="flex-row gap-2 mt-1">
             <View className="flex-1 flex-row items-center gap-2.5 bg-fondo rounded-pildora py-2.5 px-3.5">
-              <Ionicons name="time-outline" size={22} color={colores.aviso} />
+              <Ionicons name={verResumen ? 'time-outline' : 'pie-chart-outline'} size={22} color={colores.aviso} />
               <View>
-                <Text className="text-[12.5px] text-gris">Pendiente</Text>
+                <Text className="text-[12.5px] text-gris">{verResumen ? 'Pendiente' : 'Avance'}</Text>
                 <Text className="text-[15px] font-extrabold text-tinta">
-                  {monto(resumen?.pendiente ?? 0)}
+                  {verResumen ? monto(pendiente) : `${avance}%`}
                 </Text>
               </View>
             </View>
