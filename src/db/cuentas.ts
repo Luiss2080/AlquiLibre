@@ -29,6 +29,12 @@ const MIGRACIONES_CUENTAS = [
      hash_codigo TEXT,
      creada TEXT NOT NULL
    );`,
+  // 2: perfil de cada cuenta (foto en base64 o color del avatar). IF NOT EXISTS: se puede reintentar.
+  `CREATE TABLE IF NOT EXISTS perfiles (
+     cuenta_id INTEGER PRIMARY KEY REFERENCES cuentas(id) ON DELETE CASCADE,
+     foto TEXT,
+     color TEXT
+   );`,
 ];
 
 export interface Cuenta {
@@ -64,6 +70,8 @@ export function baseCuentas(): Promise<SQLiteDatabase> {
       const v = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
       for (let i = v; i < MIGRACIONES_CUENTAS.length; i++) {
         await db.withTransactionAsync(async () => {
+          const ya = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
+          if (ya > i) return;
           await db.execAsync(MIGRACIONES_CUENTAS[i]);
           await db.execAsync(`PRAGMA user_version = ${i + 1}`);
         });
@@ -205,6 +213,35 @@ export async function recuperarConCodigo(usuario: string, codigo: string, nueva:
   const sal = nuevaSal();
   await db.runAsync('UPDATE cuentas SET sal = ?, hash = ? WHERE id = ?', sal, await derivarHash(sal, nueva, sha256), f.id);
   return 'ok';
+}
+
+export interface Perfil {
+  /** data:image/jpeg;base64,… o null. */
+  foto: string | null;
+  /** Color del avatar cuando no hay foto (hex). */
+  color: string | null;
+}
+
+export async function leerPerfil(cuentaId: number): Promise<Perfil> {
+  const db = await baseCuentas();
+  const f = await db.getFirstAsync<Perfil>('SELECT foto, color FROM perfiles WHERE cuenta_id = ?', cuentaId);
+  return { foto: f?.foto ?? null, color: f?.color ?? null };
+}
+
+export async function guardarPerfil(cuentaId: number, p: Perfil): Promise<void> {
+  const db = await baseCuentas();
+  await db.runAsync(
+    'INSERT INTO perfiles (cuenta_id, foto, color) VALUES (?, ?, ?) ON CONFLICT(cuenta_id) DO UPDATE SET foto = excluded.foto, color = excluded.color',
+    cuentaId, p.foto, p.color,
+  );
+}
+
+/** Cambia el nombre visible de la cuenta (el usuario para entrar no cambia). */
+export async function cambiarNombre(cuentaId: number, nombre: string): Promise<void> {
+  const limpio = nombre.trim();
+  if (limpio.length < 2) throw new Error('Escribe tu nombre (al menos 2 letras)');
+  const db = await baseCuentas();
+  await db.runAsync('UPDATE cuentas SET nombre = ? WHERE id = ?', limpio, cuentaId);
 }
 
 /** Datos de sesión de una cuenta (para el encargado, el titular es su dueño). */
