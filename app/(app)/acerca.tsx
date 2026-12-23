@@ -34,7 +34,7 @@ export default function Acerca() {
     <Pantalla encabezado={<EncabezadoApp titulo="Acerca de" subtitulo="Versión, términos y privacidad" onAtras={() => volver(router)} />}>
       <Aparece>
         <Hoja acento relleno={espacios.xl} style={{ alignItems: 'center', gap: 4 }}>
-          <Image source={marca.icono} className="h-[84px] w-[84px] rounded-[22px]" accessibilityIgnoresInvertColors />
+          <Image source={marca.icono} style={{ width: 84, height: 84, borderRadius: 22 }} accessibilityIgnoresInvertColors />
           <Text className="mt-2 text-2xl font-black text-tinta">AlquiLibre</Text>
           <Text className="text-center text-[13.5px] leading-[19px] text-gris">Que sepas quién pagó, quién está atrasado y cuándo vence cada contrato.</Text>
           <View className="mt-3 self-stretch">

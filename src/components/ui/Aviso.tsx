@@ -26,7 +26,7 @@ export function Aviso({ icono = 'information-circle-outline', titulo, mensaje, a
     <>
       <View className="items-center" accessible accessibilityLabel={titulo ? `${titulo}. ${mensaje}` : mensaje}>
         {imagen ? (
-          <Image source={imagen} className="h-40 w-40" resizeMode="contain" accessibilityIgnoresInvertColors />
+          <Image source={imagen} style={{ width: 160, height: 160 }} resizeMode="contain" accessibilityIgnoresInvertColors />
         ) : (
           <IconoMarca icono={icono} tamano={64} />
         )}
