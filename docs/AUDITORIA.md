@@ -153,7 +153,7 @@ capturas se tomaron en el navegador a 412×915 y 820×1180.
 | §7 pago adelantado: un pago por período | hecho | Registrar pago permite elegir el período |
 | §7 cambio de alquiler a mitad de contrato aplica al próximo período | hecho ahora | Migración 8, `alquiler.test.ts`, `alquiler-db.test.ts` (hallazgo 16) |
 | §8 offline total, privacidad | hecho | Sin red; respaldo sin contraseñas |
-| §8 rendimiento: abre en menos de 2 s, listas con cientos de registros | hecho (datos) | Índices, listas de a 40, `volumen-db.test.ts` (1.000 pagos en menos de 2 s, unos 100 ms en uso normal); medir en un teléfono de gama baja: imposible aquí |
+| §8 rendimiento: abre en menos de 2 s, listas con cientos de registros | hecho (datos) | Índices, listas de a 40, `volumen-db.test.ts` (1.000 pagos en menos de 2 s); medir en un teléfono de gama baja: imposible aquí |
 | §8 interfaz NativeWind con tokens; modo oscuro | hecho ahora | `tailwind.config.js` con variables, `global.css`, `dark:` |
 | §8 español en tú, Bs, día/mes/año | hecho ahora (§12 «Ingresa») | `src/lib/format.ts`, `validacion.ts` |
 | §8 usabilidad y accesibilidad (texto que respeta el sistema) | hecho ahora | Botones de 44 px o más, etiquetas; escala propia que se suma a la del sistema |
