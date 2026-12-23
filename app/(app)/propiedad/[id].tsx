@@ -19,6 +19,7 @@ import {
   TituloSeccion,
   useDialogos,
 } from '../../../src/components/ui';
+import { BotonFavorito } from '../../../src/components/BotonFavorito';
 import { darDeBaja, listarPorPropiedad } from '../../../src/db/inquilinos';
 import { listarPagosPorPropiedad, type PagoConInquilino } from '../../../src/db/pagos';
 import { obtenerPropiedad } from '../../../src/db/propiedades';
@@ -79,7 +80,12 @@ export default function DetallePropiedad() {
       subtitulo={propiedad ? `${tipo.texto}${propiedad.direccion ? ` · ${propiedad.direccion}` : ''}` : undefined}
       onAtras={() => volver(router)}
       acciones={
-        gestiona && propiedad ? <BotonRedondo icono="create-outline" etiqueta="Editar propiedad" onPress={() => router.push({ pathname: '/propiedad-form', params: { id: propiedad.id } })} /> : null
+        propiedad ? (
+          <>
+            <BotonFavorito tipo="propiedad" id={propiedad.id} nombre={propiedad.nombre} />
+            {gestiona ? <BotonRedondo icono="create-outline" etiqueta="Editar propiedad" onPress={() => router.push({ pathname: '/propiedad-form', params: { id: propiedad.id } })} /> : null}
+          </>
+        ) : null
       }
     />
   );

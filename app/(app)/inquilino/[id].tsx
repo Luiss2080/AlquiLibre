@@ -21,6 +21,7 @@ import {
   TituloSeccion,
   useDialogos,
 } from '../../../src/components/ui';
+import { BotonFavorito } from '../../../src/components/BotonFavorito';
 import { leerPlantilla } from '../../../src/db/ajustes';
 import { darDeBaja, eliminarInquilino, obtenerInquilino } from '../../../src/db/inquilinos';
 import { listarCobros, listarPagosPorInquilino, type Cobro } from '../../../src/db/pagos';
@@ -102,7 +103,14 @@ export default function DetalleInquilino() {
       titulo={inq?.nombre ?? 'Inquilino'}
       subtitulo={propiedad ? propiedad.nombre : undefined}
       onAtras={() => volver(router)}
-      acciones={gestiona && inq ? <BotonRedondo icono="create-outline" etiqueta="Editar inquilino" onPress={() => router.push({ pathname: '/inquilino-form', params: { id: inq.id } })} /> : null}
+      acciones={
+        inq ? (
+          <>
+            <BotonFavorito tipo="inquilino" id={inq.id} nombre={inq.nombre} />
+            {gestiona ? <BotonRedondo icono="create-outline" etiqueta="Editar inquilino" onPress={() => router.push({ pathname: '/inquilino-form', params: { id: inq.id } })} /> : null}
+          </>
+        ) : null
+      }
     />
   );
 
