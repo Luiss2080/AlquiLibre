@@ -3,6 +3,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { borrar, leer } from '../lib/almacen';
 import { aHex, codigoDesdeBytes, derivarHash, normalizarCodigo } from '../lib/cuenta';
+import { hoyISO } from '../lib/format';
 import type { Rol } from '../lib/roles';
 import type { Sesion } from '../lib/sesion';
 import { BASE_DEMO_CON_DATOS } from './demo';
@@ -49,7 +50,8 @@ interface FilaCuenta extends Cuenta {
 
 const sha256 = (texto: string) => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, texto);
 const nuevaSal = () => aHex(Crypto.getRandomBytes(16));
-const hoy = () => new Date().toISOString().slice(0, 10);
+// Fecha local (no UTC): en Bolivia la noche ya es «mañana» en UTC.
+const hoy = () => hoyISO();
 
 let abierta: Promise<SQLiteDatabase> | null = null;
 
