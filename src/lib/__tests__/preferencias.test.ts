@@ -14,6 +14,15 @@ describe('leerPreferencias', () => {
       reducirMovimiento: false,
       ocultarMontos: true,
       bienvenidaVista: false,
+      tema: 'sistema',
+      escalaTexto: 1,
     });
+  });
+  it('lee el tema y el tamaño de texto válidos', () => {
+    expect(leerPreferencias('{"tema":"oscuro","escalaTexto":1.3}')).toMatchObject({ tema: 'oscuro', escalaTexto: 1.3 });
+    expect(leerPreferencias('{"tema":"claro","escalaTexto":1.15}')).toMatchObject({ tema: 'claro', escalaTexto: 1.15 });
+  });
+  it('descarta temas y tamaños desconocidos', () => {
+    expect(leerPreferencias('{"tema":"azul","escalaTexto":4}')).toMatchObject({ tema: 'sistema', escalaTexto: 1 });
   });
 });

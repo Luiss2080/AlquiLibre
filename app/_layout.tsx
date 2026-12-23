@@ -6,13 +6,16 @@ import { useEffect } from 'react';
 
 import { DialogosProvider } from '../src/components/ui';
 import { cargarPreferencias } from '../src/lib/preferencias';
-import { colores } from '../src/ui/tokens';
+import { AplicarTema } from '../src/ui/AplicarTema';
+import { useColores } from '../src/ui/tema';
 
 export default function RootLayout() {
+  const colores = useColores();
   useEffect(() => {
     cargarPreferencias().catch(() => undefined);
   }, []);
   return (
+    <AplicarTema>
     <DialogosProvider>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}>
@@ -23,5 +26,6 @@ export default function RootLayout() {
         <Stack.Screen name="bienvenida" options={{ gestureEnabled: false, animation: 'fade' }} />
       </Stack>
     </DialogosProvider>
+    </AplicarTema>
   );
 }

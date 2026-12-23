@@ -2,14 +2,28 @@ import type { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Switch, Text, View } from 'react-native';
 
-import { Aparece, EncabezadoApp, Hoja, IconoMarca, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../../src/components/ui';
+import { Aparece, Chips, EncabezadoApp, Hoja, IconoMarca, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos, type OpcionChip } from '../../src/components/ui';
 import { volver } from '../../src/lib/navegacion';
-import { cambiarPreferencia, usePreferencias, type Preferencias } from '../../src/lib/preferencias';
+import { cambiarPreferencia, usePreferencias, type EscalaTexto, type Tema } from '../../src/lib/preferencias';
 import { olvidarPerfil } from '../../src/lib/perfil';
 import { cerrarSesion, recordarCuenta } from '../../src/lib/sesion';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
 
-type Clave = Exclude<keyof Preferencias, 'bienvenidaVista'>;
+type Clave = 'ocultarMontos' | 'reducirMovimiento';
+
+const OPCIONES_TEMA: OpcionChip<Tema>[] = [
+  { valor: 'sistema', texto: 'Sistema', icono: 'phone-portrait-outline' },
+  { valor: 'claro', texto: 'Claro', icono: 'sunny-outline' },
+  { valor: 'oscuro', texto: 'Oscuro', icono: 'moon-outline' },
+];
+const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'el del sistema', claro: 'claro', oscuro: 'oscuro' };
+
+const OPCIONES_TEXTO: OpcionChip<string>[] = [
+  { valor: '1', texto: 'Normal' },
+  { valor: '1.15', texto: 'Grande' },
+  { valor: '1.3', texto: 'Muy grande' },
+];
 
 const INTERRUPTORES: { clave: Clave; icono: keyof typeof Ionicons.glyphMap; titulo: string; detalle: string }[] = [
   { clave: 'ocultarMontos', icono: 'eye-off', titulo: 'Ocultar montos en el inicio', detalle: 'Muestra «Bs •••» hasta que toques el ojo. Útil si usas la app en público.' },
@@ -17,6 +31,7 @@ const INTERRUPTORES: { clave: Clave; icono: keyof typeof Ionicons.glyphMap; titu
 ];
 
 export default function PreferenciasPantalla() {
+  const colores = useColores();
   const router = useRouter();
   const dialogos = useDialogos();
   const p = usePreferencias();
@@ -37,9 +52,52 @@ export default function PreferenciasPantalla() {
   return (
     <Pantalla encabezado={<EncabezadoApp titulo="Preferencias" subtitulo="Cómo se ve y se comporta la app" onAtras={() => volver(router)} />}>
       <Aparece>
-        <TituloSeccion titulo="Pantalla" icono="color-palette" />
+        <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
+          <View className="gap-3">
+            <View className="flex-row items-center gap-3">
+              <IconoMarca icono={p.tema === 'oscuro' ? 'moon' : p.tema === 'claro' ? 'sunny' : 'contrast'} tamano={44} />
+              <View className="flex-1">
+                <Text className="text-15 font-extrabold text-tinta">Tema</Text>
+                <Text className="mt-0.5 text-13 leading-18 text-gris">«Sistema» sigue el modo claro u oscuro del teléfono.</Text>
+              </View>
+            </View>
+            <Chips<Tema>
+              etiqueta="Tema"
+              valor={p.tema}
+              opciones={OPCIONES_TEMA}
+              onCambiar={(t) => {
+                cambiarPreferencia('tema', t);
+                dialogos.toast({ mensaje: `Tema ${NOMBRE_TEMA[t]}`, tipo: 'info' });
+              }}
+            />
+          </View>
+          <View className="h-px bg-linea" />
+          <View className="gap-3">
+            <View className="flex-row items-center gap-3">
+              <IconoMarca icono="text" tamano={44} />
+              <View className="flex-1">
+                <Text className="text-15 font-extrabold text-tinta">Tamaño de texto</Text>
+                <Text className="mt-0.5 text-13 leading-18 text-gris">Se aplica a toda la app y se suma al ajuste del teléfono.</Text>
+              </View>
+            </View>
+            <Chips<string>
+              etiqueta="Tamaño de texto"
+              valor={String(p.escalaTexto)}
+              opciones={OPCIONES_TEXTO}
+              onCambiar={(v) => cambiarPreferencia('escalaTexto', Number(v) as EscalaTexto)}
+            />
+            <View className="rounded-boton bg-fondo p-3">
+              <Text className="text-15 font-bold text-tinta">Así se ve un texto</Text>
+              <Text className="text-13 leading-18 text-gris">Depto 3B · Rosa pagó Bs 2.800 el 05/12/2026</Text>
+            </View>
+          </View>
+        </Hoja>
       </Aparece>
-      <Aparece indice={1}>
+
+      <Aparece indice={2}>
+        <TituloSeccion titulo="Pantalla" icono="phone-portrait" />
+      </Aparece>
+      <Aparece indice={2}>
         <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
           {INTERRUPTORES.map((it, i) => (
             <View key={it.clave}>
@@ -47,8 +105,8 @@ export default function PreferenciasPantalla() {
               <View className="flex-row items-center gap-3">
                 <IconoMarca icono={it.icono} tamano={44} />
                 <View className="flex-1">
-                  <Text className="text-[15px] font-extrabold text-tinta">{it.titulo}</Text>
-                  <Text className="mt-0.5 text-[13px] leading-[18px] text-gris">{it.detalle}</Text>
+                  <Text className="text-15 font-extrabold text-tinta">{it.titulo}</Text>
+                  <Text className="mt-0.5 text-13 leading-18 text-gris">{it.detalle}</Text>
                 </View>
                 <Switch
                   value={p[it.clave]}

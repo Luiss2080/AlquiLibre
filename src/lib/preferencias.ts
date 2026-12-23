@@ -10,9 +10,26 @@ export interface Preferencias {
   ocultarMontos: boolean;
   /** Ya vio la bienvenida de 3 pasos. */
   bienvenidaVista: boolean;
+  /** Apariencia: la del sistema, siempre clara o siempre oscura. */
+  tema: Tema;
+  /** Multiplicador del tamaño de todos los textos. */
+  escalaTexto: EscalaTexto;
 }
 
-export const PREFERENCIAS_INICIALES: Preferencias = { reducirMovimiento: false, ocultarMontos: false, bienvenidaVista: false };
+export type Tema = 'sistema' | 'claro' | 'oscuro';
+export const TEMAS: readonly Tema[] = ['sistema', 'claro', 'oscuro'];
+
+/** Tamaños de texto ofrecidos: normal, grande y muy grande. */
+export const ESCALAS_TEXTO = [1, 1.15, 1.3] as const;
+export type EscalaTexto = (typeof ESCALAS_TEXTO)[number];
+
+export const PREFERENCIAS_INICIALES: Preferencias = {
+  reducirMovimiento: false,
+  ocultarMontos: false,
+  bienvenidaVista: false,
+  tema: 'sistema',
+  escalaTexto: 1,
+};
 
 const CLAVE = 'alquilibre_preferencias';
 
@@ -29,6 +46,8 @@ export function leerPreferencias(crudo: string | null): Preferencias {
       reducirMovimiento: p.reducirMovimiento === true,
       ocultarMontos: p.ocultarMontos === true,
       bienvenidaVista: p.bienvenidaVista === true,
+      tema: TEMAS.includes(p.tema as Tema) ? (p.tema as Tema) : 'sistema',
+      escalaTexto: ESCALAS_TEXTO.includes(p.escalaTexto as EscalaTexto) ? (p.escalaTexto as EscalaTexto) : 1,
     };
   } catch {
     return PREFERENCIAS_INICIALES;
