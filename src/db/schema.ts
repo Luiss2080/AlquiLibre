@@ -1,3 +1,13 @@
+/** RP-03: un acta firmada no se modifica (se quitan y se vuelven a crear solo al restaurar un respaldo). */
+export const TRIGGERS_ACTAS = `CREATE TRIGGER IF NOT EXISTS acta_firmada_no_cambia BEFORE UPDATE ON actas WHEN OLD.firmada IS NOT NULL
+BEGIN SELECT RAISE(ABORT, 'Un acta firmada no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS acta_firmada_sin_fotos_nuevas BEFORE INSERT ON acta_fotos
+WHEN (SELECT firmada FROM actas WHERE id = NEW.acta_id) IS NOT NULL
+BEGIN SELECT RAISE(ABORT, 'Un acta firmada no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS acta_firmada_sin_borrar_fotos BEFORE DELETE ON acta_fotos
+WHEN (SELECT firmada FROM actas WHERE id = OLD.acta_id) IS NOT NULL
+BEGIN SELECT RAISE(ABORT, 'Un acta firmada no se modifica'); END;`;
+
 // Cada elemento es una migración. Para cambiar el esquema, AGREGA uno nuevo al final;
 // nunca edites uno ya publicado.
 export const MIGRACIONES: string[] = [
@@ -41,6 +51,28 @@ CREATE TABLE IF NOT EXISTS reclamos (
   autor TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_reclamos_estado ON reclamos(estado);`,
+  // 7 (propuesta v2, RP-02 y RP-03): qué pasó con la garantía al dar de baja y actas de entrega
+  // y devolución con fotos por ambiente. Un acta firmada no se modifica (lo impiden los triggers).
+  `ALTER TABLE inquilinos ADD COLUMN garantia_devuelta REAL;
+ALTER TABLE inquilinos ADD COLUMN garantia_nota TEXT;
+CREATE TABLE IF NOT EXISTS actas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  inquilino_id INTEGER NOT NULL REFERENCES inquilinos(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL CHECK (tipo IN ('entrega', 'devolucion')),
+  fecha TEXT NOT NULL,
+  nota TEXT,
+  firmada TEXT,
+  UNIQUE (inquilino_id, tipo)
+);
+CREATE TABLE IF NOT EXISTS acta_fotos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  acta_id INTEGER NOT NULL REFERENCES actas(id) ON DELETE CASCADE,
+  ambiente TEXT NOT NULL,
+  uri TEXT NOT NULL,
+  creado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_acta_fotos_acta ON acta_fotos(acta_id);
+${TRIGGERS_ACTAS}`,
 ];
 
 export const TABLAS = ['propiedades', 'inquilinos', 'pagos'] as const;

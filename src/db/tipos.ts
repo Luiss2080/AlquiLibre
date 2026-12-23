@@ -18,8 +18,12 @@ export interface Inquilino {
   garantia: number;
   fin_contrato: string | null;
   fecha_baja: string | null;
+  /** Al dar de baja: cuánto de la garantía se devolvió (null = sin registrar). */
+  garantia_devuelta?: number | null;
+  /** Al dar de baja: motivo si se retuvo algo. */
+  garantia_nota?: string | null;
 }
-export type NuevoInquilino = Omit<Inquilino, 'id' | 'fecha_baja'>;
+export type NuevoInquilino = Omit<Inquilino, 'id' | 'fecha_baja' | 'garantia_devuelta' | 'garantia_nota'>;
 
 export interface Pago {
   id: number;
