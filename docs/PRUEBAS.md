@@ -31,14 +31,14 @@ Crear un archivo `src/lib/<tema>.test.ts` por tema. Una prueba por regla como m�
 
 ## 3. Casos manuales por historia
 
-Formato: ejecutar en el teléfono, marcar ✔ o ✘ y anotar la fecha. Si falla, abrir un issue con el ID del caso.
+Formato: ejecutar en el teléfono, marcar «Aprobado» o «Falla» y anotar la fecha. Si falla, abrir un issue con el ID del caso.
 
 ### HU-01 — Registrar propiedades (fase 2)
 
 | ID | Dado | Cuando | Entonces | Resultado |
 |---|---|---|---|---|
-| CP-01-1 | no tengo propiedades | abro la app | veo el estado vacío con «Agregar propiedad» | ☐ |
-| CP-01-2 | el formulario de propiedad | ingreso un alquiler negativo | no guarda y avisa el error | ☐ |
+| CP-01-1 | no tengo propiedades | abro la app | veo el estado vacío con «Agregar propiedad» | Pendiente |
+| CP-01-2 | el formulario de propiedad | ingreso un alquiler negativo | no guarda y avisa el error | Pendiente |
 
 Casos transversales: **CP-01-T1** modo avión · **CP-01-T2** cerrar y reabrir la app (persistencia) · **CP-01-T3** texto del sistema en tamaño grande.
 
@@ -46,8 +46,8 @@ Casos transversales: **CP-01-T1** modo avión · **CP-01-T2** cerrar y reabrir l
 
 | ID | Dado | Cuando | Entonces | Resultado |
 |---|---|---|---|---|
-| CP-02-1 | una propiedad libre | asigno un inquilino | queda ocupada y aparece en la lista con su día de cobro | ☐ |
-| CP-02-2 | una propiedad ocupada | intento asignar otro inquilino | la app pide dar de baja al actual primero | ☐ |
+| CP-02-1 | una propiedad libre | asigno un inquilino | queda ocupada y aparece en la lista con su día de cobro | Pendiente |
+| CP-02-2 | una propiedad ocupada | intento asignar otro inquilino | la app pide dar de baja al actual primero | Pendiente |
 
 Casos transversales: **CP-02-T1** modo avión · **CP-02-T2** cerrar y reabrir la app (persistencia) · **CP-02-T3** texto del sistema en tamaño grande.
 
@@ -55,8 +55,8 @@ Casos transversales: **CP-02-T1** modo avión · **CP-02-T2** cerrar y reabrir l
 
 | ID | Dado | Cuando | Entonces | Resultado |
 |---|---|---|---|---|
-| CP-03-1 | un inquilino con día de cobro 5 | es día 8 y no hay pago del mes | aparece en «Morosos» con los días de atraso | ☐ |
-| CP-03-2 | pago parcial de 300 de 500 Bs | lo registro | el período queda con saldo 200 Bs pendiente | ☐ |
+| CP-03-1 | un inquilino con día de cobro 5 | es día 8 y no hay pago del mes | aparece en «Morosos» con los días de atraso | Pendiente |
+| CP-03-2 | pago parcial de 300 de 500 Bs | lo registro | el período queda con saldo 200 Bs pendiente | Pendiente |
 
 Casos transversales: **CP-03-T1** modo avión · **CP-03-T2** cerrar y reabrir la app (persistencia) · **CP-03-T3** texto del sistema en tamaño grande.
 
@@ -64,8 +64,8 @@ Casos transversales: **CP-03-T1** modo avión · **CP-03-T2** cerrar y reabrir l
 
 | ID | Dado | Cuando | Entonces | Resultado |
 |---|---|---|---|---|
-| CP-04-1 | un pago registrado | toco «Recibo» | se genera un PDF con número correlativo, fecha, inquilino, propiedad, período y monto | ☐ |
-| CP-04-2 | dos recibos del mismo día | los emito | tienen números distintos y consecutivos | ☐ |
+| CP-04-1 | un pago registrado | toco «Recibo» | se genera un PDF con número correlativo, fecha, inquilino, propiedad, período y monto | Pendiente |
+| CP-04-2 | dos recibos del mismo día | los emito | tienen números distintos y consecutivos | Pendiente |
 
 Casos transversales: **CP-04-T1** modo avión · **CP-04-T2** cerrar y reabrir la app (persistencia) · **CP-04-T3** texto del sistema en tamaño grande.
 
@@ -73,8 +73,8 @@ Casos transversales: **CP-04-T1** modo avión · **CP-04-T2** cerrar y reabrir l
 
 | ID | Dado | Cuando | Entonces | Resultado |
 |---|---|---|---|---|
-| CP-05-1 | un contrato que vence en 30 días | llega la fecha del aviso | recibo una notificación local con inquilino y fecha | ☐ |
-| CP-05-2 | permiso de notificaciones denegado | abro Ajustes | veo cómo activarlo y la app sigue funcionando | ☐ |
+| CP-05-1 | un contrato que vence en 30 días | llega la fecha del aviso | recibo una notificación local con inquilino y fecha | Pendiente |
+| CP-05-2 | permiso de notificaciones denegado | abro Ajustes | veo cómo activarlo y la app sigue funcionando | Pendiente |
 
 Casos transversales: **CP-05-T1** modo avión · **CP-05-T2** cerrar y reabrir la app (persistencia) · **CP-05-T3** texto del sistema en tamaño grande.
 
@@ -82,7 +82,7 @@ Casos transversales: **CP-05-T1** modo avión · **CP-05-T2** cerrar y reabrir l
 
 | ID | Dado | Cuando | Entonces | Resultado |
 |---|---|---|---|---|
-| CP-06-1 | pagos de tres meses | abro Resumen | veo cobrado, pendiente y morosos por mes | ☐ |
+| CP-06-1 | pagos de tres meses | abro Resumen | veo cobrado, pendiente y morosos por mes | Pendiente |
 
 Casos transversales: **CP-06-T1** modo avión · **CP-06-T2** cerrar y reabrir la app (persistencia) · **CP-06-T3** texto del sistema en tamaño grande.
 
@@ -90,10 +90,10 @@ Casos transversales: **CP-06-T1** modo avión · **CP-06-T2** cerrar y reabrir l
 
 | ID | Caso | Resultado esperado | Resultado |
 |---|---|---|---|
-| CB-01 | Contrato sin fecha de fin (indefinido): no genera aviso de vencimiento. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | ☐ |
-| CB-02 | Día de cobro 31 en meses cortos: se usa el último día del mes. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | ☐ |
-| CB-03 | Pago adelantado de varios meses: se registra un pago por período. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | ☐ |
-| CB-04 | Cambio de alquiler a mitad de contrato: aplica al próximo período. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | ☐ |
+| CB-01 | Contrato sin fecha de fin (indefinido): no genera aviso de vencimiento. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | Pendiente |
+| CB-02 | Día de cobro 31 en meses cortos: se usa el último día del mes. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | Pendiente |
+| CB-03 | Pago adelantado de varios meses: se registra un pago por período. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | Pendiente |
+| CB-04 | Cambio de alquiler a mitad de contrato: aplica al próximo período. | La app no se rompe; el mensaje o comportamiento es claro y no se pierden datos | Pendiente |
 
 ## 5. Pruebas de datos y migraciones
 
