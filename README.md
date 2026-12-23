@@ -6,13 +6,13 @@
 
 **Administración de alquileres: inquilinos, cobro mensual, recibos en PDF y avisos de vencimiento.** Pensado para dueños de cuartos, departamentos y locales, offline.
 
-[🚀 Características](#-características) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
+[Características](#características) · [Stack](#stack) · [Estructura](#estructura) · [Configuración](#configuración) · [Pruebas](#pruebas) · [Contribuir](#contribuir) · [Licencia](#licencia)
 
 </div>
 
 ---
 
-## 🚀 Características
+## Características
 
 - Propiedades con monto mensual y garantía.
 - Inquilinos con día de cobro y fecha de ingreso.
@@ -24,13 +24,13 @@
 
 > Sin servidores, sin suscripciones y sin servicios de pago: todos los datos viven en el dispositivo (SQLite).
 
-## 🖼️ Diseño
+## Diseño
 
 Maquetas de referencia (no son capturas reales): [Login](docs/assets/mockups/login.png) · [Inicio](docs/assets/mockups/inicio.png). Prompts en [PROMPTS-IMAGENES.md](docs/PROMPTS-IMAGENES.md).
 
 Para probar en el navegador (react-native-web, la app es la misma de Android/iOS): `npx expo start --web --port 8085`. Cuentas de prueba en [CREDENCIALES.md](docs/CREDENCIALES.md).
 
-## 🧰 Stack
+## Stack
 
 | Capa | Tecnología |
 |---|---|
@@ -50,7 +50,7 @@ Para probar en el navegador (react-native-web, la app es la misma de Android/iOS
 
 El detalle de cada tabla y la política de migraciones están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
-## 🗺️ Roadmap
+## Roadmap
 
 1. Estructura base y navegación
 2. Propiedades e inquilinos
@@ -60,7 +60,7 @@ El detalle de cada tabla y la política de migraciones están en [docs/ARQUITECT
 
 > Detalle fase por fase: [docs/ROADMAP.md](docs/ROADMAP.md) · [docs/SPEC.md](docs/SPEC.md) · [docs/PLANNING.md](docs/PLANNING.md) · [docs/DATOS.md](docs/DATOS.md) · [docs/PANTALLAS.md](docs/PANTALLAS.md) · [docs/PRUEBAS.md](docs/PRUEBAS.md) · [docs/BACKLOG.md](docs/BACKLOG.md)
 
-## 📂 Estructura
+## Estructura
 
 ```
 AlquiLibre/
@@ -73,7 +73,7 @@ AlquiLibre/
 └── .github/        # Plantillas, CI y Dependabot
 ```
 
-## 🔧 Configuración
+## Configuración
 
 **Requisitos:** Node.js 20+ y la app Expo Go (o un emulador).
 
@@ -88,7 +88,7 @@ Escanea el QR con Expo Go para abrir la app en tu teléfono. La base local se cr
 
 El repositorio está en fase inicial: la estructura, la base de datos y la documentación están listas y la app se construye siguiendo el roadmap.
 
-## 🧪 Pruebas
+## Pruebas
 
 ```bash
 npm test
@@ -96,11 +96,11 @@ npm run lint
 npx tsc --noEmit
 ```
 
-## 🤝 Contribuir
+## Contribuir
 
 Lee la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Para reportar vulnerabilidades consultá la [política de seguridad](SECURITY.md); para dudas, [SUPPORT.md](SUPPORT.md).
 
-## 📄 Licencia
+## Licencia
 
 Distribuido bajo licencia MIT. Consultá [LICENSE](LICENSE).
 
