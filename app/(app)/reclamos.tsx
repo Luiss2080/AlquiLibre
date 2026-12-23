@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -145,7 +145,7 @@ export default function Reclamos() {
             const sig = siguienteEstado(r.estado);
             return (
               <Aparece key={r.id} indice={i + 1}>
-                <View style={estilos.sombra}>
+                <View className="rounded-boton bg-white shadow-fila">
                   <FilaDeslizable
                     acciones={[
                       { texto: r.estado === 'resuelto' ? 'Reabrir' : ESTADOS_RECLAMO[sig].texto, icono: ESTADOS_RECLAMO[sig].icono, color: colores.acento, alPresionar: () => avanzar(r) },
@@ -156,20 +156,20 @@ export default function Reclamos() {
                       onPress={() => router.push({ pathname: '/reclamo/[id]', params: { id: r.id } })}
                       onLongPress={() => opciones(r)}
                       accessibilityLabel={`${r.asunto}. ${est.texto}. Prioridad ${PRIORIDADES[r.prioridad].texto}`}
-                      style={estilos.tarjeta}
+                      style={{ padding: espacios.l, backgroundColor: colores.blanco }}
                     >
-                      <View style={estilos.fila}>
-                        <View style={estilos.icono}>
+                      <View className="flex-row items-start gap-3">
+                        <View className="h-11 w-11 items-center justify-center rounded-icono bg-azul-claro">
                           <Ionicons name={cat.icono} size={22} color={colores.secundario} />
                         </View>
-                        <View style={{ flex: 1, gap: 4 }}>
-                          <Text style={estilos.asunto} numberOfLines={2}>
+                        <View className="flex-1 gap-1">
+                          <Text className="text-[15.5px] font-extrabold text-tinta" numberOfLines={2}>
                             {r.asunto}
                           </Text>
-                          <Text style={estilos.detalle} numberOfLines={1}>
+                          <Text className="text-[13px] text-gris" numberOfLines={1}>
                             {[r.propiedad, r.inquilino].filter(Boolean).join(' · ') || cat.texto} · {fechaCorta(r.creado.slice(0, 10))}
                           </Text>
-                          <View style={estilos.chips}>
+                          <View className="mt-0.5 flex-row flex-wrap gap-1.5">
                             <Chip texto={est.texto} tono={est.tono} icono={est.icono} />
                             <Chip texto={`Prioridad ${PRIORIDADES[r.prioridad].texto.toLowerCase()}`} tono={PRIORIDADES[r.prioridad].tono} />
                           </View>
@@ -192,13 +192,3 @@ export default function Reclamos() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  sombra: { borderRadius: 18, backgroundColor: colores.blanco, shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  tarjeta: { padding: espacios.l, backgroundColor: colores.blanco },
-  fila: { flexDirection: 'row', alignItems: 'flex-start', gap: espacios.m },
-  icono: { width: 44, height: 44, borderRadius: 14, backgroundColor: colores.azulClaro, alignItems: 'center', justifyContent: 'center' },
-  asunto: { fontSize: 15.5, fontWeight: '800', color: colores.tinta },
-  detalle: { fontSize: 13, color: colores.gris },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
-});
