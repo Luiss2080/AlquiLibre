@@ -192,25 +192,28 @@ export default function Inicio() {
     >
       <Aparece>
         <Hoja acento relleno={espacios.xl} style={{ gap: espacios.m }}>
-          <View style={estilos.filaMarca}>
+          <View className="flex-row items-center gap-3">
             <Image source={marca.icono} style={estilos.logo} accessibilityIgnoresInvertColors />
             <View style={{ flex: 1 }}>
-              <Text style={estilos.app}>AlquiLibre</Text>
-              <Text style={estilos.gris}>Cobrado en {nombreMes(ahora)}</Text>
+              <Text className="text-[22px] font-black text-tinta">AlquiLibre</Text>
+              <Text className="text-[13.5px] text-gris">Cobrado en {nombreMes(ahora)}</Text>
             </View>
           </View>
           <View className="min-h-14 flex-row items-center justify-between gap-3">
             {resumen === null ? (
               <Esqueleto ancho="60%" alto={44} radio={12} />
             ) : ocultarMontos ? (
-              <Text style={estilos.monto} accessibilityLabel="Monto oculto">
+              <Text
+                className="text-[44px] font-black text-tinta tracking-[-1px]"
+                accessibilityLabel="Monto oculto"
+              >
                 Bs •••
               </Text>
             ) : (
               <Contador
                 valor={cobrado}
                 formato={formatearMontoCorto}
-                style={estilos.monto}
+                className="text-[44px] font-black text-tinta tracking-[-1px]"
                 accessibilityLabel={`Cobrado: ${formatearMontoCorto(cobrado)} de ${formatearMontoCorto(esperado)}`}
               />
             )}
@@ -229,27 +232,29 @@ export default function Inicio() {
             </Pressable>
           </View>
           <BarraAvance avance={avance} />
-          <Text style={estilos.gris}>
+          <Text className="text-[13.5px] text-gris">
             {avance}% de {monto(esperado)} esperados este mes
           </Text>
-          <View style={estilos.pildoras}>
-            <View style={estilos.pildora}>
+          <View className="flex-row gap-2 mt-1">
+            <View className="flex-1 flex-row items-center gap-2.5 bg-fondo rounded-pildora py-2.5 px-3.5">
               <Ionicons name="time-outline" size={22} color={colores.aviso} />
               <View>
-                <Text style={estilos.pildoraEtiqueta}>Pendiente</Text>
-                <Text style={estilos.pildoraValor}>{monto(resumen?.pendiente ?? 0)}</Text>
+                <Text className="text-[12.5px] text-gris">Pendiente</Text>
+                <Text className="text-[15px] font-extrabold text-tinta">
+                  {monto(resumen?.pendiente ?? 0)}
+                </Text>
               </View>
             </View>
             <Pressable
               onPress={() => router.push('/morosos')}
               accessibilityRole="button"
               accessibilityLabel={`Ver morosos: ${morosos}`}
-              style={estilos.pildora}
+              className="flex-1 flex-row items-center gap-2.5 bg-fondo rounded-pildora py-2.5 px-3.5"
             >
               <Ionicons name="warning-outline" size={22} color={colores.peligro} />
               <View>
-                <Text style={estilos.pildoraEtiqueta}>Morosos</Text>
-                <Text style={estilos.pildoraValor}>{morosos} ›</Text>
+                <Text className="text-[12.5px] text-gris">Morosos</Text>
+                <Text className="text-[15px] font-extrabold text-tinta">{morosos} ›</Text>
               </View>
             </Pressable>
           </View>
@@ -343,7 +348,7 @@ export default function Inicio() {
           </Aparece>
           <Aparece indice={3}>
             <Hoja acento relleno={espacios.l}>
-              <View style={estilos.grilla}>
+              <View className="flex-row flex-wrap">
                 {(
                   [
                     ['receipt', stats.pagosDelMes, 'pagos este mes', 'acento'],
@@ -352,11 +357,14 @@ export default function Inicio() {
                     ['alert-circle', morosos, 'morosos', 'acento'],
                   ] as const
                 ).map(([icono, valor, etiqueta, variante], i) => (
-                  <View key={etiqueta} style={[estilos.dato, i < 2 && estilos.datoArriba]}>
+                  <View
+                    key={etiqueta}
+                    className={`w-[50%] flex-row items-center gap-3 py-3 ${i < 2 ? 'border-b border-b-linea' : ''}`}
+                  >
                     <IconoMarca icono={icono} tamano={46} variante={variante} />
                     <View>
-                      <Contador valor={valor} style={estilos.datoValor} />
-                      <Text style={estilos.gris}>{etiqueta}</Text>
+                      <Contador valor={valor} className="text-[22px] font-black text-tinta" />
+                      <Text className="text-[13.5px] text-gris">{etiqueta}</Text>
                     </View>
                   </View>
                 ))}
@@ -440,7 +448,11 @@ export default function Inicio() {
                           onPress={() =>
                             router.push({ pathname: '/recibo/[id]', params: { id: g.id } })
                           }
-                          derecha={<Text style={estilos.montoFila}>{monto(g.monto)}</Text>}
+                          derecha={
+                            <Text className="text-[15px] font-extrabold text-tinta">
+                              {monto(g.monto)}
+                            </Text>
+                          }
                         />
                       </View>
                     ))
@@ -456,34 +468,6 @@ export default function Inicio() {
 }
 
 const estilos = StyleSheet.create({
-  filaMarca: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
   logo: { width: 56, height: 56, borderRadius: 16 },
-  app: { fontSize: 22, fontWeight: '900', color: colores.tinta },
-  gris: { fontSize: 13.5, color: colores.gris },
-  monto: { fontSize: 44, fontWeight: '900', color: colores.tinta, letterSpacing: -1 },
-  pildoras: { flexDirection: 'row', gap: espacios.s, marginTop: espacios.xs },
-  pildora: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colores.fondo,
-    borderRadius: 999,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-  },
-  pildoraEtiqueta: { fontSize: 12.5, color: colores.gris },
-  pildoraValor: { fontSize: 15, fontWeight: '800', color: colores.tinta },
   accesos: { flexDirection: 'row', gap: espacios.m },
-  grilla: { flexDirection: 'row', flexWrap: 'wrap' },
-  dato: {
-    width: '50%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.m,
-    paddingVertical: espacios.m,
-  },
-  datoArriba: { borderBottomWidth: 1, borderBottomColor: colores.linea },
-  datoValor: { fontSize: 22, fontWeight: '900', color: colores.tinta },
-  montoFila: { fontSize: 15, fontWeight: '800', color: colores.tinta },
 });
