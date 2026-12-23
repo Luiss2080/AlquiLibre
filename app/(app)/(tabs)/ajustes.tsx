@@ -5,7 +5,7 @@ import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 
 import {
   Aparece,
-  Avatar,
+  AvatarCuenta,
   BotonContorno,
   BotonDegradado,
   Campo,
@@ -91,7 +91,7 @@ export default function Ajustes() {
       conBarraInferior
       encabezado={
         <EncabezadoApp
-          izquierda={<Avatar nombre={sesion?.nombre ?? '?'} tamano={52} claro />}
+          izquierda={<AvatarCuenta nombre={sesion?.nombre ?? '?'} tamano={52} claro />}
           antetitulo="Ajustes"
           titulo={sesion?.nombre ?? ''}
           subtitulo={sesion ? `@${sesion.usuario} · ${etiquetaRol(sesion.rol)}` : undefined}
@@ -100,6 +100,10 @@ export default function Ajustes() {
     >
       <Aparece>
         <Hoja relleno={espacios.m}>
+          <OpcionHoja icono="person-circle" texto="Mi perfil" detalle="Foto, color del avatar y nombre" onPress={() => router.push('/perfil')} />
+          <Separador />
+          <OpcionHoja icono="options" texto="Preferencias" detalle="Ocultar montos, animaciones y seguridad" onPress={() => router.push('/preferencias')} />
+          <Separador />
           <OpcionHoja icono="key" texto="Cambiar contraseña" detalle="Pide la actual por seguridad" onPress={() => router.push('/cambiar-clave')} />
           {gestionaEquipo ? (
             <>
@@ -161,20 +165,40 @@ export default function Ajustes() {
         </>
       ) : null}
 
-      {verResumen ? (
-        <Aparece indice={5}>
-          <Hoja relleno={espacios.m}>
-            <OpcionHoja icono="bar-chart" variante="acento" texto="Resumen mensual" detalle="Cobrado vs. esperado y exportar a CSV" onPress={() => router.push('/resumen-mensual')} />
-            <Separador />
-            <OpcionHoja icono="document-text" variante="acento" texto="Recibos" detalle="Todos los recibos emitidos" onPress={() => router.push('/recibos')} />
-          </Hoja>
-        </Aparece>
-      ) : null}
-
+      <Aparece indice={5}>
+        <TituloSeccion titulo="Herramientas" subtitulo="Todo lo de tus alquileres" icono="apps" />
+      </Aparece>
       <Aparece indice={6}>
-        <Hoja relleno={espacios.l} style={estilos.acerca}>
-          <Text style={estilos.acercaTitulo}>AlquiLibre 1.1</Text>
-          <Text style={estilos.nota}>Funciona sin internet. Tus datos viven solo en este teléfono.</Text>
+        <Hoja relleno={espacios.m}>
+          {verResumen ? (
+            <>
+              <OpcionHoja icono="stats-chart" variante="acento" texto="Estadísticas" detalle="Gráficos de cobranza, ocupación y morosidad" onPress={() => router.push('/estadisticas')} />
+              <Separador />
+              <OpcionHoja icono="bar-chart" variante="acento" texto="Resumen mensual" detalle="Cobrado vs. esperado y exportar a CSV" onPress={() => router.push('/resumen-mensual')} />
+              <Separador />
+            </>
+          ) : null}
+          <OpcionHoja icono="time" variante="acento" texto="Historial de pagos" detalle="Con filtros, orden y búsqueda" onPress={() => router.push('/historial')} />
+          <Separador />
+          <OpcionHoja icono="document-text" variante="acento" texto="Recibos" detalle="Todos los recibos emitidos" onPress={() => router.push('/recibos')} />
+          <Separador />
+          <OpcionHoja icono="star" variante="acento" texto="Favoritos" detalle="Propiedades e inquilinos guardados" onPress={() => router.push('/favoritos')} />
+          <Separador />
+          <OpcionHoja icono="construct" variante="acento" texto="Reclamos" detalle="Pedidos de tus inquilinos y su estado" onPress={() => router.push('/reclamos')} />
+          {verResumen ? (
+            <>
+              <Separador />
+              <OpcionHoja icono="cloud-upload" variante="acento" texto="Respaldo" detalle="Guardar o recuperar tus datos" onPress={() => router.push('/respaldo')} />
+            </>
+          ) : null}
+        </Hoja>
+      </Aparece>
+
+      <Aparece indice={7}>
+        <Hoja relleno={espacios.m}>
+          <OpcionHoja icono="help-buoy" texto="Ayuda" detalle="Preguntas frecuentes y soporte" onPress={() => router.push('/ayuda')} />
+          <Separador />
+          <OpcionHoja icono="information-circle" texto="Acerca de AlquiLibre" detalle="Versión, términos y privacidad" onPress={() => router.push('/acerca')} />
         </Hoja>
       </Aparece>
 
