@@ -242,3 +242,24 @@ export async function datosParaResumen(db: SQLiteDatabase) {
   );
   return { inquilinos, pagos };
 }
+
+/** Total cobrado por método de pago desde un período AAAA-MM (estadísticas). */
+export async function pagosPorMetodo(db: SQLiteDatabase, desde: string): Promise<{ metodo: string; total: number; cantidad: number }[]> {
+  return db.getAllAsync(
+    'SELECT metodo, COALESCE(SUM(monto), 0) AS total, COUNT(*) AS cantidad FROM pagos WHERE periodo >= ? GROUP BY metodo ORDER BY total DESC',
+    desde,
+  );
+}
+
+export interface PagoHistorial extends PagoDeLista {
+  propiedad_id: number | null;
+}
+
+/** Todos los pagos con inquilino y propiedad, para el historial con filtros. */
+export async function listarHistorial(db: SQLiteDatabase): Promise<PagoHistorial[]> {
+  return db.getAllAsync<PagoHistorial>(
+    `SELECT g.*, i.nombre AS inquilino, p.nombre AS propiedad, p.tipo, p.id AS propiedad_id FROM pagos g
+     JOIN inquilinos i ON i.id = g.inquilino_id LEFT JOIN propiedades p ON p.id = i.propiedad_id
+     ORDER BY g.fecha DESC, g.id DESC`,
+  );
+}
