@@ -27,7 +27,18 @@ export const vacios = {
   recibos: require('../../assets/images/vacios/vacio-recibos.png'),
   busqueda: require('../../assets/images/vacios/vacio-busqueda.png'),
   equipo: require('../../assets/images/vacios/vacio-equipo.png'),
+  notificaciones: require('../../assets/images/vacios/vacio-notificaciones.png'),
+  favoritos: require('../../assets/images/vacios/vacio-favoritos.png'),
+  ayuda: require('../../assets/images/vacios/vacio-ayuda.png'),
 };
+
+/** Bienvenida de 3 pasos (960×640, transparente). */
+export const bienvenida = [
+  require('../../assets/images/ilustraciones/onboarding-1.png'),
+  require('../../assets/images/ilustraciones/onboarding-2.png'),
+  require('../../assets/images/ilustraciones/onboarding-3.png'),
+] as const;
+export const proporcionBienvenida = 960 / 640;
 
 export const recibo = {
   /** Franja de ondas para el encabezado del recibo (1200×300, transparente). */
