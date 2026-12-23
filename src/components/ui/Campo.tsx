@@ -23,10 +23,13 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, derecha, style, 
   const borde = error ? colores.peligro : enfocado ? colores.secundario : colores.linea;
 
   return (
-    <View style={estilos.bloque}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+    <View className="gap-1.5">
+      <Text className="text-[13px] font-bold text-tinta ml-1">{etiqueta}</Text>
       <View style={[estilos.caja, resto.multiline && estilos.cajaVarias, { borderColor: borde }]}>
-        <View style={[estilos.circulo, error ? { backgroundColor: '#FEE2E2' } : null]}>
+        <View
+          className="w-10 h-10 rounded-[20px] bg-azul-claro items-center justify-center"
+          style={error ? { backgroundColor: '#FEE2E2' } : null}
+        >
           <Ionicons name={icono} size={18} color={error ? colores.peligro : colores.secundario} />
         </View>
         <TextInput
@@ -51,30 +54,35 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, derecha, style, 
             accessibilityLabel={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             onPress={() => setVisible((v) => !v)}
             hitSlop={10}
-            style={estilos.ojo}
+            className="p-1"
           >
-            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={colores.gris} />
+            <Ionicons
+              name={visible ? 'eye-off-outline' : 'eye-outline'}
+              size={20}
+              color={colores.gris}
+            />
           </Pressable>
         ) : null}
         {derecha}
       </View>
       {error ? (
-        <View style={estilos.filaError}>
+        <View className="flex-row items-center gap-1 ml-3">
           <Ionicons name="alert-circle" size={14} color={colores.peligro} />
-          <Text style={estilos.error} accessibilityLiveRegion="polite">
+          <Text
+            className="text-peligro text-[12.5px] font-semibold"
+            accessibilityLiveRegion="polite"
+          >
             {error}
           </Text>
         </View>
       ) : ayuda ? (
-        <Text style={estilos.ayuda}>{ayuda}</Text>
+        <Text className="text-gris text-[12px] ml-3">{ayuda}</Text>
       ) : null}
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  bloque: { gap: 6 },
-  etiqueta: { fontSize: 13, fontWeight: '700', color: colores.tinta, marginLeft: 4 },
   caja: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -86,19 +94,21 @@ const estilos = StyleSheet.create({
     height: 54,
   },
   // Texto largo: la caja crece y deja de ser una píldora.
-  cajaVarias: { height: undefined, minHeight: 120, alignItems: 'flex-start', borderRadius: radios.boton, paddingVertical: 8 },
-  circulo: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colores.azulClaro,
-    alignItems: 'center',
-    justifyContent: 'center',
+  cajaVarias: {
+    height: undefined,
+    minHeight: 120,
+    alignItems: 'flex-start',
+    borderRadius: radios.boton,
+    paddingVertical: 8,
   },
-  entrada: { flex: 1, fontSize: 15, color: colores.tinta, marginLeft: 10, paddingVertical: 0, minWidth: 0, height: '100%' },
+  entrada: {
+    flex: 1,
+    fontSize: 15,
+    color: colores.tinta,
+    marginLeft: 10,
+    paddingVertical: 0,
+    minWidth: 0,
+    height: '100%',
+  },
   entradaVarias: { height: undefined, minHeight: 100, paddingTop: 10, textAlignVertical: 'top' },
-  ojo: { padding: 4 },
-  filaError: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 12 },
-  error: { color: colores.peligro, fontSize: 12.5, fontWeight: '600' },
-  ayuda: { color: colores.gris, fontSize: 12, marginLeft: 12 },
 });
