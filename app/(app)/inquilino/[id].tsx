@@ -23,13 +23,15 @@ import {
 } from '../../../src/components/ui';
 import { BotonFavorito } from '../../../src/components/BotonFavorito';
 import { leerPlantilla } from '../../../src/db/ajustes';
-import { darDeBaja, eliminarInquilino, obtenerInquilino } from '../../../src/db/inquilinos';
+import { listarActas } from '../../../src/db/actas';
+import { eliminarInquilino, obtenerInquilino } from '../../../src/db/inquilinos';
+import { textoGarantia, type Acta } from '../../../src/lib/actas';
 import { listarCobros, listarPagosPorInquilino, type Cobro } from '../../../src/db/pagos';
 import { obtenerPropiedad } from '../../../src/db/propiedades';
 import type { Inquilino, Pago, Propiedad } from '../../../src/db/tipos';
 import { aplicarPlantilla, enlaceWhatsApp } from '../../../src/lib/avisos';
 import { metodoDe } from '../../../src/lib/catalogo';
-import { formatearMonto, formatearMontoCorto, hoyISO } from '../../../src/lib/format';
+import { formatearMonto, formatearMontoCorto } from '../../../src/lib/format';
 import { reprogramarAvisos } from '../../../src/lib/notificaciones';
 import { diasParaVencer } from '../../../src/lib/pagos';
 import { usePermiso } from '../../../src/lib/sesion';
@@ -51,6 +53,7 @@ export default function DetalleInquilino() {
   const [pagos, setPagos] = useState<Pago[]>([]);
   const [plantilla, setPlantilla] = useState('');
 
+  const [actas, setActas] = useState<Acta[]>([]);
   const cargar = useCallback(() => {
     obtenerInquilino(db, inquilinoId).then((i) => {
       setInq(i);
@@ -59,28 +62,13 @@ export default function DetalleInquilino() {
     listarCobros(db).then((cs) => setCobro(cs.find((c) => c.inquilinoId === inquilinoId) ?? null));
     listarPagosPorInquilino(db, inquilinoId).then(setPagos);
     leerPlantilla(db).then(setPlantilla);
+    listarActas(db, inquilinoId).then(setActas).catch(() => setActas([]));
   }, [db, inquilinoId]);
   useFocusEffect(cargar);
 
-  async function baja() {
+  function baja() {
     if (!inq) return;
-    const ok = await dialogos.confirmar({
-      titulo: `¿Dar de baja a «${inq.nombre}»?`,
-      mensaje: 'Se conserva su historial y sus recibos, y la propiedad queda libre.',
-      textoAceptar: 'Dar de baja',
-      icono: 'exit-outline',
-      peligro: true,
-    });
-    if (!ok) return;
-    try {
-      await darDeBaja(db, inq.id, hoyISO());
-      await reprogramarAvisos(db).catch(() => 0);
-      cargar();
-      dialogos.toast({ mensaje: `${inq.nombre} quedó de baja; la propiedad está libre` });
-    } catch (e) {
-      console.error(e);
-      await dialogos.avisar({ titulo: 'No se pudo dar de baja', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
-    }
+    router.push({ pathname: '/baja/[id]', params: { id: inq.id } });
   }
 
   async function borrar() {
@@ -223,7 +211,11 @@ export default function DetalleInquilino() {
             etiqueta="Fin de contrato"
             valor={inq.fin_contrato ? fechaCorta(inq.fin_contrato) : 'Indefinido'}
           />
-          <FilaDato etiqueta="Garantía" valor={formatearMonto(inq.garantia)} separador={false} />
+          <FilaDato etiqueta="Garantía" valor={formatearMonto(inq.garantia)} separador={vigente ? false : undefined} />
+          {!vigente ? (
+            <FilaDato etiqueta="Al cerrar" valor={textoGarantia(inq.garantia, inq.garantia_devuelta)} separador={!inq.garantia_nota ? false : undefined} />
+          ) : null}
+          {!vigente && inq.garantia_nota ? <FilaDato etiqueta="Motivo" valor={inq.garantia_nota} separador={false} /> : null}
         </Hoja>
       </Aparece>
 
@@ -242,6 +234,31 @@ export default function DetalleInquilino() {
           ) : null}
         </Aparece>
       ) : null}
+
+      <TituloSeccion titulo="Actas con fotos" subtitulo="Estado del inmueble al entregar y al devolver" icono="camera" />
+      <Hoja relleno={espacios.m}>
+        {(['entrega', 'devolucion'] as const).map((tipo, i) => {
+          const a = actas.find((x) => x.tipo === tipo);
+          return (
+            <View key={tipo}>
+              {i > 0 ? <Separador /> : null}
+              <OpcionHoja
+                icono={tipo === 'entrega' ? 'key' : 'return-down-back'}
+                texto={tipo === 'entrega' ? 'Acta de entrega' : 'Acta de devolución'}
+                detalle={a ? (a.firmada ? 'Firmada: ya no se modifica' : 'En borrador') : 'Sin crear'}
+                onPress={() => router.push({ pathname: '/acta/[id]', params: { id: inq.id, tipo } })}
+                derecha={a?.firmada ? <Chip tono="exito" icono="lock-closed" texto="Firmada" /> : undefined}
+              />
+            </View>
+          );
+        })}
+        {actas.length === 2 ? (
+          <>
+            <Separador />
+            <OpcionHoja icono="git-compare" variante="acento" texto="Comparar entrega y devolución" detalle="Fotos lado a lado por ambiente" onPress={() => router.push({ pathname: '/acta-comparar/[id]', params: { id: inq.id } })} />
+          </>
+        ) : null}
+      </Hoja>
 
       <TituloSeccion titulo="Pagos" subtitulo={`${pagos.length} registrados`} />
       <Hoja relleno={espacios.m}>

@@ -17,16 +17,14 @@ import {
   Pantalla,
   Separador,
   TituloSeccion,
-  useDialogos,
 } from '../../../src/components/ui';
 import { BotonFavorito } from '../../../src/components/BotonFavorito';
-import { darDeBaja, listarPorPropiedad } from '../../../src/db/inquilinos';
+import { listarPorPropiedad } from '../../../src/db/inquilinos';
 import { listarPagosPorPropiedad, type PagoConInquilino } from '../../../src/db/pagos';
 import { obtenerPropiedad } from '../../../src/db/propiedades';
 import type { Inquilino, Propiedad } from '../../../src/db/tipos';
 import { tipoDe } from '../../../src/lib/catalogo';
-import { formatearMonto, formatearMontoCorto, hoyISO } from '../../../src/lib/format';
-import { reprogramarAvisos } from '../../../src/lib/notificaciones';
+import { formatearMonto, formatearMontoCorto } from '../../../src/lib/format';
 import { usePermiso } from '../../../src/lib/sesion';
 import { tipos, vacios } from '../../../src/ui/imagenes';
 import { fechaCorta, periodoCorto } from '../../../src/ui/formato';
@@ -36,7 +34,6 @@ import { volver } from '../../../src/lib/navegacion';
 export default function DetallePropiedad() {
   const db = useSQLiteContext();
   const router = useRouter();
-  const dialogos = useDialogos();
   const gestiona = usePermiso('gestionarPropiedades');
   const { id } = useLocalSearchParams<{ id: string }>();
   const propiedadId = Number(id);
@@ -54,28 +51,8 @@ export default function DetallePropiedad() {
   const vigente = inquilinos.find((i) => i.fecha_baja === null);
   const historial = inquilinos.filter((i) => i.fecha_baja !== null);
 
-  async function baja() {
-    if (!vigente) return;
-    const ok = await dialogos.confirmar({
-      titulo: `¿Dar de baja a «${vigente.nombre}»?`,
-      mensaje: 'Se conserva su historial y sus recibos, y la propiedad queda libre.',
-      textoAceptar: 'Dar de baja',
-      icono: 'exit-outline',
-      peligro: true,
-    });
-    if (!ok) return;
-    try {
-      await darDeBaja(db, vigente.id, hoyISO());
-      await reprogramarAvisos(db).catch(() => 0);
-      cargar();
-      dialogos.toast({ mensaje: `${vigente.nombre} quedó de baja; la propiedad está libre` });
-    } catch {
-      await dialogos.avisar({
-        titulo: 'No se pudo guardar',
-        mensaje: 'Inténtalo de nuevo.',
-        tipo: 'error',
-      });
-    }
+  function baja() {
+    if (vigente) router.push({ pathname: '/baja/[id]', params: { id: vigente.id } });
   }
 
   const tipo = tipoDe(propiedad?.tipo);
