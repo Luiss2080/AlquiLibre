@@ -25,6 +25,17 @@
 | Equipo | `app/(app)/equipo.tsx` | Lista (solo dueño) |
 | Cambiar contraseña | `app/(app)/cambiar-clave.tsx` | Formulario |
 | Datos para el recibo | `app/(app)/datos-recibo.tsx` | Formulario (solo dueño) |
+| Bienvenida | `app/bienvenida.tsx` | Pública; tres pasos la primera vez (se puede saltar) |
+| Notificaciones | `app/(app)/notificaciones.tsx` | Bandeja con filtros, leído/no leído y deslizar |
+| Estadísticas | `app/(app)/estadisticas.tsx` | Gráficos de cobranza, ocupación y métodos |
+| Historial de pagos | `app/(app)/historial.tsx` | Lista con rango, método, búsqueda y orden |
+| Favoritos | `app/(app)/favoritos.tsx` | Lista; quitar deslizando, con deshacer |
+| Reclamos | `app/(app)/reclamos.tsx`, `reclamo-form.tsx`, `reclamo/[id].tsx` | Lista, formulario y seguimiento |
+| Ayuda | `app/(app)/ayuda.tsx` | Preguntas frecuentes y reporte de problemas |
+| Mi perfil | `app/(app)/perfil.tsx` | Foto, color del avatar y nombre |
+| Preferencias | `app/(app)/preferencias.tsx` | Reducir movimiento, ocultar montos, volver a ver la bienvenida |
+| Respaldo | `app/(app)/respaldo.tsx` | Exportar y restaurar los datos (JSON) |
+| Acerca de | `app/(app)/acerca.tsx` | Versión, términos y privacidad |
 
 Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`. Estilo: kit de `src/components/ui/` (fórmula CrucePass), sin `Alert.alert`.
 
@@ -33,9 +44,11 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 - Una acción principal por pantalla, en un botón grande abajo o en un botón flotante.
 - Los formularios se abren como pantalla completa, validan al enviar y muestran el error junto al campo.
 - Toda lista tiene estado vacío con una frase y un botón que lleva a la acción.
-- Las acciones que borran piden confirmación explícita con el nombre del registro.
+- Las acciones que borran piden confirmación explícita con el nombre del registro; los cambios rápidos (favoritos, estados) muestran un aviso breve con «Deshacer».
+- En tableta (ancho de 768 o más) el contenido se centra con un ancho máximo, las grillas pasan a 2 o 3 columnas y los formularios a 2 columnas.
+- Las animaciones respetan «Reducir movimiento» del sistema y de Preferencias.
 - El botón atrás nunca pierde datos sin avisar: si el formulario tiene cambios, se pregunta antes de salir.
-- Textos en español de Bolivia (voseo opcional, siempre claros); montos como `Bs 1.250,00`.
+- Textos en español de Bolivia, tratando de «tú» y siempre claros; montos como `Bs 1.250,00`.
 
 ## 2. Detalle por pantalla
 
