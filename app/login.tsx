@@ -58,14 +58,6 @@ export default function Login() {
     }
   }
 
-  function proveedor(nombre: string) {
-    dialogos.avisar({
-      titulo: `Entrar con ${nombre}`,
-      mensaje: `Necesita internet y un servidor, y AlquiLibre funciona sin conexión. Usa tu usuario y contraseña.`,
-      icono: 'cloud-offline-outline',
-    });
-  }
-
   function abrirRed(red: (typeof REDES)[number]) {
     if (!red.url) return dialogos.avisar({ titulo: red.etiqueta, mensaje: 'Muy pronto vas a encontrarnos aquí.', icono: 'megaphone-outline' });
     Linking.openURL(red.url);
@@ -152,22 +144,6 @@ export default function Login() {
               />
 
               <BotonDegradado texto="Iniciar sesión" icono="log-in-outline" onPress={entrar} cargando={entrando} />
-
-              <View style={estilos.separador}>
-                <View style={estilos.linea} />
-                <Text style={estilos.textoSeparador}>O CONTINÚA CON</Text>
-                <View style={estilos.linea} />
-              </View>
-              <View style={estilos.filaProveedores}>
-                <Pressable onPress={() => proveedor('Google')} accessibilityRole="button" accessibilityLabel="Continuar con Google" style={estilos.proveedor}>
-                  <FontAwesome6 name="google" size={18} color="#EA4335" />
-                  <Text style={estilos.textoProveedor}>Google</Text>
-                </Pressable>
-                <Pressable onPress={() => proveedor('Facebook')} accessibilityRole="button" accessibilityLabel="Continuar con Facebook" style={estilos.proveedor}>
-                  <FontAwesome6 name="facebook" size={18} color="#1877F2" />
-                  <Text style={estilos.textoProveedor}>Facebook</Text>
-                </Pressable>
-              </View>
             </Hoja>
           </Aparece>
 
@@ -214,22 +190,6 @@ const estilos = StyleSheet.create({
   recordar: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   textoOpcion: { fontSize: 14, color: colores.tinta },
   enlace: { fontSize: 14, fontWeight: '800', color: colores.secundario },
-  separador: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  linea: { flex: 1, height: 1, backgroundColor: colores.linea },
-  textoSeparador: { fontSize: 11.5, fontWeight: '800', color: colores.gris, letterSpacing: 0.6 },
-  filaProveedores: { flexDirection: 'row', gap: 12 },
-  proveedor: {
-    flex: 1,
-    height: 48,
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: colores.linea,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  textoProveedor: { fontSize: 15, fontWeight: '800', color: colores.tinta },
   pie: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: espacios.xl, gap: 6 },
   textoPie: { fontSize: 14, color: colores.gris },
   zonaPie: { marginTop: espacios.l },
