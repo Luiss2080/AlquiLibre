@@ -4,6 +4,22 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 
 ## [Sin publicar]
 
+### Agregado
+- Bienvenida guiada de tres pasos con ilustraciones propias (se puede saltar).
+- Notificaciones: bandeja con avisos de pagos atrasados, cobros próximos, contratos por vencer y reclamos; leído/no leído, deslizar para marcar y «marcar todo».
+- Estadísticas con gráficos de barras y donas que crecen al entrar.
+- Historial de pagos con filtros por rango y método, búsqueda, orden y agrupado por día.
+- Favoritos (estrella en propiedades e inquilinos) con deshacer.
+- Reclamos de inquilinos con prioridad, estados (abierto, en curso, resuelto) y seguimiento en línea de tiempo.
+- Ayuda con preguntas frecuentes, Acerca de, Mi perfil (foto y color del avatar), Preferencias (reducir movimiento, ocultar montos) y Respaldo de datos.
+- Componentes: hoja inferior con resorte, aviso breve con «Deshacer», selector de fecha con calendario, filas deslizables, esqueletos con brillo, contadores animados, acordeón y grillas.
+- Diseño adaptable a tableta (contenido centrado, grillas de 2 y 3 columnas, formularios en 2 columnas).
+- Migración 6 (`favoritos`, `avisos_leidos`, `reclamos`) y migración 2 de cuentas (`perfiles`), idempotentes y serializadas.
+
+### Cambiado
+- Pantallas y componentes pasan de `StyleSheet` a clases de NativeWind con los colores, radios y sombras de la marca como tokens en `tailwind.config.js`.
+- Textos de la documentación en «tú» y sin emojis.
+
 ## [1.0.0] - 2026-12-13
 
 Primera versión del MVP: propiedades, inquilinos, pagos y morosos, recibos en PDF, recordatorios y resumen mensual, todo sin conexión.
