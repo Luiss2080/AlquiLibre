@@ -1,11 +1,10 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
 import { aCanales, PALETA_CLARA, PALETA_OSCURA, paletaJS } from '../../ui/tema';
 
 jest.mock('nativewind', () => ({ useColorScheme: () => ({ colorScheme: 'light' }) }));
 
-const css = readFileSync(join(__dirname, '../../../global.css'), 'utf8');
+declare const __dirname: string;
+const { readFileSync } = jest.requireActual<{ readFileSync: (ruta: string, cod: 'utf8') => string }>('fs');
+const css = readFileSync(`${__dirname}/../../../global.css`, 'utf8');
 
 /** Lee las variables de un bloque `selector { --x: ...; }` de global.css. */
 function variables(selector: string): Record<string, string> {
