@@ -1,5 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type RefreshControlProps } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  type RefreshControlProps,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ANCHO_CONTENIDO, useDiseno } from '../../ui/responsive';
@@ -19,20 +26,30 @@ type Props = {
 };
 
 /** Marco común: fondo claro, cabecera de marca y contenido que se monta encima con scroll. */
-export function Pantalla({ encabezado, children, solape = 32, refreshControl, pie, conBarraInferior }: Props) {
+export function Pantalla({
+  encabezado,
+  children,
+  solape = 32,
+  refreshControl,
+  pie,
+  conBarraInferior,
+}: Props) {
   const { bottom } = useSafeAreaInsets();
   const { tablet } = useDiseno();
   // En tablet el contenido va centrado con ancho máximo; en celular ocupa todo.
   const centrado = tablet ? estilos.centrado : null;
   const abajo = conBarraInferior ? 110 + bottom : espacios.xxl + (pie ? 0 : bottom);
   return (
-    <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView
+      className="flex-1 bg-fondo"
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       {encabezado}
       {/* El margen va en una vista envolvente: en web, el ScrollView aplicaba su marginTop
           también al contenido, que quedaba recortado arriba. */}
-      <View style={[estilos.scroll, { marginTop: -solape }]}>
+      <View className="flex-1 z-[1]" style={{ marginTop: -solape }}>
         <ScrollView
-          style={estilos.scroll}
+          className="flex-1 z-[1]"
           contentContainerStyle={[estilos.contenido, centrado, { paddingBottom: abajo }]}
           refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
@@ -51,9 +68,6 @@ export function Pantalla({ encabezado, children, solape = 32, refreshControl, pi
 }
 
 const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: colores.fondo },
-  // zIndex: en web, las capas absolutas de la cabecera se pintaban encima del contenido que la solapa.
-  scroll: { flex: 1, zIndex: 1 },
   contenido: { paddingHorizontal: espacios.l, gap: espacios.l },
   centrado: { width: '100%', maxWidth: ANCHO_CONTENIDO, alignSelf: 'center' },
   pie: {
