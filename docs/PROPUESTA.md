@@ -81,7 +81,7 @@
 | HU-05 | Lista de mora con WhatsApp |
 
 ## 6. Datos sugeridos
-Se agregan como migraciones nuevas sobre `src/db/schema.ts`; revisá las tablas existentes antes de crear otra con el mismo nombre.
+Se agregan como migraciones nuevas sobre `src/db/schema.ts`; revisa las tablas existentes antes de crear otra con el mismo nombre.
 
 | Historia | Tablas y campos |
 |---|---|
