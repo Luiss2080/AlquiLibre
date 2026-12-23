@@ -8,12 +8,14 @@ type Props = {
   /** Convierte el número en texto (por ejemplo, formatearMontoCorto). */
   formato?: (n: number) => string;
   style?: StyleProp<TextStyle>;
+  /** Clases de NativeWind para el texto. */
+  className?: string;
   duracion?: number;
   accessibilityLabel?: string;
 };
 
 /** Número que sube desde el valor anterior hasta el nuevo, como los saldos de CrucePass. */
-export function Contador({ valor, formato = (n) => String(Math.round(n)), style, duracion = 900, accessibilityLabel }: Props) {
+export function Contador({ valor, formato = (n) => String(Math.round(n)), style, className, duracion = 900, accessibilityLabel }: Props) {
   const reducir = useReducirMovimiento();
   const [anim] = useState(() => new Animated.Value(0));
   const [mostrado, setMostrado] = useState(reducir ? valor : 0);
@@ -41,7 +43,7 @@ export function Contador({ valor, formato = (n) => String(Math.round(n)), style,
   }, [valor, reducir, anim, duracion]);
 
   return (
-    <Text style={style} accessibilityLabel={accessibilityLabel ?? formato(valor)}>
+    <Text className={className} style={style} accessibilityLabel={accessibilityLabel ?? formato(valor)}>
       {formato(mostrado === valor ? valor : Math.round(mostrado))}
     </Text>
   );
