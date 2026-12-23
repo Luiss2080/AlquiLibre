@@ -1,26 +1,6 @@
 /** Cambio de alquiler a mitad de contrato con las funciones reales de la capa de datos. */
-import type { SQLiteDatabase } from 'expo-sqlite';
-
 import { actualizarPropiedad, aplicarCambiosDeAlquiler, obtenerPropiedad } from '../propiedades';
-import { MIGRACIONES } from '../schema';
-
-type Sentencia = { run: (...a: unknown[]) => unknown; get: (...a: unknown[]) => unknown; all: (...a: unknown[]) => unknown[] };
-const { DatabaseSync } = jest.requireActual('node:sqlite') as {
-  DatabaseSync: new (f: string) => { exec: (s: string) => void; prepare: (s: string) => Sentencia };
-};
-
-/** Lo mínimo de la API de expo-sqlite que usan estas funciones. */
-function base(): SQLiteDatabase {
-  const d = new DatabaseSync(':memory:');
-  for (const m of MIGRACIONES) d.exec(m);
-  const db = {
-    execAsync: async (s: string) => d.exec(s),
-    runAsync: async (s: string, ...a: unknown[]) => d.prepare(s).run(...a),
-    getFirstAsync: async (s: string, ...a: unknown[]) => d.prepare(s).get(...a) ?? null,
-    getAllAsync: async (s: string, ...a: unknown[]) => d.prepare(s).all(...a),
-  };
-  return db as unknown as SQLiteDatabase;
-}
+import { basePrueba as base } from '../__pruebas__/sqliteNode';
 
 const datos = (monto: number) => ({ nombre: 'Depto 3B', direccion: null, monto_mensual: monto, tipo: 'departamento' });
 
