@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { Aparece, Aviso, BotonContorno, BotonDegradado, Campo, EncabezadoApp, Hoja, IconoMarca, Pantalla, TituloSeccion, useDialogos } from '../../src/components/ui';
 import { exportarDatos, restaurarDatos } from '../../src/db/respaldo';
+import { elegirArchivoTexto } from '../../src/lib/archivo';
 import { compartirArchivo } from '../../src/lib/compartir';
 import { hoyISO } from '../../src/lib/format';
 import { volver } from '../../src/lib/navegacion';
@@ -50,9 +51,14 @@ export default function RespaldoPantalla() {
     }
   }
 
-  async function restaurar() {
-    const l = leerRespaldo(texto);
-    if (!l.ok) return setError(l.error);
+  /** Restaura desde el texto de un respaldo (elegido como archivo o pegado). */
+  async function restaurar(contenido: string, origen: 'archivo' | 'texto') {
+    const l = leerRespaldo(contenido);
+    if (!l.ok) {
+      if (origen === 'texto') return setError(l.error);
+      await dialogos.avisar({ titulo: 'Ese archivo no sirve', mensaje: l.error, tipo: 'error' });
+      return;
+    }
     setError('');
     const detalle = Object.entries(NOMBRES)
       .map(([t, n]) => `${n}: ${l.resumen[t] ?? 0}`)
@@ -77,6 +83,16 @@ export default function RespaldoPantalla() {
       await dialogos.avisar({ titulo: 'No se pudo restaurar', mensaje: 'El respaldo tiene datos incompletos. No se cambió nada.', tipo: 'error' });
     } finally {
       setTrabajando(false);
+    }
+  }
+
+  async function elegirArchivo() {
+    try {
+      const a = await elegirArchivoTexto();
+      if (a) await restaurar(a.texto, 'archivo');
+    } catch (e) {
+      console.error(e);
+      await dialogos.avisar({ titulo: 'No se pudo abrir el archivo', mensaje: 'Prueba de nuevo o pega su texto más abajo.', tipo: 'error' });
     }
   }
 
@@ -116,13 +132,25 @@ export default function RespaldoPantalla() {
       </Aparece>
 
       <Aparece indice={2}>
-        <TituloSeccion titulo="Restaurar respaldo" subtitulo="Abre el archivo .json, copia todo su texto y pégalo aquí" icono="cloud-download" />
+        <TituloSeccion titulo="Restaurar respaldo" subtitulo="Elige el archivo .json que creaste antes" icono="cloud-download" />
       </Aparece>
       <Aparece indice={3}>
         <Hoja style={{ gap: espacios.m }}>
-          <Campo etiqueta="Contenido del respaldo" icono="clipboard-outline" placeholder='{"app":"AlquiLibre", ...}' value={texto} onChangeText={setTexto} multiline error={error} autoCapitalize="none" autoCorrect={false} />
-          <BotonContorno texto="Restaurar este respaldo" icono="refresh-outline" onPress={restaurar} />
+          <BotonDegradado texto="Elegir archivo de respaldo" icono="folder-open-outline" onPress={elegirArchivo} cargando={trabajando} />
           <Text className="text-nota text-gris">Restaurar reemplaza todos los datos de alquiler de esta cuenta. Las cuentas y contraseñas no cambian.</Text>
+        </Hoja>
+      </Aparece>
+      <Aparece indice={4}>
+        <Hoja style={{ gap: espacios.m }}>
+          <View className="flex-row items-center gap-3">
+            <IconoMarca icono="clipboard" tamano={44} variante="oscuro" />
+            <View className="flex-1">
+              <Text className="text-[15px] font-extrabold text-tinta">¿No encuentras el archivo?</Text>
+              <Text className="text-[13px] leading-[18px] text-gris">Ábrelo en otra app, copia todo su texto y pégalo aquí.</Text>
+            </View>
+          </View>
+          <Campo etiqueta="Contenido del respaldo" icono="clipboard-outline" placeholder='{"app":"AlquiLibre", ...}' value={texto} onChangeText={setTexto} multiline error={error} autoCapitalize="none" autoCorrect={false} />
+          <BotonContorno texto="Restaurar este texto" icono="refresh-outline" onPress={() => restaurar(texto, 'texto')} />
         </Hoja>
       </Aparece>
     </Pantalla>
