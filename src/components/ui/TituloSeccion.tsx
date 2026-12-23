@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { colores, espacios, tipografia } from '../../ui/tokens';
 import { IconoMarca } from './IconoMarca';
 
 type Props = {
@@ -18,29 +17,19 @@ type Props = {
 /** Título de sección con la barra vertical de acento o con ícono de marca. */
 export function TituloSeccion({ titulo, subtitulo, icono, accion, onAccion }: Props) {
   return (
-    <View style={estilos.fila}>
-      {icono ? <IconoMarca icono={icono} tamano={44} variante="acento" /> : <View style={estilos.barra} />}
-      <View style={[estilos.textos, icono && { marginLeft: espacios.m }]}>
-        <Text accessibilityRole="header" style={estilos.titulo}>
+    <View className="mt-1 flex-row items-center">
+      {icono ? <IconoMarca icono={icono} tamano={44} variante="acento" /> : <View className="mr-2 h-[22px] w-1 rounded-sm bg-acento" />}
+      <View className={`flex-1 ${icono ? 'ml-3' : ''}`}>
+        <Text accessibilityRole="header" className="text-[17px] font-extrabold text-tinta">
           {titulo}
         </Text>
-        {subtitulo ? <Text style={estilos.subtitulo}>{subtitulo}</Text> : null}
+        {subtitulo ? <Text className="mt-px text-[13px] text-gris">{subtitulo}</Text> : null}
       </View>
       {accion && onAccion ? (
-        <Pressable accessibilityRole="button" onPress={onAccion} hitSlop={8} style={estilos.enlace}>
-          <Text style={estilos.accion}>{accion}</Text>
+        <Pressable accessibilityRole="button" onPress={onAccion} hitSlop={8} className="rounded-pildora border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5">
+          <Text className="text-[13px] font-extrabold text-acento-oscuro">{accion}</Text>
         </Pressable>
       ) : null}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', marginTop: espacios.xs },
-  barra: { width: 4, height: 22, borderRadius: 2, backgroundColor: colores.acento, marginRight: espacios.s },
-  textos: { flex: 1 },
-  titulo: { ...tipografia.seccion, color: colores.tinta },
-  subtitulo: { fontSize: 13, color: colores.gris, marginTop: 1 },
-  enlace: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0' },
-  accion: { fontSize: 13, fontWeight: '800', color: colores.acentoOscuro },
-});
