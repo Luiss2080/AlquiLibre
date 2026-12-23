@@ -56,4 +56,5 @@
 
 - Probar en un teléfono real (Android/iOS): notificaciones, compartir PDF y la importación de la cuenta antigua. En la web se probó todo lo demás.
 - Hecho: el selector de fechas ahora es un calendario en hoja inferior (con «Hoy» y plazos rápidos).
-- Falta: modo oscuro, tamaño de letra ajustable y probar en teléfono real las sombras de NativeWind, la foto de perfil y el deslizar de las filas.
+- Hecho: modo oscuro (Claro, Oscuro, Sistema), tamaño de letra ajustable, bloqueo con PIN y huella, baja con garantía y actas con fotos.
+- Falta (necesita el teléfono): probar las sombras de NativeWind, el tema oscuro y la escala de texto nativos, la foto de perfil, la cámara del acta, la huella y el deslizar de las filas.

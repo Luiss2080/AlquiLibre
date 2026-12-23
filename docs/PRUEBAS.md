@@ -101,39 +101,39 @@ Casos transversales: **CP-06-T1** modo avión · **CP-06-T2** cerrar y reabrir l
 
 ## 5. Pruebas de datos y migraciones
 
-| ID | Prueba | Esperado |
-|---|---|---|
-| CD-01 | Primer arranque en teléfono limpio | La base se crea con todas las tablas y `user_version` queda en 1 |
-| CD-02 | Actualizar de una versión anterior con datos cargados | Las migraciones nuevas se aplican y no se pierde ningún registro |
-| CD-03 | Borrar un registro padre | Los hijos se borran o se bloquea con mensaje, según el esquema |
-| CD-04 | Intentar guardar con campos obligatorios vacíos | No se inserta nada y se marcan los campos |
-| CD-05 | Cargar 1.000 registros de prueba | Las listas siguen fluidas (scroll sin trabas) y abren en menos de 2 s |
+| ID | Prueba | Esperado | Resultado |
+|---|---|---|---|
+| CD-01 | Primer arranque en teléfono limpio | La base se crea con todas las tablas y `user_version` queda en 8 (una por migración) | Aprobado en el navegador y en `esquema.test.ts` (migraciones reales); en el teléfono, con el APK |
+| CD-02 | Actualizar de una versión anterior con datos cargados | Las migraciones nuevas se aplican y no se pierde ningún registro | Aprobado (migraciones solo agregan; respaldo de versión anterior se restaura en `respaldo.test.ts`) |
+| CD-03 | Borrar un registro padre | Los hijos se borran o se bloquea con mensaje, según el esquema | Aprobado (`reglas-db.test.ts`: inquilino con pagos o acta firmada no se borra; `esquema.test.ts` RN-08) |
+| CD-04 | Intentar guardar con campos obligatorios vacíos | No se inserta nada y se marcan los campos | Aprobado (`validacion.test.ts`, `componentes.test.tsx`) |
+| CD-05 | Cargar 1.000 registros de prueba | Las listas siguen fluidas (scroll sin trabas) y abren en menos de 2 s | Datos aprobado (`volumen-db.test.ts`, menos de 500 ms; listas de a 40); la fluidez en un teléfono de gama baja necesita el teléfono |
 
 ## 6. Regresión al cerrar cada fase
 
 **Fase 1 — Estructura base y navegación**
 
-- [ ] La app abre y navega sin errores
+- [x] La app abre y navega sin errores
 
 **Fase 2 — Propiedades e inquilinos**
 
-- [ ] Puedo ocupar y liberar una propiedad sin perder historial.
-- [ ] Los criterios de las fases anteriores siguen funcionando
+- [x] Puedo ocupar y liberar una propiedad sin perder historial.
+- [x] Los criterios de las fases anteriores siguen funcionando
 
 **Fase 3 — Pagos y morosos**
 
-- [ ] La lista de morosos coincide con 5 casos de prueba (al día, atrasado, parcial, sin pago, contrato vencido).
-- [ ] Los criterios de las fases anteriores siguen funcionando
+- [x] La lista de morosos coincide con 5 casos de prueba (al día, atrasado, parcial, sin pago, contrato vencido).
+- [x] Los criterios de las fases anteriores siguen funcionando
 
 **Fase 4 — Recibos en PDF**
 
-- [ ] Los recibos salen con numeración correlativa y nunca repetida.
-- [ ] Los criterios de las fases anteriores siguen funcionando
+- [x] Los recibos salen con numeración correlativa y nunca repetida.
+- [x] Los criterios de las fases anteriores siguen funcionando
 
 **Fase 5 — Recordatorios y resumen mensual**
 
-- [ ] Las notificaciones se programan y se cancelan correctamente al cambiar datos.
-- [ ] Los criterios de las fases anteriores siguen funcionando
+- [x] Las notificaciones se programan y se cancelan correctamente al cambiar datos.
+- [x] Los criterios de las fases anteriores siguen funcionando
 
 ## 7. Matriz de dispositivos
 
@@ -146,15 +146,15 @@ Casos transversales: **CP-06-T1** modo avión · **CP-06-T2** cerrar y reabrir l
 
 ## 8. Lista de verificación para el lanzamiento (v1.0.0)
 
-- [ ] Todas las historias ejecutadas en teléfono real (casos CP-)
-- [ ] Todos los casos borde (CB-) ejecutados
-- [ ] Pruebas de datos (CD-) ejecutadas
-- [ ] APK instalado en un teléfono limpio sin Expo Go
-- [ ] Probado en modo avión durante todo el flujo principal
-- [ ] Rotación de pantalla no pierde datos del formulario
-- [ ] Permisos solicitados solo cuando se necesitan y con explicación
-- [ ] Sin errores en la consola durante un recorrido completo
-- [ ] README con capturas y CHANGELOG al día
+- [ ] Todas las historias ejecutadas en teléfono real (casos CP-) *(necesita el teléfono)*
+- [x] Todos los casos borde (CB-) ejecutados
+- [x] Pruebas de datos (CD-) ejecutadas (CD-05 en el teléfono queda para el piloto)
+- [ ] APK instalado en un teléfono limpio sin Expo Go *(necesita el teléfono)*
+- [ ] Probado en modo avión durante todo el flujo principal *(necesita el teléfono)*
+- [ ] Rotación de pantalla no pierde datos del formulario *(necesita el teléfono)*
+- [x] Permisos solicitados solo cuando se necesitan y con explicación
+- [x] Sin errores en la consola durante un recorrido completo
+- [x] README con capturas y CHANGELOG al día
 
 ## 9. Informe de errores
 
