@@ -20,7 +20,7 @@ export { BotonRedondo, EncabezadoApp } from './EncabezadoApp';
 export { FilaDato } from './FilaDato';
 export { FondoDegradado } from './FondoDegradado';
 export { Hoja } from './Hoja';
-export { HojaApp, OpcionHoja, Separador } from './HojaApp';
+export { HojaApp, HojaDeslizante, OpcionHoja, Separador } from './HojaApp';
 export type { OpcionHojaDatos } from './HojaApp';
 export { IconoMarca } from './IconoMarca';
 export type { VarianteIcono } from './IconoMarca';
