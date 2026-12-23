@@ -34,7 +34,7 @@ describe('validarPropiedad', () => {
   const base = { nombre: ' Depto 3B ', direccion: '', monto_mensual: '1.500' };
   it('acepta datos válidos y limpia espacios', () => {
     const r = validarPropiedad(base);
-    expect(r).toEqual({ ok: true, datos: { nombre: 'Depto 3B', direccion: null, monto_mensual: 1500 } });
+    expect(r).toEqual({ ok: true, datos: { nombre: 'Depto 3B', direccion: null, monto_mensual: 1500, tipo: 'departamento' } });
   });
   it('rechaza alquiler negativo o cero (HU-01)', () => {
     const r = validarPropiedad({ ...base, monto_mensual: '-100' });

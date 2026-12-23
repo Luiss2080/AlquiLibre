@@ -19,20 +19,22 @@ export async function obtenerPropiedad(db: SQLiteDatabase, id: number): Promise<
 
 export async function crearPropiedad(db: SQLiteDatabase, d: NuevoPropiedad): Promise<number> {
   const r = await db.runAsync(
-    'INSERT INTO propiedades (nombre, direccion, monto_mensual) VALUES (?, ?, ?)',
+    'INSERT INTO propiedades (nombre, direccion, monto_mensual, tipo) VALUES (?, ?, ?, ?)',
     d.nombre,
     d.direccion,
     d.monto_mensual,
+    d.tipo,
   );
   return r.lastInsertRowId;
 }
 
 export async function actualizarPropiedad(db: SQLiteDatabase, id: number, d: NuevoPropiedad): Promise<void> {
   await db.runAsync(
-    'UPDATE propiedades SET nombre = ?, direccion = ?, monto_mensual = ? WHERE id = ?',
+    'UPDATE propiedades SET nombre = ?, direccion = ?, monto_mensual = ?, tipo = ? WHERE id = ?',
     d.nombre,
     d.direccion,
     d.monto_mensual,
+    d.tipo,
     id,
   );
 }

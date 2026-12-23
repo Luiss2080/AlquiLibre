@@ -38,6 +38,8 @@ export interface FormPropiedad {
   nombre: string;
   direccion: string;
   monto_mensual: string;
+  /** Tipo del catálogo; si falta, departamento. */
+  tipo?: string;
 }
 
 export function validarPropiedad(f: FormPropiedad): Resultado<NuevoPropiedad> {
@@ -53,7 +55,7 @@ export function validarPropiedad(f: FormPropiedad): Resultado<NuevoPropiedad> {
   if (Object.keys(errores).length) return { ok: false, errores };
   return {
     ok: true,
-    datos: { nombre, direccion: direccion || null, monto_mensual: dosDecimales(monto) },
+    datos: { nombre, direccion: direccion || null, monto_mensual: dosDecimales(monto), tipo: f.tipo || 'departamento' },
   };
 }
 

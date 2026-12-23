@@ -3,6 +3,8 @@ export interface Propiedad {
   nombre: string;
   direccion: string | null;
   monto_mensual: number;
+  /** Tipo del catálogo (departamento, casa, cuarto, local, oficina, garaje). */
+  tipo: string;
 }
 export type NuevoPropiedad = Omit<Propiedad, 'id'>;
 
@@ -26,5 +28,10 @@ export interface Pago {
   monto: number;
   fecha: string;
   recibo_nro: number | null;
+  nota: string | null;
+  /** efectivo, transferencia o qr. */
+  metodo: string;
+  /** Nombre de quien lo registró (dueño o encargado). */
+  registrado_por: string | null;
 }
 export type NuevoPago = Omit<Pago, 'id'>;

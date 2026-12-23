@@ -18,6 +18,11 @@ CREATE INDEX idx_pagos_inquilino_id ON pagos(inquilino_id);
 CREATE INDEX idx_pagos_periodo ON pagos(periodo);`,
   // 4 (fase 5): ajustes (plantilla de mensaje y preferencias de aviso).
   `CREATE TABLE ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);`,
+  // 5 (estilo CrucePass): tipo de propiedad (catálogo), nota y método del pago, y quién lo registró.
+  `ALTER TABLE propiedades ADD COLUMN tipo TEXT NOT NULL DEFAULT 'departamento';
+ALTER TABLE pagos ADD COLUMN nota TEXT;
+ALTER TABLE pagos ADD COLUMN metodo TEXT NOT NULL DEFAULT 'efectivo';
+ALTER TABLE pagos ADD COLUMN registrado_por TEXT;`,
 ];
 
 export const TABLAS = ['propiedades', 'inquilinos', 'pagos'] as const;
