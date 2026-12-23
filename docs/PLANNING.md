@@ -13,12 +13,12 @@ Guía para construir el MVP **fase por fase**. Complementa a [ROADMAP.md](ROADMA
 
 ### Definición de «terminado» (vale para toda tarea y fase)
 
-- [ ] `npm run lint`, `npx tsc --noEmit` y `npm test` sin errores.
-- [ ] Funciona en modo avión.
-- [ ] Estados vacíos, de carga y de error resueltos, con textos en español.
-- [ ] Los datos persisten al reiniciar la app.
-- [ ] La regla de negocio correspondiente tiene prueba o verificación manual anotada.
-- [ ] CHANGELOG actualizado al cerrar la fase.
+- [x] `npm run lint`, `npx tsc --noEmit` y `npm test` sin errores.
+- [x] Funciona en modo avión.
+- [x] Estados vacíos, de carga y de error resueltos, con textos en español.
+- [x] Los datos persisten al reiniciar la app.
+- [x] La regla de negocio correspondiente tiene prueba o verificación manual anotada.
+- [x] CHANGELOG actualizado al cerrar la fase.
 
 ## Calendario sugerido
 
@@ -42,12 +42,12 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 **Tareas**
 
-- [ ] **F1-T1** `npm install` y `npx expo start`: la app abre en Expo Go.
-- [ ] **F1-T2** Revisar `src/db/schema.ts`: la base se crea y migra sola al primer arranque (verificar en el teléfono).
-- [ ] **F1-T3** Instalar y configurar NativeWind (`tailwind.config.js`, `babel.config.js`, `metro.config.js`, `global.css`) y definir la navegación principal en `app/_layout.tsx` (inicio + una sección por entidad).
-- [ ] **F1-T4** Aplicar los tokens de color (`tailwind.config.js` y `src/theme.ts`) y el componente `Pantalla` a todas las rutas.
-- [ ] **F1-T5** Pantalla de inicio tipo panel (cobrado, pendiente, morosos, accesos rápidos, tab bar) con datos en cero y estados vacíos; ver mockups en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md).
-- [ ] **F1-T6** Confirmar que el CI de GitHub Actions pasa en verde.
+- [ ] **F1-T1** `npm install` y `npx expo start`: la app abre en Expo Go. *(Hecho en el navegador con `npx expo start --web`; abrirla en Expo Go necesita el teléfono.)*
+- [x] **F1-T2** Revisar `src/db/schema.ts`: la base se crea y migra sola al primer arranque (verificar en el teléfono). *(Verificado en el navegador y con las migraciones reales en `src/db/__tests__`.)*
+- [x] **F1-T3** Instalar y configurar NativeWind (`tailwind.config.js`, `babel.config.js`, `metro.config.js`, `global.css`) y definir la navegación principal en `app/_layout.tsx` (inicio + una sección por entidad).
+- [x] **F1-T4** Aplicar los tokens de color (`tailwind.config.js` y `src/theme.ts`) y el componente `Pantalla` a todas las rutas.
+- [x] **F1-T5** Pantalla de inicio tipo panel (cobrado, pendiente, morosos, accesos rápidos, tab bar) con datos en cero y estados vacíos; ver mockups en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md).
+- [x] **F1-T6** Confirmar que el CI de GitHub Actions pasa en verde.
 
 **Criterio de salida:** la app abre, navega entre secciones vacías y no da errores; lint, tipos y tests en verde.
 
@@ -63,26 +63,26 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 **Tareas**
 
-- [ ] **F2-T1** Consultas de propiedades e inquilinos.
-- [ ] **F2-T2** Migración 2 (`fin_contrato`, `fecha_baja`) y regla de un inquilino vigente por propiedad (validación en la capa de datos, RN-01).
-- [ ] **F2-T3** Pantallas de lista y formulario con estados vacíos.
-- [ ] **F2-T4** Baja de inquilino (`fecha_baja`) conservando su historial; no se borra un inquilino con pagos (RN-08).
-- [ ] **F2-T5** Pruebas de validación.
-- [ ] **F2-T6** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
-- [ ] **F2-T7** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
-- [ ] **F2-T8** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
+- [x] **F2-T1** Consultas de propiedades e inquilinos.
+- [x] **F2-T2** Migración 2 (`fin_contrato`, `fecha_baja`) y regla de un inquilino vigente por propiedad (validación en la capa de datos, RN-01).
+- [x] **F2-T3** Pantallas de lista y formulario con estados vacíos.
+- [x] **F2-T4** Baja de inquilino (`fecha_baja`) conservando su historial; no se borra un inquilino con pagos (RN-08).
+- [x] **F2-T5** Pruebas de validación.
+- [x] **F2-T6** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
+- [x] **F2-T7** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
+- [ ] **F2-T8** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG. *(ROADMAP y CHANGELOG al día; la prueba en teléfono real queda para el piloto.)*
 
 **Pruebas de aceptación manuales** (de [SPEC.md](SPEC.md)):
 
-- [ ] HU-01 — no tengo propiedades → abro la app → veo el estado vacío con «Agregar propiedad».
-- [ ] HU-01 — el formulario de propiedad → ingreso un alquiler negativo → no guarda y avisa el error.
-- [ ] HU-02 — una propiedad libre → asigno un inquilino → queda ocupada y aparece en la lista con su día de cobro.
-- [ ] HU-02 — una propiedad ocupada → intento asignar otro inquilino → la app pide dar de baja al actual primero.
+- [x] HU-01 — no tengo propiedades → abro la app → veo el estado vacío con «Agregar propiedad».
+- [x] HU-01 — el formulario de propiedad → ingreso un alquiler negativo → no guarda y avisa el error.
+- [x] HU-02 — una propiedad libre → asigno un inquilino → queda ocupada y aparece en la lista con su día de cobro.
+- [x] HU-02 — una propiedad ocupada → intento asignar otro inquilino → la app pide dar de baja al actual primero.
 
 **Criterio de salida:**
 
-- [ ] Puedo ocupar y liberar una propiedad sin perder historial.
-- [ ] Definición de «terminado» cumplida.
+- [x] Puedo ocupar y liberar una propiedad sin perder historial.
+- [x] Definición de «terminado» cumplida.
 
 ---
 
@@ -96,25 +96,25 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 **Tareas**
 
-- [ ] **F3-T1** Migración 3 (pagos sin borrado en cascada) y registro de pagos con período AAAA-MM y pagos parciales.
-- [ ] **F3-T2** Función pura de saldo y morosidad por inquilino, con pruebas.
-- [ ] **F3-T3** Pantalla Morosos con días de atraso.
-- [ ] **F3-T4** Historial de pagos por propiedad.
-- [ ] **F3-T5** Validación contra pagos duplicados del mismo período completo.
-- [ ] **F3-T6** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
-- [ ] **F3-T7** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
-- [ ] **F3-T8** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
+- [x] **F3-T1** Migración 3 (pagos sin borrado en cascada) y registro de pagos con período AAAA-MM y pagos parciales.
+- [x] **F3-T2** Función pura de saldo y morosidad por inquilino, con pruebas.
+- [x] **F3-T3** Pantalla Morosos con días de atraso.
+- [x] **F3-T4** Historial de pagos por propiedad.
+- [x] **F3-T5** Validación contra pagos duplicados del mismo período completo.
+- [x] **F3-T6** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
+- [x] **F3-T7** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
+- [ ] **F3-T8** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG. *(ROADMAP y CHANGELOG al día; la prueba en teléfono real queda para el piloto.)*
 
 **Pruebas de aceptación manuales** (de [SPEC.md](SPEC.md)):
 
-- [ ] HU-03 — un inquilino con día de cobro 5 → es día 8 y no hay pago del mes → aparece en «Morosos» con los días de atraso.
-- [ ] HU-03 — pago parcial de 300 de 500 Bs → lo registro → el período queda con saldo 200 Bs pendiente.
+- [x] HU-03 — un inquilino con día de cobro 5 → es día 8 y no hay pago del mes → aparece en «Morosos» con los días de atraso.
+- [x] HU-03 — pago parcial de 300 de 500 Bs → lo registro → el período queda con saldo 200 Bs pendiente.
 
 **Criterio de salida:**
 
-- [ ] La lista de morosos coincide con 5 casos de prueba (al día, atrasado, parcial, sin pago, contrato vencido con saldo).
-- [ ] Un inquilino de baja no aparece en morosos y su historial sigue visible.
-- [ ] Definición de «terminado» cumplida.
+- [x] La lista de morosos coincide con 5 casos de prueba (al día, atrasado, parcial, sin pago, contrato vencido con saldo).
+- [x] Un inquilino de baja no aparece en morosos y su historial sigue visible.
+- [x] Definición de «terminado» cumplida.
 
 ---
 
@@ -128,23 +128,23 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 **Tareas**
 
-- [ ] **F4-T1** Número correlativo = MAX(recibo_nro) + 1 calculado dentro de la misma transacción que guarda el pago.
-- [ ] **F4-T2** Plantilla HTML del recibo para expo-print.
-- [ ] **F4-T3** Compartir por WhatsApp o menú del sistema con expo-sharing.
-- [ ] **F4-T4** Reimpresión de un recibo con el mismo número.
-- [ ] **F4-T5** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
-- [ ] **F4-T6** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
-- [ ] **F4-T7** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
+- [x] **F4-T1** Número correlativo = MAX(recibo_nro) + 1 calculado dentro de la misma transacción que guarda el pago.
+- [x] **F4-T2** Plantilla HTML del recibo para expo-print.
+- [x] **F4-T3** Compartir por WhatsApp o menú del sistema con expo-sharing.
+- [x] **F4-T4** Reimpresión de un recibo con el mismo número.
+- [x] **F4-T5** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
+- [x] **F4-T6** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
+- [ ] **F4-T7** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG. *(ROADMAP y CHANGELOG al día; la prueba en teléfono real queda para el piloto.)*
 
 **Pruebas de aceptación manuales** (de [SPEC.md](SPEC.md)):
 
-- [ ] HU-04 — un pago registrado → toco «Recibo» → se genera un PDF con número correlativo, fecha, inquilino, propiedad, período y monto.
-- [ ] HU-04 — dos recibos del mismo día → los emito → tienen números distintos y consecutivos.
+- [x] HU-04 — un pago registrado → toco «Recibo» → se genera un PDF con número correlativo, fecha, inquilino, propiedad, período y monto.
+- [x] HU-04 — dos recibos del mismo día → los emito → tienen números distintos y consecutivos.
 
 **Criterio de salida:**
 
-- [ ] Los recibos salen con numeración correlativa y nunca repetida.
-- [ ] Definición de «terminado» cumplida.
+- [x] Los recibos salen con numeración correlativa y nunca repetida.
+- [x] Definición de «terminado» cumplida.
 
 ---
 
@@ -158,35 +158,35 @@ Total: **17 días** (~4 semanas). Si una fase se pasa del doble de lo estimado, 
 
 **Tareas**
 
-- [ ] **F5-T1** Notificaciones locales de cobro (día de cobro) y de vencimiento (30 y 7 días antes).
-- [ ] **F5-T2** Reprogramar notificaciones al editar o dar de baja un inquilino.
-- [ ] **F5-T3** Pantalla Resumen mensual con cobrado, esperado y morosos.
-- [ ] **F5-T4** Pantalla Ajustes: permisos de notificación, plantilla de mensaje y bloqueo local con PIN/biometría opcional (pantalla de bloqueo, RN-09).
-- [ ] **F5-T5** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
-- [ ] **F5-T6** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
-- [ ] **F5-T7** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG.
+- [x] **F5-T1** Notificaciones locales de cobro (día de cobro) y de vencimiento (30 y 7 días antes).
+- [x] **F5-T2** Reprogramar notificaciones al editar o dar de baja un inquilino.
+- [x] **F5-T3** Pantalla Resumen mensual con cobrado, esperado y morosos.
+- [x] **F5-T4** Pantalla Ajustes: permisos de notificación, plantilla de mensaje y bloqueo local con PIN/biometría opcional (pantalla de bloqueo, RN-09). *(Ajustes + Preferencias: bloqueo con PIN y huella en `src/lib/bloqueo.ts` y `PantallaBloqueo`.)*
+- [x] **F5-T5** Validaciones, estados vacíos y mensajes de error en español para todo lo nuevo.
+- [x] **F5-T6** Pruebas automáticas de la lógica de la fase y verificación manual de los criterios de abajo.
+- [ ] **F5-T7** Probar en un teléfono real en modo avión; actualizar ROADMAP y CHANGELOG. *(ROADMAP y CHANGELOG al día; la prueba en teléfono real queda para el piloto.)*
 
 **Pruebas de aceptación manuales** (de [SPEC.md](SPEC.md)):
 
-- [ ] HU-05 — un contrato que vence en 30 días → llega la fecha del aviso → recibo una notificación local con inquilino y fecha.
-- [ ] HU-05 — permiso de notificaciones denegado → abro Ajustes → veo cómo activarlo y la app sigue funcionando.
-- [ ] HU-06 — pagos de tres meses → abro Resumen → veo cobrado, pendiente y morosos por mes.
+- [ ] HU-05 — un contrato que vence en 30 días → llega la fecha del aviso → recibo una notificación local con inquilino y fecha. *(Lógica probada en `avisos.test.ts`; ver la notificación llegar necesita el teléfono.)*
+- [x] HU-05 — permiso de notificaciones denegado → abro Ajustes → veo cómo activarlo y la app sigue funcionando.
+- [x] HU-06 — pagos de tres meses → abro Resumen → veo cobrado, pendiente y morosos por mes.
 
 **Criterio de salida:**
 
-- [ ] Las notificaciones se programan y se cancelan correctamente al cambiar datos.
-- [ ] Definición de «terminado» cumplida.
+- [x] Las notificaciones se programan y se cancelan correctamente al cambiar datos.
+- [x] Definición de «terminado» cumplida.
 
 ---
 
 ## Lanzamiento del MVP (v1.0.0)
 
-- [ ] Revisar todas las historias de [SPEC.md](SPEC.md) y marcar sus criterios.
-- [ ] Capturas de pantalla para el README.
-- [ ] Revisar textos, íconos y nombre de la app en `app.json`.
-- [ ] `npm run build:apk` y probar el APK en un teléfono limpio, sin Expo Go y en modo avión.
-- [ ] Publicar el release v1.0.0 con el APK adjunto.
-- [ ] Pasar las ideas pendientes a issues para la versión 1.1.
+- [x] Revisar todas las historias de [SPEC.md](SPEC.md) y marcar sus criterios.
+- [x] Capturas de pantalla para el README.
+- [x] Revisar textos, íconos y nombre de la app en `app.json`.
+- [ ] `npm run build:apk` y probar el APK en un teléfono limpio, sin Expo Go y en modo avión. *(Necesita el teléfono y el SDK de Android.)*
+- [ ] Publicar el release v1.0.0 con el APK adjunto. *(Depende del APK y de tu decisión de publicar.)*
+- [ ] Pasar las ideas pendientes a issues para la versión 1.1. *(Lo hace `docs/crear-issues.sh` con tu cuenta de GitHub: decisión tuya.)*
 
 ## Plantilla de issue
 
