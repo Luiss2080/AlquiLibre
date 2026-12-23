@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -123,11 +123,11 @@ export default function EstadisticasPantalla() {
                   ['trending-up', 'Promedio por mes', promedio, formatearMontoCorto, 'marca'],
                 ] as const
               ).map(([icono, texto, valor, formato, variante]) => (
-                <Hoja key={texto} relleno={espacios.l} style={estilos.kpi}>
+                <Hoja key={texto} relleno={espacios.l} style={{ flexDirection: 'row', alignItems: 'center', gap: espacios.m }}>
                   <IconoMarca icono={icono} tamano={42} variante={variante} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={estilos.kpiTexto}>{texto}</Text>
-                    <Contador valor={valor} formato={formato} style={estilos.kpiValor} />
+                  <View className="flex-1">
+                    <Text className="text-[13px] text-gris">{texto}</Text>
+                    <Contador valor={valor} formato={formato} className="text-[22px] font-black text-tinta" />
                   </View>
                 </Hoja>
               ))}
@@ -192,7 +192,7 @@ export default function EstadisticasPantalla() {
                 colores={[colores.peligro]}
                 alto={130}
               />
-              <Text style={estilos.nota}>El mes en curso no cuenta como moroso hasta que termina.</Text>
+              <Text className="mt-3 text-center text-nota text-gris">El mes en curso no cuenta como moroso hasta que termina.</Text>
             </Hoja>
           </Aparece>
         </>
@@ -200,10 +200,3 @@ export default function EstadisticasPantalla() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  kpi: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  kpiTexto: { fontSize: 13, color: colores.gris },
-  kpiValor: { fontSize: 22, fontWeight: '900', color: colores.tinta },
-  nota: { fontSize: 12.5, color: colores.gris, marginTop: espacios.m, textAlign: 'center' },
-});
