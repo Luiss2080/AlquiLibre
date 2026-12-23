@@ -11,10 +11,7 @@ function useCrecer(dep: unknown, duracion = 900) {
   const [anim] = useState(() => new Animated.Value(0));
   const [p, setP] = useState(0);
   useEffect(() => {
-    if (reducir) {
-      setP(1);
-      return;
-    }
+    if (reducir) return;
     anim.setValue(0);
     const id = anim.addListener(({ value }) => setP(value));
     const a = Animated.timing(anim, {
@@ -29,7 +26,7 @@ function useCrecer(dep: unknown, duracion = 900) {
       anim.removeListener(id);
     };
   }, [dep, reducir, anim, duracion]);
-  return p;
+  return reducir ? 1 : p;
 }
 
 export type SerieBarra = { etiqueta: string; valores: number[] };
