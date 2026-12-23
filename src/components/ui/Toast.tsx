@@ -4,7 +4,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ANCHO_HOJA } from '../../ui/responsive';
-import { colores, espacios } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { useReducirMovimiento } from './movimiento';
 
 export type DatosToast = {
@@ -16,11 +16,21 @@ export type DatosToast = {
   duracion?: number;
 };
 
-const ICONO = { exito: 'checkmark-circle', info: 'information-circle', error: 'alert-circle' } as const;
+const ICONO = {
+  exito: 'checkmark-circle',
+  info: 'information-circle',
+  error: 'alert-circle',
+} as const;
 const COLOR = { exito: '#34D399', info: '#7DD3FC', error: '#FCA5A5' } as const;
 
 /** Aviso breve que entra desde abajo, se queda unos segundos y sale solo. */
-export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }) | null; onCerrar: () => void }) {
+export function Toast({
+  datos,
+  onCerrar,
+}: {
+  datos: (DatosToast & { id: number }) | null;
+  onCerrar: () => void;
+}) {
   const { bottom } = useSafeAreaInsets();
   const reducir = useReducirMovimiento();
   const [progreso] = useState(() => new Animated.Value(0));
@@ -34,7 +44,13 @@ export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }
   useEffect(() => {
     if (!datos) return;
     progreso.setValue(reducir ? 1 : 0);
-    if (!reducir) Animated.spring(progreso, { toValue: 1, useNativeDriver: nativo, damping: 16, stiffness: 200 }).start();
+    if (!reducir)
+      Animated.spring(progreso, {
+        toValue: 1,
+        useNativeDriver: nativo,
+        damping: 16,
+        stiffness: 200,
+      }).start();
     const espera = setTimeout(onCerrar, datos.duracion ?? (datos.accion ? 6000 : 4000));
     return () => clearTimeout(espera);
   }, [datos, onCerrar, progreso, reducir, nativo]);
@@ -42,13 +58,19 @@ export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }
   useEffect(() => {
     if (datos || !visible) return;
     if (reducir) return;
-    Animated.timing(progreso, { toValue: 0, duration: 180, useNativeDriver: nativo }).start(() => setVisible(null));
+    Animated.timing(progreso, { toValue: 0, duration: 180, useNativeDriver: nativo }).start(() =>
+      setVisible(null),
+    );
   }, [datos, visible, progreso, reducir, nativo]);
 
   if (!visible) return null;
   const tipo = visible.tipo ?? 'exito';
   return (
-    <View pointerEvents="box-none" style={[estilos.capa, { bottom: bottom + 104 }]}>
+    <View
+      pointerEvents="box-none"
+      className="absolute left-0 right-0 items-center px-4"
+      style={{ bottom: bottom + 104 }}
+    >
       <Animated.View
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
@@ -56,12 +78,14 @@ export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }
           estilos.toast,
           {
             opacity: progreso,
-            transform: [{ translateY: progreso.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
+            transform: [
+              { translateY: progreso.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) },
+            ],
           },
         ]}
       >
         <Ionicons name={ICONO[tipo]} size={22} color={COLOR[tipo]} />
-        <Text style={estilos.texto} numberOfLines={2}>
+        <Text className="flex-1 text-white text-[14.5px] font-semibold" numberOfLines={2}>
           {visible.mensaje}
         </Text>
         {visible.accion ? (
@@ -73,7 +97,9 @@ export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }
               onCerrar();
             }}
           >
-            <Text style={estilos.accion}>{visible.accion.texto}</Text>
+            <Text className="text-[#34D399] text-[14.5px] font-black uppercase">
+              {visible.accion.texto}
+            </Text>
           </Pressable>
         ) : null}
       </Animated.View>
@@ -82,7 +108,6 @@ export function Toast({ datos, onCerrar }: { datos: (DatosToast & { id: number }
 }
 
 const estilos = StyleSheet.create({
-  capa: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: espacios.l },
   toast: {
     width: '100%',
     maxWidth: ANCHO_HOJA,
@@ -99,6 +124,4 @@ const estilos = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 14,
   },
-  texto: { flex: 1, color: colores.blanco, fontSize: 14.5, fontWeight: '600' },
-  accion: { color: '#34D399', fontSize: 14.5, fontWeight: '900', textTransform: 'uppercase' },
 });
