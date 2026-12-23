@@ -127,6 +127,9 @@ export default function DetallePropiedad() {
                 {formatearMontoCorto(propiedad.monto_mensual)}
               </Text>
               <Text className="text-13 text-gris">de alquiler por mes</Text>
+              {propiedad.monto_desde && propiedad.monto_nuevo != null ? (
+                <Chip tono="info" icono="calendar" texto={`${formatearMontoCorto(propiedad.monto_nuevo)} desde ${periodoCorto(propiedad.monto_desde)}`} />
+              ) : null}
             </View>
           </View>
           <View className="flex-row mt-4 border-t border-t-linea pt-3">

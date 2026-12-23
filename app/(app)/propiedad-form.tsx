@@ -25,9 +25,12 @@ import {
 } from '../../src/db/propiedades';
 import type { NuevoPropiedad } from '../../src/db/tipos';
 import { useAvisoCambios } from '../../src/hooks/useAvisoCambios';
+import { periodoSiguiente } from '../../src/lib/alquiler';
 import { TIPOS_PROPIEDAD } from '../../src/lib/catalogo';
+import { formatearMonto } from '../../src/lib/format';
 import { usePermiso } from '../../src/lib/sesion';
-import { nombreRepetido, validarPropiedad, type Errores } from '../../src/lib/validacion';
+import { aNumero, nombreRepetido, validarPropiedad, type Errores } from '../../src/lib/validacion';
+import { periodoCorto } from '../../src/ui/formato';
 import { tipos } from '../../src/ui/imagenes';
 import { colores, espacios, radios } from '../../src/ui/tokens';
 import { useColores } from '../../src/ui/tema';
@@ -48,24 +51,35 @@ export default function FormularioPropiedad() {
   const [original, setOriginal] = useState<Form>(VACIO);
   const [errores, setErrores] = useState<Errores<NuevoPropiedad>>({});
   const [guardando, setGuardando] = useState(false);
+  const [montoVigente, setMontoVigente] = useState<number | null>(null);
+  const [ocupada, setOcupada] = useState(false);
   const set = (k: keyof Form) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const hayCambios = JSON.stringify(f) !== JSON.stringify(original);
   const { permitirSalida } = useAvisoCambios(hayCambios);
 
   useEffect(() => {
     if (editando === null) return;
-    obtenerPropiedad(db, editando).then((p) => {
+    obtenerPropiedad(db, editando).then(async (p) => {
       if (!p) return;
       const datos = {
         nombre: p.nombre,
         direccion: p.direccion ?? '',
-        monto: String(p.monto_mensual),
+        // Si hay un cambio programado se muestra ese monto: es el último que decidiste.
+        monto: String(p.monto_nuevo ?? p.monto_mensual),
         tipo: p.tipo,
       };
       setF(datos);
       setOriginal(datos);
+      setMontoVigente(p.monto_mensual);
+      setOcupada(!!(await listarPropiedades(db)).find((x) => x.id === p.id)?.inquilino_vigente);
     });
   }, [db, editando]);
+
+  const montoForm = aNumero(f.monto);
+  const ayudaMonto =
+    ocupada && montoVigente !== null && !Number.isNaN(montoForm) && montoForm > 0 && montoForm !== montoVigente
+      ? `Tiene inquilino: este mes se cobra ${formatearMonto(montoVigente)} y el nuevo monto aplica desde ${periodoCorto(periodoSiguiente())}`
+      : 'Si la propiedad tiene inquilino, un cambio de monto aplica desde el próximo mes';
 
   async function guardar() {
     const r = validarPropiedad({
@@ -215,7 +229,7 @@ export default function FormularioPropiedad() {
             keyboardType="decimal-pad"
             placeholder="1500"
             error={errores.monto_mensual}
-            ayuda="Si cambia a mitad de contrato, el nuevo monto aplica desde el próximo cobro"
+            ayuda={ayudaMonto}
           />
         </Hoja>
       </Aparece>
