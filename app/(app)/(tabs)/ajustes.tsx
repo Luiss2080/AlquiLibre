@@ -1,0 +1,195 @@
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
+
+import {
+  Aparece,
+  Avatar,
+  BotonContorno,
+  BotonDegradado,
+  Campo,
+  Chip,
+  EncabezadoApp,
+  Hoja,
+  OpcionHoja,
+  Pantalla,
+  Separador,
+  TituloSeccion,
+  useDialogos,
+} from '../../../src/components/ui';
+import { avisosActivos, CLAVE_AVISOS, CLAVE_PLANTILLA, guardarAjuste, leerPlantilla } from '../../../src/db/ajustes';
+import { aplicarPlantilla, PLANTILLA_POR_DEFECTO } from '../../../src/lib/avisos';
+import { estadoPermiso, pedirPermiso, reprogramarAvisos, type EstadoPermiso } from '../../../src/lib/notificaciones';
+import { etiquetaRol } from '../../../src/lib/roles';
+import { cerrarSesion, usePermiso, useSesion } from '../../../src/lib/sesion';
+import { colores, espacios } from '../../../src/ui/tokens';
+
+const TEXTO_PERMISO: Record<EstadoPermiso, string> = {
+  concedido: 'Permiso concedido: recibirás avisos de cobro y de vencimiento.',
+  pendiente: 'Aún no diste permiso para las notificaciones.',
+  denegado: 'Las notificaciones están bloqueadas. Actívalas en Ajustes del teléfono › Aplicaciones › AlquiLibre › Notificaciones.',
+};
+
+export default function Ajustes() {
+  const db = useSQLiteContext();
+  const router = useRouter();
+  const dialogos = useDialogos();
+  const sesion = useSesion();
+  const editaPlantilla = usePermiso('editarPlantilla');
+  const gestionaEquipo = usePermiso('gestionarEquipo');
+  const datosRecibo = usePermiso('datosRecibo');
+  const verResumen = usePermiso('verResumen');
+  const [permiso, setPermiso] = useState<EstadoPermiso>('pendiente');
+  const [activos, setActivos] = useState(true);
+  const [plantilla, setPlantilla] = useState(PLANTILLA_POR_DEFECTO);
+  const [guardada, setGuardada] = useState(PLANTILLA_POR_DEFECTO);
+  const [errorPlantilla, setErrorPlantilla] = useState('');
+  const [programados, setProgramados] = useState<number | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      estadoPermiso().then(setPermiso).catch(() => setPermiso('denegado'));
+      avisosActivos(db).then(setActivos);
+      leerPlantilla(db).then((p) => {
+        setPlantilla(p);
+        setGuardada(p);
+      });
+    }, [db]),
+  );
+
+  async function pedir() {
+    const p = await pedirPermiso().catch(() => 'denegado' as const);
+    setPermiso(p);
+    if (p === 'concedido') setProgramados(await reprogramarAvisos(db));
+    else if (p === 'denegado') Linking.openSettings().catch(() => undefined);
+  }
+
+  async function alternar(valor: boolean) {
+    setActivos(valor);
+    await guardarAjuste(db, CLAVE_AVISOS, valor ? '1' : '0');
+    setProgramados(await reprogramarAvisos(db));
+  }
+
+  async function guardarPlantilla() {
+    if (!plantilla.trim()) return setErrorPlantilla('Completa este campo');
+    setErrorPlantilla('');
+    await guardarAjuste(db, CLAVE_PLANTILLA, plantilla.trim());
+    setGuardada(plantilla.trim());
+    await dialogos.avisar({ titulo: 'Guardado', mensaje: 'Se usará al cobrar por WhatsApp.', tipo: 'exito' });
+  }
+
+  async function salir() {
+    const ok = await dialogos.confirmar({ titulo: '¿Cerrar sesión?', mensaje: 'Tus datos quedan guardados en este teléfono.', icono: 'log-out-outline' });
+    if (ok) await cerrarSesion();
+  }
+
+  const vista = aplicarPlantilla(plantilla, { nombre: 'Carla', propiedad: 'Depto 3B', saldo: 'Bs 500,00' });
+
+  return (
+    <Pantalla
+      conBarraInferior
+      encabezado={
+        <EncabezadoApp
+          izquierda={<Avatar nombre={sesion?.nombre ?? '?'} tamano={52} claro />}
+          antetitulo="Ajustes"
+          titulo={sesion?.nombre ?? ''}
+          subtitulo={sesion ? `@${sesion.usuario} · ${etiquetaRol(sesion.rol)}` : undefined}
+        />
+      }
+    >
+      <Aparece>
+        <Hoja relleno={espacios.m}>
+          <OpcionHoja icono="key" texto="Cambiar contraseña" detalle="Pide la actual por seguridad" onPress={() => router.push('/cambiar-clave')} />
+          {gestionaEquipo ? (
+            <>
+              <Separador />
+              <OpcionHoja icono="people" texto="Equipo" detalle="Encargados de cobro que usan este teléfono" onPress={() => router.push('/equipo')} />
+            </>
+          ) : null}
+          {datosRecibo ? (
+            <>
+              <Separador />
+              <OpcionHoja icono="id-card" texto="Datos para el recibo" detalle="Tu nombre, CI y teléfono en cada PDF" onPress={() => router.push('/datos-recibo')} />
+            </>
+          ) : null}
+        </Hoja>
+      </Aparece>
+
+      <Aparece indice={1}>
+        <TituloSeccion titulo="Avisos" subtitulo="Día de cobro · contratos a 30 y 7 días" icono="notifications" />
+      </Aparece>
+      <Aparece indice={2}>
+        <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+          <View style={estilos.fila}>
+            <Text style={estilos.textoFila}>Recordatorios en el teléfono</Text>
+            <Switch
+              value={activos}
+              onValueChange={alternar}
+              accessibilityLabel="Activar avisos"
+              trackColor={{ true: colores.acento, false: colores.linea }}
+              thumbColor={colores.blanco}
+            />
+          </View>
+          <View style={estilos.fila}>
+            <Chip tono={permiso === 'concedido' ? 'exito' : permiso === 'denegado' ? 'peligro' : 'aviso'} texto={permiso === 'concedido' ? 'Permitidas' : permiso === 'denegado' ? 'Bloqueadas' : 'Sin permiso'} />
+            {programados !== null ? <Text style={estilos.nota}>{programados} avisos programados</Text> : null}
+          </View>
+          <Text style={estilos.nota}>{TEXTO_PERMISO[permiso]}</Text>
+          {permiso !== 'concedido' ? (
+            <BotonContorno texto={permiso === 'denegado' ? 'Abrir ajustes del teléfono' : 'Permitir notificaciones'} icono="notifications-outline" onPress={pedir} />
+          ) : null}
+        </Hoja>
+      </Aparece>
+
+      {editaPlantilla ? (
+        <>
+          <Aparece indice={3}>
+            <TituloSeccion titulo="Mensaje de cobro" subtitulo="Usa {nombre}, {propiedad} y {saldo}" icono="chatbubble-ellipses" />
+          </Aparece>
+          <Aparece indice={4}>
+            <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
+              <Campo etiqueta="Mensaje por WhatsApp" icono="logo-whatsapp" value={plantilla} onChangeText={setPlantilla} multiline error={errorPlantilla} />
+              <View style={estilos.vista}>
+                <Text style={estilos.vistaTitulo}>Vista previa</Text>
+                <Text style={estilos.vistaTexto}>{vista}</Text>
+              </View>
+              <BotonDegradado texto="Guardar mensaje" icono="save-outline" onPress={guardarPlantilla} deshabilitado={plantilla.trim() === guardada} />
+              <BotonContorno texto="Restablecer el mensaje original" onPress={() => setPlantilla(PLANTILLA_POR_DEFECTO)} />
+            </Hoja>
+          </Aparece>
+        </>
+      ) : null}
+
+      {verResumen ? (
+        <Aparece indice={5}>
+          <Hoja relleno={espacios.m}>
+            <OpcionHoja icono="bar-chart" variante="acento" texto="Resumen mensual" detalle="Cobrado vs. esperado y exportar a CSV" onPress={() => router.push('/resumen-mensual')} />
+            <Separador />
+            <OpcionHoja icono="document-text" variante="acento" texto="Recibos" detalle="Todos los recibos emitidos" onPress={() => router.push('/recibos')} />
+          </Hoja>
+        </Aparece>
+      ) : null}
+
+      <Aparece indice={6}>
+        <Hoja relleno={espacios.l} style={estilos.acerca}>
+          <Text style={estilos.acercaTitulo}>AlquiLibre 1.1</Text>
+          <Text style={estilos.nota}>Funciona sin internet. Tus datos viven solo en este teléfono.</Text>
+        </Hoja>
+      </Aparece>
+
+      <BotonContorno texto="Cerrar sesión" icono="log-out-outline" peligro onPress={salir} />
+    </Pantalla>
+  );
+}
+
+const estilos = StyleSheet.create({
+  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacios.s },
+  textoFila: { fontSize: 15, fontWeight: '700', color: colores.tinta, flex: 1 },
+  nota: { fontSize: 13, color: colores.gris, lineHeight: 18 },
+  vista: { backgroundColor: '#ECFDF5', borderRadius: 18, padding: espacios.m, gap: 4 },
+  vistaTitulo: { fontSize: 12, fontWeight: '800', color: colores.acentoOscuro },
+  vistaTexto: { fontSize: 14, color: '#065F46', lineHeight: 19 },
+  acerca: { alignItems: 'center', gap: 4 },
+  acercaTitulo: { fontSize: 15, fontWeight: '800', color: colores.tinta },
+});
