@@ -50,7 +50,7 @@ export function leerEstado(crudo: string | null): EstadoIntentos {
 }
 
 /** Contador guardado en el equipo (sobrevive a cerrar la app), uno por pantalla: login o recuperar. */
-export function contadorIntentos(nombre: 'login' | 'recuperar') {
+export function contadorIntentos(nombre: 'login' | 'recuperar' | 'pin') {
   const clave = `alquilibre_intentos_${nombre}`;
   const cargar = async () => leerEstado(await leer(clave).catch(() => null));
   return {
