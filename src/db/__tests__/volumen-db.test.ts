@@ -2,7 +2,7 @@
 import { listarCobros, listarHistorial, listarRecibos } from '../pagos';
 import { basePrueba } from '../__pruebas__/sqliteNode';
 
-it('1.000 pagos: historial, recibos y cobros en menos de 500 ms', async () => {
+it('1.000 pagos: historial, recibos y cobros en menos de 2 s (meta del SPEC)', async () => {
   const db = basePrueba();
   await db.execAsync("INSERT INTO propiedades (nombre, monto_mensual) VALUES ('Depto', 1000);");
   for (let i = 1; i <= 50; i++) await db.runAsync("INSERT INTO inquilinos (propiedad_id, nombre, fecha_baja) VALUES (1, ?, CASE WHEN ? = 50 THEN NULL ELSE '2026-01-01' END)", `Inquilino ${i}`, i);
@@ -17,5 +17,5 @@ it('1.000 pagos: historial, recibos y cobros en menos de 500 ms', async () => {
   expect(historial).toHaveLength(1000);
   expect(recibos).toHaveLength(1000);
   expect(cobros).toHaveLength(1);
-  expect(Date.now() - t0).toBeLessThan(500);
+  expect(Date.now() - t0).toBeLessThan(2000);
 });

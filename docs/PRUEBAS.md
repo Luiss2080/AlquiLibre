@@ -107,7 +107,7 @@ Casos transversales: **CP-06-T1** modo avión · **CP-06-T2** cerrar y reabrir l
 | CD-02 | Actualizar de una versión anterior con datos cargados | Las migraciones nuevas se aplican y no se pierde ningún registro | Aprobado (migraciones solo agregan; respaldo de versión anterior se restaura en `respaldo.test.ts`) |
 | CD-03 | Borrar un registro padre | Los hijos se borran o se bloquea con mensaje, según el esquema | Aprobado (`reglas-db.test.ts`: inquilino con pagos o acta firmada no se borra; `esquema.test.ts` RN-08) |
 | CD-04 | Intentar guardar con campos obligatorios vacíos | No se inserta nada y se marcan los campos | Aprobado (`validacion.test.ts`, `componentes.test.tsx`) |
-| CD-05 | Cargar 1.000 registros de prueba | Las listas siguen fluidas (scroll sin trabas) y abren en menos de 2 s | Datos aprobado (`volumen-db.test.ts`, menos de 500 ms; listas de a 40); la fluidez en un teléfono de gama baja necesita el teléfono |
+| CD-05 | Cargar 1.000 registros de prueba | Las listas siguen fluidas (scroll sin trabas) y abren en menos de 2 s | Datos aprobado (`volumen-db.test.ts`, menos de 2 s; listas de a 40); la fluidez en un teléfono de gama baja necesita el teléfono |
 
 ## 6. Regresión al cerrar cada fase
 
