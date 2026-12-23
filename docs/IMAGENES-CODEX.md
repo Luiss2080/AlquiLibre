@@ -45,10 +45,10 @@
 
 | Archivo actual | Dónde se usa | Acción | Reemplazo |
 |---|---|---|---|
-| `assets/images/app-icon.png` (1254², glifo plano) | `app.json` (ícono, splash y adaptive), `app/(tabs)/index.tsx:89` y `:119`, `app/bloqueo.tsx:97` | **Reemplazar** | `app-icon.png` nuevo (imagen 1) |
-| `assets/images/login-hero.png` (1742×903) | `src/components/Cabecera.tsx` (`FondoIlustrado`, en todas las cabeceras), `app/bloqueo.tsx:94` | **Reemplazar** | `cabecera-login.png` para el bloqueo (imagen 2) y `cabecera-inicio.png` para las cabeceras (imagen 4) |
-| `assets/images/empty-pagos.png` | `app/(tabs)/index.tsx:209` | **Reemplazar** | `vacio-pagos.png` (imagen 8) |
-| `assets/images/empty-propiedades.png` | `app/(tabs)/propiedades.tsx:33` | **Reemplazar** | `vacio-propiedades.png` (imagen 8) |
+| `assets/images/marca/app-icon.png` (1254², glifo plano) | `app.json` (ícono, splash y adaptive), `app/(tabs)/index.tsx:89` y `:119`, `app/bloqueo.tsx:97` | **Reemplazar** | `app-icon.png` nuevo (imagen 1) |
+| `assets/images/cabeceras/login-hero.png` (1742×903) | `src/components/Cabecera.tsx` (`FondoIlustrado`, en todas las cabeceras), `app/bloqueo.tsx:94` | **Reemplazar** | `cabecera-login.png` para el bloqueo (imagen 2) y `cabecera-inicio.png` para las cabeceras (imagen 4) |
+| `assets/images/vacios/empty-pagos.png` | `app/(tabs)/index.tsx:209` | **Reemplazar** | `vacio-pagos.png` (imagen 8) |
+| `assets/images/vacios/empty-propiedades.png` | `app/(tabs)/propiedades.tsx:33` | **Reemplazar** | `vacio-propiedades.png` (imagen 8) |
 | — | `app/bloqueo.tsx` (parte de abajo) | **Nueva** | `pie-login.png` (imagen 3) |
 | — | `app.json` → `android.adaptiveIcon.foregroundImage` | **Nueva** | `adaptive-icon.png` (imagen 5) |
 | — | `app.json` → `splash.image` | **Nueva** | `splash.png` (imagen 6) |
@@ -67,7 +67,7 @@ Cuando las imágenes estén listas, hay que tocar el código en commits aparte:
 
 ## 1. Logo e ícono de la app
 
-- **Archivo:** `assets/images/app-icon.png`
+- **Archivo:** `assets/images/marca/app-icon.png`
 - **Generación:** 1024×1024 · **Final:** 1024×1024 · **Fondo:** opaco, sin transparencia
 - **Uso:** ícono de la tienda y del teléfono, logo del bloqueo y de la tarjeta de Inicio
 
@@ -87,7 +87,7 @@ Sin texto, sin letras, sin números, sin marcas reales, sin personas. Alta defin
 
 ## 2. Cabecera del login y del bloqueo
 
-- **Archivo:** `assets/images/cabecera-login.png`
+- **Archivo:** `assets/images/cabeceras/cabecera-login.png`
 - **Generación:** 1536×1024 · **Final:** recortar a 1536×977 (proporción 841:535 de CrucePass) · **Fondo:** opaco
 - **Uso:** parte superior de `app/bloqueo.tsx` (pantalla de PIN). El logo y el texto «AlquiLibre» con el eslogan van encima, a la izquierda, desde el código.
 
@@ -109,7 +109,7 @@ Sin texto, sin letras, sin números, sin logos ni marcas reales, sin personas, s
 
 ## 3. Pie del login y del bloqueo
 
-- **Archivo:** `assets/images/pie-login.png`
+- **Archivo:** `assets/images/cabeceras/pie-login.png`
 - **Generación:** 1536×1024 · **Final:** recortar a 1536×466 (proporción 841:255) usando la franja inferior · **Fondo:** opaco
 - **Uso:** borde inferior de `app/bloqueo.tsx`, debajo del teclado de PIN y de la fila de redes sociales.
 
@@ -129,7 +129,7 @@ Sin texto, sin letras, sin logos, sin personas, sin marca de agua. Proporción f
 
 ## 4. Cabecera de Inicio y de las pestañas
 
-- **Archivo:** `assets/images/cabecera-inicio.png`
+- **Archivo:** `assets/images/cabeceras/cabecera-inicio.png`
 - **Generación:** 1536×1024 · **Final:** recortar a 1536×685 (proporción 841:375) · **Fondo:** opaco
 - **Uso:** `FondoIlustrado` en `src/components/Cabecera.tsx`, detrás del saludo, el avatar y los botones de Inicio, Propiedades, Inquilinos, Cobrar y Ajustes. El código pone encima un degradado azul que va de opaco a transparente de izquierda a derecha.
 
@@ -151,7 +151,7 @@ Sin texto, sin letras, sin números, sin logos ni carteles legibles, sin persona
 
 ## 5. Primer plano del ícono adaptable (Android)
 
-- **Archivo:** `assets/images/adaptive-icon.png`
+- **Archivo:** `assets/images/marca/adaptive-icon.png`
 - **Generación:** 1024×1024 · **Final:** 1024×1024 · **Fondo:** **transparente** (PNG con alfa)
 - **Uso:** `app.json` → `android.adaptiveIcon.foregroundImage`, con `backgroundColor: "#2563EB"`.
 
@@ -167,7 +167,7 @@ Sin texto, sin letras, sin marcas.
 
 ## 6. Pantalla de carga (splash)
 
-- **Archivo:** `assets/images/splash.png`
+- **Archivo:** `assets/images/marca/splash.png`
 - **Generación:** 1024×1536 · **Final:** 1284×2778 (agrandar el fondo; el logo queda centrado) · **Fondo:** opaco
 - **Uso:** `app.json` → `splash.image` con `resizeMode: "cover"` y `backgroundColor: "#1E3A8A"`.
 
@@ -185,18 +185,18 @@ Minimalista y elegante. Sin texto, sin letras, sin logos reales.
 
 ## 7. Favicon (web)
 
-- **Archivo:** `assets/images/favicon.png`
+- **Archivo:** `assets/images/marca/favicon.png`
 - **No se genera con Codex:** se deriva del ícono nuevo.
 
 ```bash
-npx sharp-cli -i assets/images/app-icon.png -o assets/images/favicon.png resize 48 48
+npx sharp-cli -i assets/images/marca/app-icon.png -o assets/images/marca/favicon.png resize 48 48
 ```
 
 ---
 
 ## 8. Ilustraciones de estado vacío
 
-- **Archivos:** `assets/images/vacio-*.png`
+- **Archivos:** `assets/images/vacios/vacio-*.png`
 - **Generación:** 1024×1024 · **Final:** 640×640 · **Fondo:** **transparente**
 - **Uso:** `src/components/EstadoVacio.tsx` (se muestran a 160×160).
 
@@ -220,12 +220,15 @@ Composición centrada con 15% de margen a cada lado, amigable y simple, que se l
 | `vacio-al-dia.png` | Morosos vacío: «Nadie está atrasado» (`morosos.tsx:36`) | un calendario mensual con todas las casillas marcadas con pequeños checks verdes y un escudo con check grande verde delante |
 | `vacio-sin-asignar.png` | Registrar pago sin inquilinos (`registrar-pago.tsx:61`) | una llave y una casa unidas por una línea punteada con un hueco en el medio, como si faltara conectar |
 | `vacio-error.png` | Error al cargar (`propiedades.tsx:31`) | una nube gris azulada con un pequeño rayo y una flecha circular de reintentar en celeste |
+| `vacio-recibos.png` | Recibos sin datos (`app/(app)/recibos.tsx`) | una carpeta abierta celeste con dos recibos de papel con borde en zigzag asomando y un pequeño sello con check verde |
+| `vacio-busqueda.png` | Búsqueda sin resultados (listas con buscador) | una lupa azul grande sobre una tarjeta en blanco con líneas tenues, con un pequeño signo de interrogación celeste |
+| `vacio-equipo.png` | Ajustes › Equipo sin encargados | una persona simple (sin rostro) con una carpeta y una llave colgada, junto a un círculo verde con signo «+» |
 
 ---
 
 ## 9. Marca para recibos (PDF)
 
-- **Archivo:** `assets/images/recibo-marca.png`
+- **Archivo:** `assets/images/recibo/recibo-marca.png`
 - **Generación:** 1536×1024 · **Final:** 1200×300 · **Fondo:** **transparente**
 - **Uso:** encabezado del recibo en `app/recibo/[id].tsx` y en el PDF que se comparte por WhatsApp.
 
@@ -279,6 +282,35 @@ Fondo #F1F5F9. Todos los textos en español y sin faltas. Sin marcas de agua.
 
 ---
 
+## 12. Catálogo de tipos de propiedad
+
+- **Archivos:** `assets/images/tipos/tipo-*.png`
+- **Generación:** 1024×1024 · **Final:** 512×512 · **Fondo:** **transparente**
+- **Uso:** catálogo de tipos al crear o editar una propiedad (`propiedad-form`), miniatura de cada propiedad en la lista y cabecera del detalle. Se muestran entre 56 y 140 px.
+
+Todas de la misma familia: misma cámara isométrica, mismo tamaño aparente, misma luz.
+
+```
+Ilustración 3D isométrica estilo «clay» pulido (render suave, bordes redondeados, materiales mate con brillos leves), para el catálogo de una app de alquileres. Una sola pieza centrada sobre una pequeña base redonda de césped o vereda clara, con sombra suave debajo.
+
+Objeto: {OBJETO}
+
+Paleta: blancos cálidos, celeste #0EA5E9, azul #2563EB, azul profundo #1E3A8A en techos y detalles, verde esmeralda #10B981 en plantas, y toques mínimos ámbar #F59E0B en luces de ventanas.
+
+Cámara isométrica desde arriba a la izquierda, luz de estudio suave. La pieza ocupa el 75% del lienzo con margen parejo. Fondo completamente transparente (PNG con alfa). Sin texto, sin letras, sin números, sin carteles legibles, sin logos ni marcas, sin personas.
+```
+
+| Archivo | Tipo | `{OBJETO}` |
+|---|---|---|
+| `tipo-departamento.png` | Departamento | un edificio de departamentos moderno de 4 pisos con balcones de vidrio y plantas en los balcones |
+| `tipo-casa.png` | Casa | una casa moderna de dos plantas con techo a dos aguas azul, puerta azul y un pequeño jardín con un árbol |
+| `tipo-cuarto.png` | Cuarto | una habitación abierta en corte (como una caja sin una pared) con una cama individual, un escritorio pequeño, una ventana y una lámpara |
+| `tipo-local.png` | Local comercial | un local comercial a la calle con vidriera grande, toldo azul y celeste a rayas y un cartel colgante en blanco sin texto |
+| `tipo-oficina.png` | Oficina | un bloque pequeño de oficinas de vidrio de dos pisos con escritorios visibles a través de las ventanas y una planta en la entrada |
+| `tipo-garaje.png` | Garaje o parqueo | un garaje techado con portón levadizo celeste medio abierto y un auto compacto genérico (sin marca) asomando |
+
+---
+
 ## Lista de control al recibir las imágenes
 
 - [ ] Los colores coinciden con la paleta: azules, celestes y verde esmeralda solo como acento.
@@ -287,5 +319,5 @@ Fondo #F1F5F9. Todos los textos en español y sin faltas. Sin marcas de agua.
 - [ ] Las curvas inferiores terminan en `#F1F5F9` o en blanco, según la imagen.
 - [ ] Los PNG transparentes (adaptive, vacíos, recibo) tienen el fondo realmente transparente.
 - [ ] Cada archivo pesa menos de 500 KB.
-- [ ] Los 6 estados vacíos se ven de la misma familia.
+- [ ] Los 9 estados vacíos se ven de la misma familia, y los 6 tipos de propiedad también.
 - [ ] Hay un commit por cada imagen añadida o reemplazada, y otro por cada cambio de código que la use.
