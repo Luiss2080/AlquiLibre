@@ -66,9 +66,14 @@ function BarraAvance({ avance }: { avance: number }) {
       className="h-2.5 overflow-hidden rounded-full bg-linea"
       accessibilityLabel={`${avance} por ciento cobrado`}
     >
+      {/* Animated.View no recibe className: el ancho animado y el color van en style. */}
       <Animated.View
-        className="h-full rounded-full bg-acento"
-        style={{ width: ancho.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }}
+        style={{
+          height: '100%',
+          borderRadius: 999,
+          backgroundColor: colores.acento,
+          width: ancho.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }),
+        }}
       />
     </View>
   );
