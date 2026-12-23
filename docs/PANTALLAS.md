@@ -33,8 +33,12 @@
 | Reclamos | `app/(app)/reclamos.tsx`, `reclamo-form.tsx`, `reclamo/[id].tsx` | Lista, formulario y seguimiento |
 | Ayuda | `app/(app)/ayuda.tsx` | Preguntas frecuentes y reporte de problemas |
 | Mi perfil | `app/(app)/perfil.tsx` | Foto, color del avatar y nombre |
-| Preferencias | `app/(app)/preferencias.tsx` | Reducir movimiento, ocultar montos, volver a ver la bienvenida |
-| Respaldo | `app/(app)/respaldo.tsx` | Exportar y restaurar los datos (JSON) |
+| Preferencias | `app/(app)/preferencias.tsx` | Tema (Sistema, Claro, Oscuro), tamaño de texto, reducir movimiento, ocultar montos, bloqueo con PIN y huella, volver a ver la bienvenida |
+| Respaldo | `app/(app)/respaldo.tsx` | Exportar y restaurar los datos (JSON); restaurar eligiendo el archivo o pegando el texto |
+| Dar de baja | `app/(app)/baja/[id].tsx` | Formulario: cierre del contrato con el destino de la garantía (RP-02, solo dueño) |
+| Acta de entrega o devolución | `app/(app)/acta/[id].tsx?tipo=entrega\|devolucion` | Fotos por ambiente, nota y firma; firmada no se modifica (RP-03) |
+| Comparar actas | `app/(app)/acta-comparar/[id].tsx` | Entrega y devolución lado a lado por ambiente |
+| Bloqueo con PIN | `src/components/PantallaBloqueo.tsx` (sobre todo `app/(app)/`) | Teclado de PIN, huella o rostro, límite de intentos (RN-09) |
 | Acerca de | `app/(app)/acerca.tsx` | Versión, términos y privacidad |
 
 Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`. Estilo: kit de `src/components/ui/` (fórmula CrucePass), sin `Alert.alert`.
@@ -47,16 +51,18 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 - Las acciones que borran piden confirmación explícita con el nombre del registro; los cambios rápidos (favoritos, estados) muestran un aviso breve con «Deshacer».
 - En tableta (ancho de 768 o más) el contenido se centra con un ancho máximo, las grillas pasan a 2 o 3 columnas y los formularios a 2 columnas.
 - Las animaciones respetan «Reducir movimiento» del sistema y de Preferencias.
+- Tema claro u oscuro con los mismos tokens (`bg-superficie`, `text-tinta`…; paleta en `src/ui/tema.ts` y `global.css`); el login va siempre en claro. El tamaño de texto (Normal, Grande, Muy grande) escala todas las clases `text-N`.
+- Las listas largas (Historial, Recibos) muestran de a 40 con «Mostrar más»; toda pantalla con datos tiene estado de error con «Reintentar».
 - El botón atrás nunca pierde datos sin avisar: si el formulario tiene cambios, se pregunta antes de salir.
 - Textos en español de Bolivia, tratando de «tú» y siempre claros; montos como `Bs 1.250,00`.
 
 ## 2. Detalle por pantalla
 
-> **Estilo:** NativeWind; la maqueta visual de Inicio y Bloqueo está en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md). La pantalla de «Iniciar sesión» usa una **cuenta local** (usuario y contraseña en el teléfono). Google y Facebook están en pantalla pero avisan que requieren internet; los enlaces de redes se configuran en `src/config/redes.ts`.
+> **Estilo:** NativeWind; la maqueta visual de Inicio y Bloqueo está en [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md). La pantalla de «Iniciar sesión» usa una **cuenta local** (usuario y contraseña en el teléfono). No hay botones de Google ni Facebook (no funcionarían sin servidor); al pie están «Síguenos en redes» con sus íconos reales, configurados en `src/config/redes.ts`.
 
 ### 2.1 Inicio
 
-- **Archivo:** `app/index.tsx`
+- **Archivo:** `app/(app)/(tabs)/index.tsx`
 - **Qué muestra:** Cobrado del mes, pendiente, morosos y próximos vencimientos
 - **Acciones:** Registrar pago, ver morosos
 
@@ -90,7 +96,7 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 
 ### 2.2 Propiedades
 
-- **Archivo:** `app/propiedades.tsx`
+- **Archivo:** `app/(app)/(tabs)/propiedades.tsx`
 - **Qué muestra:** Lista con estado (libre u ocupada) y alquiler
 - **Acciones:** Crear, editar
 - **Historias relacionadas:** HU-01 (sugerido por coincidencia de temas; confirmar al construir).
@@ -123,7 +129,7 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 
 ### 2.3 Detalle de propiedad
 
-- **Archivo:** `app/detalle-de-propiedad.tsx`
+- **Archivo:** `app/(app)/propiedad/[id].tsx`
 - **Qué muestra:** Inquilino actual, historial de pagos, garantía
 - **Acciones:** Asignar o dar de baja inquilino
 - **Historias relacionadas:** HU-01, HU-02, HU-03 (sugerido por coincidencia de temas; confirmar al construir).
@@ -158,7 +164,7 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 
 ### 2.4 Formulario de inquilino
 
-- **Archivo:** `app/formulario-de-inquilino.tsx`
+- **Archivo:** `app/(app)/inquilino-form.tsx`
 - **Qué muestra:** Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato
 - **Acciones:** Guardar
 - **Historias relacionadas:** HU-02, HU-05, HU-06 (sugerido por coincidencia de temas; confirmar al construir).
@@ -209,7 +215,7 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 
 ### 2.5 Registrar pago
 
-- **Archivo:** `app/registrar-pago.tsx`
+- **Archivo:** `app/(app)/registrar-pago.tsx`
 - **Qué muestra:** Período, monto, fecha, nota
 - **Acciones:** Guardar y emitir recibo
 - **Historias relacionadas:** HU-01, HU-02, HU-03, HU-04, HU-05 (sugerido por coincidencia de temas; confirmar al construir).
@@ -242,7 +248,7 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 
 ### 2.6 Morosos
 
-- **Archivo:** `app/morosos.tsx`
+- **Archivo:** `app/(app)/morosos.tsx`
 - **Qué muestra:** Inquilinos atrasados con días de atraso y saldo
 - **Acciones:** Cobrar por WhatsApp
 - **Historias relacionadas:** HU-02, HU-03, HU-04 (sugerido por coincidencia de temas; confirmar al construir).
@@ -275,7 +281,7 @@ Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`.
 
 ### 2.7 Resumen mensual
 
-- **Archivo:** `app/resumen-mensual.tsx`
+- **Archivo:** `app/(app)/resumen-mensual.tsx`
 - **Qué muestra:** Cobrado vs esperado por mes
 - **Acciones:** Cambiar mes, exportar
 - **Historias relacionadas:** HU-06 (sugerido por coincidencia de temas; confirmar al construir).
@@ -344,4 +350,19 @@ llega la fecha del aviso  →  recibo una notificación local con inquilino y fe
 
 ```
 abro Resumen  →  veo cobrado, pendiente y morosos por mes
+```
+
+**Cierre de contrato con garantía y actas (RP-02, RP-03)**
+
+```
+detalle del inquilino  →  Acta de entrega: fotos por ambiente  →  Firmar (ya no cambia)
+al devolver  →  Acta de devolución  →  Comparar lado a lado  →  Dar de baja
+Dar de baja  →  ¿qué pasó con la garantía? (completa, en parte con monto, retenida con motivo)  →  la propiedad queda libre
+```
+
+**Bloqueo de la app (RN-09)**
+
+```
+Preferencias  →  Pedir PIN (4 a 6 dígitos, dos veces)  →  al abrir con «Recordarme» o volver tras 1 minuto pide el PIN o la huella
+5 intentos fallidos  →  espera 30 s (se duplica)  →  «Entrar con mi contraseña» siempre disponible
 ```
