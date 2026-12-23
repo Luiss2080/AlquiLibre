@@ -1,12 +1,12 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
 import { Acordeon, Aparece, Chips, EncabezadoApp, FilaDato, Hoja, Pantalla, TituloSeccion } from '../../src/components/ui';
 import { volver } from '../../src/lib/navegacion';
 import { marca } from '../../src/ui/imagenes';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
 
 type Doc = 'terminos' | 'privacidad';
 
@@ -33,11 +33,11 @@ export default function Acerca() {
   return (
     <Pantalla encabezado={<EncabezadoApp titulo="Acerca de" subtitulo="Versión, términos y privacidad" onAtras={() => volver(router)} />}>
       <Aparece>
-        <Hoja acento relleno={espacios.xl} style={estilos.marca}>
-          <Image source={marca.icono} style={estilos.logo} accessibilityIgnoresInvertColors />
-          <Text style={estilos.app}>AlquiLibre</Text>
-          <Text style={estilos.gris}>Que sepas quién pagó, quién está atrasado y cuándo vence cada contrato.</Text>
-          <View style={{ alignSelf: 'stretch', marginTop: espacios.m }}>
+        <Hoja acento relleno={espacios.xl} style={{ alignItems: 'center', gap: 4 }}>
+          <Image source={marca.icono} className="h-[84px] w-[84px] rounded-[22px]" accessibilityIgnoresInvertColors />
+          <Text className="mt-2 text-2xl font-black text-tinta">AlquiLibre</Text>
+          <Text className="text-center text-[13.5px] leading-[19px] text-gris">Que sepas quién pagó, quién está atrasado y cuándo vence cada contrato.</Text>
+          <View className="mt-3 self-stretch">
             <FilaDato etiqueta="Versión" valor={version} />
             <FilaDato etiqueta="Funciona sin internet" valor="Sí" />
             <FilaDato etiqueta="Licencia" valor="MIT" separador={false} />
@@ -71,10 +71,3 @@ export default function Acerca() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  marca: { alignItems: 'center', gap: 4 },
-  logo: { width: 84, height: 84, borderRadius: 22 },
-  app: { fontSize: 24, fontWeight: '900', color: colores.tinta, marginTop: espacios.s },
-  gris: { fontSize: 13.5, color: colores.gris, textAlign: 'center', lineHeight: 19 },
-});
