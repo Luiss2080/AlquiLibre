@@ -3,8 +3,25 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { Aparece, Aviso, BotonContorno, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, Pulsa, TituloSeccion, useDialogos } from '../../src/components/ui';
-import { actualizarPropiedad, crearPropiedad, eliminarPropiedad, obtenerPropiedad } from '../../src/db/propiedades';
+import {
+  Aparece,
+  Aviso,
+  BotonContorno,
+  BotonDegradado,
+  Campo,
+  EncabezadoApp,
+  Hoja,
+  Pantalla,
+  Pulsa,
+  TituloSeccion,
+  useDialogos,
+} from '../../src/components/ui';
+import {
+  actualizarPropiedad,
+  crearPropiedad,
+  eliminarPropiedad,
+  obtenerPropiedad,
+} from '../../src/db/propiedades';
 import type { NuevoPropiedad } from '../../src/db/tipos';
 import { useAvisoCambios } from '../../src/hooks/useAvisoCambios';
 import { TIPOS_PROPIEDAD } from '../../src/lib/catalogo';
@@ -36,14 +53,24 @@ export default function FormularioPropiedad() {
     if (editando === null) return;
     obtenerPropiedad(db, editando).then((p) => {
       if (!p) return;
-      const datos = { nombre: p.nombre, direccion: p.direccion ?? '', monto: String(p.monto_mensual), tipo: p.tipo };
+      const datos = {
+        nombre: p.nombre,
+        direccion: p.direccion ?? '',
+        monto: String(p.monto_mensual),
+        tipo: p.tipo,
+      };
       setF(datos);
       setOriginal(datos);
     });
   }, [db, editando]);
 
   async function guardar() {
-    const r = validarPropiedad({ nombre: f.nombre, direccion: f.direccion, monto_mensual: f.monto, tipo: f.tipo });
+    const r = validarPropiedad({
+      nombre: f.nombre,
+      direccion: f.direccion,
+      monto_mensual: f.monto,
+      tipo: f.tipo,
+    });
     if (!r.ok) return setErrores(r.errores);
     setErrores({});
     setGuardando(true);
@@ -54,21 +81,35 @@ export default function FormularioPropiedad() {
       volver(router);
     } catch (e) {
       console.error(e);
-      await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+      await dialogos.avisar({
+        titulo: 'No se pudo guardar',
+        mensaje: 'Inténtalo de nuevo.',
+        tipo: 'error',
+      });
     } finally {
       setGuardando(false);
     }
   }
 
   async function borrar() {
-    const ok = await dialogos.confirmar({ titulo: `¿Borrar «${original.nombre}»?`, mensaje: 'No se puede deshacer.', textoAceptar: 'Borrar', icono: 'trash-outline', peligro: true });
+    const ok = await dialogos.confirmar({
+      titulo: `¿Borrar «${original.nombre}»?`,
+      mensaje: 'No se puede deshacer.',
+      textoAceptar: 'Borrar',
+      icono: 'trash-outline',
+      peligro: true,
+    });
     if (!ok || editando === null) return;
     try {
       await eliminarPropiedad(db, editando);
       permitirSalida();
       router.dismissTo('/propiedades');
     } catch (e) {
-      await dialogos.avisar({ titulo: 'No se puede borrar', mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.', tipo: 'aviso' });
+      await dialogos.avisar({
+        titulo: 'No se puede borrar',
+        mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        tipo: 'aviso',
+      });
     }
   }
 
@@ -83,17 +124,35 @@ export default function FormularioPropiedad() {
   if (!gestiona) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso icono="lock-closed" titulo="Solo el dueño" mensaje="Tu cuenta de encargado puede cobrar, pero no crear ni editar propiedades." />
+        <Aviso
+          icono="lock-closed"
+          titulo="Solo el dueño"
+          mensaje="Tu cuenta de encargado puede cobrar, pero no crear ni editar propiedades."
+        />
       </Pantalla>
     );
   }
 
   return (
-    <Pantalla encabezado={encabezado} pie={<BotonDegradado texto={guardando ? 'Guardando…' : 'Guardar propiedad'} icono="save-outline" onPress={guardar} cargando={guardando} />}>
+    <Pantalla
+      encabezado={encabezado}
+      pie={
+        <BotonDegradado
+          texto={guardando ? 'Guardando…' : 'Guardar propiedad'}
+          icono="save-outline"
+          onPress={guardar}
+          cargando={guardando}
+        />
+      }
+    >
       <Aparece>
         <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
           <TituloSeccion titulo="Tipo de propiedad" subtitulo="Elige del catálogo" />
-          <View style={estilos.catalogo} accessibilityRole="radiogroup" accessibilityLabel="Tipo de propiedad">
+          <View
+            className="flex-row flex-wrap gap-2 justify-between"
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Tipo de propiedad"
+          >
             {TIPOS_PROPIEDAD.map((t) => {
               const activo = f.tipo === t.valor;
               return (
@@ -106,7 +165,11 @@ export default function FormularioPropiedad() {
                   style={[estilos.opcion, activo && estilos.opcionActiva]}
                 >
                   <Image source={tipos[t.valor]} style={estilos.imagen} resizeMode="contain" />
-                  <Text style={[estilos.textoOpcion, activo && { color: colores.secundario }]} numberOfLines={1}>
+                  <Text
+                    className="text-[12px] font-extrabold text-tinta mt-0.5"
+                    style={activo && { color: colores.secundario }}
+                    numberOfLines={1}
+                  >
                     {t.texto}
                   </Text>
                 </Pulsa>
@@ -118,8 +181,24 @@ export default function FormularioPropiedad() {
       <Aparece indice={1}>
         <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
           <TituloSeccion titulo="Datos" />
-          <Campo etiqueta="Nombre" icono="home-outline" value={f.nombre} onChangeText={set('nombre')} placeholder="Depto 3B" error={errores.nombre} maxLength={80} />
-          <Campo etiqueta="Dirección (opcional)" icono="location-outline" value={f.direccion} onChangeText={set('direccion')} placeholder="Calle y número" error={errores.direccion} maxLength={80} />
+          <Campo
+            etiqueta="Nombre"
+            icono="home-outline"
+            value={f.nombre}
+            onChangeText={set('nombre')}
+            placeholder="Depto 3B"
+            error={errores.nombre}
+            maxLength={80}
+          />
+          <Campo
+            etiqueta="Dirección (opcional)"
+            icono="location-outline"
+            value={f.direccion}
+            onChangeText={set('direccion')}
+            placeholder="Calle y número"
+            error={errores.direccion}
+            maxLength={80}
+          />
           <Campo
             etiqueta="Alquiler mensual (Bs)"
             icono="cash-outline"
@@ -132,13 +211,14 @@ export default function FormularioPropiedad() {
           />
         </Hoja>
       </Aparece>
-      {editando !== null ? <BotonContorno texto="Borrar propiedad" icono="trash-outline" peligro onPress={borrar} /> : null}
+      {editando !== null ? (
+        <BotonContorno texto="Borrar propiedad" icono="trash-outline" peligro onPress={borrar} />
+      ) : null}
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  catalogo: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.s, justifyContent: 'space-between' },
   opcion: {
     width: '31.5%',
     alignItems: 'center',
@@ -151,5 +231,4 @@ const estilos = StyleSheet.create({
   },
   opcionActiva: { borderColor: colores.secundario, backgroundColor: '#EFF6FF' },
   imagen: { width: 72, height: 72 },
-  textoOpcion: { fontSize: 12, fontWeight: '800', color: colores.tinta, marginTop: 2 },
 });
