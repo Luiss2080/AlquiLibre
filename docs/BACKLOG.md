@@ -85,7 +85,7 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 | `F5-T1` | Notificaciones locales de cobro (día de cobro) y de vencimiento (30 y 7 días antes). | HU-05, HU-06 | integración | Media | 3.5 |
 | `F5-T2` | Reprogramar notificaciones al editar o dar de baja un inquilino. | HU-05, HU-06 | integración | Media | 3.5 |
 | `F5-T3` | Pantalla Resumen mensual con cobrado, esperado y morosos. | HU-05, HU-06 | ui | Media | 3.5 |
-| `F5-T4` | Pantalla Ajustes: permisos de notificación y plantilla de mensaje y bloqueo local con PIN (RN-09). | HU-05, HU-06 | ui, integración | Media | 3.5 |
+| `F5-T4` | Pantalla Ajustes: permisos de notificación, plantilla de mensaje, cuenta (cambiar contraseña, equipo, cerrar sesión) e inicio de sesión local (RN-09). | HU-05, HU-06 | ui, integración | Media | 3.5 |
 | `F5-T5` | Validaciones, estados vacíos y mensajes en español | HU-05, HU-06 | lógica | Media | 3.5 |
 | `F5-T6` | Pruebas automáticas y verificación manual de criterios | HU-05, HU-06 | pruebas | Media | 3.5 |
 | `F5-T7` | Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG | HU-05, HU-06 | pruebas | Media | 3.5 |
