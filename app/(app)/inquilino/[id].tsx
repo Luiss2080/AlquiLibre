@@ -1,7 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -35,7 +35,7 @@ import { diasParaVencer } from '../../../src/lib/pagos';
 import { usePermiso } from '../../../src/lib/sesion';
 import { vacios } from '../../../src/ui/imagenes';
 import { fechaCorta, periodoCorto } from '../../../src/ui/formato';
-import { colores, espacios } from '../../../src/ui/tokens';
+import { espacios } from '../../../src/ui/tokens';
 import { volver } from '../../../src/lib/navegacion';
 
 export default function DetalleInquilino() {
@@ -79,22 +79,40 @@ export default function DetalleInquilino() {
 
   async function borrar() {
     if (!inq) return;
-    const ok = await dialogos.confirmar({ titulo: `¿Borrar «${inq.nombre}»?`, mensaje: 'No se puede deshacer.', textoAceptar: 'Borrar', icono: 'trash-outline', peligro: true });
+    const ok = await dialogos.confirmar({
+      titulo: `¿Borrar «${inq.nombre}»?`,
+      mensaje: 'No se puede deshacer.',
+      textoAceptar: 'Borrar',
+      icono: 'trash-outline',
+      peligro: true,
+    });
     if (!ok) return;
     try {
       await eliminarInquilino(db, inq.id);
       await reprogramarAvisos(db);
       volver(router);
     } catch (e) {
-      await dialogos.avisar({ titulo: 'No se puede borrar', mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.', tipo: 'aviso' });
+      await dialogos.avisar({
+        titulo: 'No se puede borrar',
+        mensaje: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        tipo: 'aviso',
+      });
     }
   }
 
   function whatsapp() {
     if (!inq?.telefono || !cobro) return;
-    const texto = aplicarPlantilla(plantilla, { nombre: inq.nombre, propiedad: cobro.propiedad, saldo: formatearMonto(cobro.saldo) });
+    const texto = aplicarPlantilla(plantilla, {
+      nombre: inq.nombre,
+      propiedad: cobro.propiedad,
+      saldo: formatearMonto(cobro.saldo),
+    });
     Linking.openURL(enlaceWhatsApp(inq.telefono, texto)).catch(() =>
-      dialogos.avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisa que esté instalado.', tipo: 'error' }),
+      dialogos.avisar({
+        titulo: 'No se pudo abrir WhatsApp',
+        mensaje: 'Revisa que esté instalado.',
+        tipo: 'error',
+      }),
     );
   }
 
@@ -107,18 +125,35 @@ export default function DetalleInquilino() {
         inq ? (
           <>
             <BotonFavorito tipo="inquilino" id={inq.id} nombre={inq.nombre} />
-            {gestiona ? <BotonRedondo icono="create-outline" etiqueta="Editar inquilino" onPress={() => router.push({ pathname: '/inquilino-form', params: { id: inq.id } })} /> : null}
+            {gestiona ? (
+              <BotonRedondo
+                icono="create-outline"
+                etiqueta="Editar inquilino"
+                onPress={() => router.push({ pathname: '/inquilino-form', params: { id: inq.id } })}
+              />
+            ) : null}
           </>
         ) : null
       }
     />
   );
 
-  if (inq === undefined) return <Pantalla encabezado={encabezado}><Cargando /></Pantalla>;
+  if (inq === undefined)
+    return (
+      <Pantalla encabezado={encabezado}>
+        <Cargando />
+      </Pantalla>
+    );
   if (inq === null) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso imagen={vacios.error} titulo="No encontramos al inquilino" mensaje="Puede que se haya borrado." accion="Volver" onAccion={() => volver(router)} />
+        <Aviso
+          imagen={vacios.error}
+          titulo="No encontramos al inquilino"
+          mensaje="Puede que se haya borrado."
+          accion="Volver"
+          onAccion={() => volver(router)}
+        />
       </Pantalla>
     );
   }
@@ -131,26 +166,41 @@ export default function DetalleInquilino() {
     <Pantalla encabezado={encabezado}>
       <Aparece>
         <Hoja acento relleno={espacios.l} style={{ gap: espacios.m }}>
-          <View style={estilos.cabeza}>
+          <View className="flex-row items-center gap-4">
             <Avatar nombre={inq.nombre} tamano={60} />
             <View style={{ flex: 1, gap: 6 }}>
-              <View style={estilos.chips}>
+              <View className="flex-row flex-wrap gap-1.5">
                 {!vigente ? (
                   <Chip tono="neutro" texto={`De baja desde ${fechaCorta(inq.fecha_baja)}`} />
                 ) : cobro?.moroso ? (
-                  <Chip tono="peligro" icono="warning" texto={`${cobro.diasAtraso} días de atraso`} />
+                  <Chip
+                    tono="peligro"
+                    icono="warning"
+                    texto={`${cobro.diasAtraso} días de atraso`}
+                  />
                 ) : (
                   <Chip tono="exito" icono="checkmark" texto="Al día" />
                 )}
-                {vigente && dias !== null && dias <= 30 ? <Chip tono="aviso" texto={dias < 0 ? 'Contrato vencido' : `Vence en ${dias} días`} /> : null}
+                {vigente && dias !== null && dias <= 30 ? (
+                  <Chip
+                    tono="aviso"
+                    texto={dias < 0 ? 'Contrato vencido' : `Vence en ${dias} días`}
+                  />
+                ) : null}
               </View>
               {vigente && cobro ? (
                 <>
-                  <Text style={estilos.monto}>{formatearMontoCorto(cobro.saldo)}</Text>
-                  <Text style={estilos.gris}>{cobro.saldo > 0 ? 'saldo de este mes' : 'pagó todo este mes'}</Text>
+                  <Text className="text-[30px] font-black text-tinta">
+                    {formatearMontoCorto(cobro.saldo)}
+                  </Text>
+                  <Text className="text-[13px] text-gris">
+                    {cobro.saldo > 0 ? 'saldo de este mes' : 'pagó todo este mes'}
+                  </Text>
                 </>
               ) : (
-                <Text style={estilos.gris}>{formatearMontoCorto(total)} pagados en total</Text>
+                <Text className="text-[13px] text-gris">
+                  {formatearMontoCorto(total)} pagados en total
+                </Text>
               )}
             </View>
           </View>
@@ -162,15 +212,27 @@ export default function DetalleInquilino() {
           <FilaDato etiqueta="Teléfono" valor={inq.telefono ?? '—'} />
           <FilaDato etiqueta="Día de cobro" valor={`Día ${inq.dia_cobro} de cada mes`} />
           <FilaDato etiqueta="Ingreso" valor={fechaCorta(inq.fecha_ingreso)} />
-          <FilaDato etiqueta="Fin de contrato" valor={inq.fin_contrato ? fechaCorta(inq.fin_contrato) : 'Indefinido'} />
+          <FilaDato
+            etiqueta="Fin de contrato"
+            valor={inq.fin_contrato ? fechaCorta(inq.fin_contrato) : 'Indefinido'}
+          />
           <FilaDato etiqueta="Garantía" valor={formatearMonto(inq.garantia)} separador={false} />
         </Hoja>
       </Aparece>
 
       {vigente ? (
         <Aparece indice={2} style={{ gap: espacios.m }}>
-          <BotonDegradado texto="Registrar pago" icono="cash-outline" variante="acento" onPress={() => router.push({ pathname: '/registrar-pago', params: { inquilinoId: inq.id } })} />
-          {inq.telefono && cobro && cobro.saldo > 0 ? <BotonContorno texto="Cobrar por WhatsApp" icono="logo-whatsapp" onPress={whatsapp} /> : null}
+          <BotonDegradado
+            texto="Registrar pago"
+            icono="cash-outline"
+            variante="acento"
+            onPress={() =>
+              router.push({ pathname: '/registrar-pago', params: { inquilinoId: inq.id } })
+            }
+          />
+          {inq.telefono && cobro && cobro.saldo > 0 ? (
+            <BotonContorno texto="Cobrar por WhatsApp" icono="logo-whatsapp" onPress={whatsapp} />
+          ) : null}
         </Aparece>
       ) : null}
 
@@ -188,7 +250,11 @@ export default function DetalleInquilino() {
                 texto={periodoCorto(g.periodo)}
                 detalle={`${fechaCorta(g.fecha)} · ${metodoDe(g.metodo).texto}`}
                 onPress={() => router.push({ pathname: '/recibo/[id]', params: { id: g.id } })}
-                derecha={<Text style={estilos.montoFila}>{formatearMontoCorto(g.monto)}</Text>}
+                derecha={
+                  <Text className="text-[15px] font-extrabold text-tinta">
+                    {formatearMontoCorto(g.monto)}
+                  </Text>
+                }
               />
             </View>
           ))
@@ -202,15 +268,9 @@ export default function DetalleInquilino() {
           <BotonContorno texto="Borrar inquilino" icono="trash-outline" peligro onPress={borrar} />
         ) : null
       ) : null}
-      {gestiona && vigente && pagos.length === 0 ? <BotonContorno texto="Borrar inquilino" icono="trash-outline" peligro onPress={borrar} /> : null}
+      {gestiona && vigente && pagos.length === 0 ? (
+        <BotonContorno texto="Borrar inquilino" icono="trash-outline" peligro onPress={borrar} />
+      ) : null}
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  monto: { fontSize: 30, fontWeight: '900', color: colores.tinta },
-  gris: { fontSize: 13, color: colores.gris },
-  montoFila: { fontSize: 15, fontWeight: '800', color: colores.tinta },
-});
