@@ -1,8 +1,8 @@
+import { debeBloquear, GRACIA_SEGUNDOS, leerConfig, validarPin } from '../bloqueo';
+
 jest.mock('../almacen', () => ({ leer: jest.fn(), guardar: jest.fn(), borrar: jest.fn() }));
 jest.mock('expo-local-authentication', () => ({}));
 jest.mock('expo-crypto', () => ({}));
-
-import { debeBloquear, GRACIA_SEGUNDOS, leerConfig, validarPin } from '../bloqueo';
 
 describe('bloqueo con PIN (RN-09)', () => {
   it('pide de 4 a 6 números', () => {

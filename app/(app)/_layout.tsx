@@ -1,9 +1,11 @@
 import { Redirect, Stack } from 'expo-router';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, View } from 'react-native';
 
+import { PantallaBloqueo } from '../../src/components/PantallaBloqueo';
 import { obtenerCuenta, sesionDe } from '../../src/db/cuentas';
+import { configBloqueo, debeBloquear, type ConfigBloqueo } from '../../src/lib/bloqueo';
 import { migrarBaseDeDatos } from '../../src/db';
 import { reprogramarAvisos } from '../../src/lib/notificaciones';
 import { cargarPerfil } from '../../src/lib/perfil';
@@ -28,6 +30,23 @@ export default function AppLayout() {
   const colores = useColores();
   const sesion = useSesion();
   const [revisando, setRevisando] = useState(sesion === null);
+  // Bloqueo con PIN: se pide al restaurar una sesión recordada y al volver de segundo plano.
+  const [bloqueo, setBloqueo] = useState<ConfigBloqueo | null>(null);
+  const salioEn = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!sesion) return;
+    const sub = AppState.addEventListener('change', async (estado) => {
+      if (estado !== 'active') {
+        salioEn.current ??= Date.now();
+        return;
+      }
+      const config = await configBloqueo(sesion.cuentaId);
+      if (debeBloquear(config !== null, salioEn.current, Date.now())) setBloqueo(config);
+      salioEn.current = null;
+    });
+    return () => sub.remove();
+  }, [sesion]);
 
   useEffect(() => {
     if (sesion) cargarPerfil(sesion.cuentaId).catch(() => undefined);
@@ -39,7 +58,9 @@ export default function AppLayout() {
       await cargarPreferencias();
       const id = await cuentaRecordada();
       const cuenta = id ? await obtenerCuenta(id) : null;
-      if (cuenta) abrirSesion(await sesionDe(cuenta));
+      if (!cuenta) return;
+      setBloqueo(await configBloqueo(cuenta.id));
+      abrirSesion(await sesionDe(cuenta));
     })()
       .catch(() => undefined)
       .finally(() => setRevisando(false));
@@ -65,6 +86,9 @@ export default function AppLayout() {
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}
       />
+      {bloqueo ? (
+        <PantallaBloqueo nombre={sesion.nombre} config={bloqueo} onDesbloquear={() => setBloqueo(null)} />
+      ) : null}
     </SQLiteProvider>
   );
 }
