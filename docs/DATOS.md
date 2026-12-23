@@ -169,6 +169,8 @@ Migración 1 = esquema inicial (ya en `src/db/schema.ts`). Cada cambio posterior
 | 4 | 5 | Ajustes: plantilla de mensaje y preferencias de aviso (el PIN va en `expo-secure-store`, no en SQLite). |
 | 5 | CrucePass | Tipo de propiedad, nota y método del pago, y quién lo registró. |
 | 6 | CrucePass 2 | Favoritos, avisos leídos de la bandeja y reclamos de inquilinos (todo con `IF NOT EXISTS`). |
+| 7 | Propuesta v2 | `inquilinos.garantia_devuelta` y `garantia_nota` (RN-11); tablas `actas` (una de entrega y una de devolución por inquilino, `UNIQUE (inquilino_id, tipo)`) y `acta_fotos` (ambiente y foto como data URI, viaja en el respaldo). Triggers: un acta firmada no se actualiza ni cambia sus fotos (RN-12); la restauración los quita y los vuelve a crear. |
+| 8 | SPEC §7 | `propiedades.monto_nuevo` y `monto_desde`: cambio de alquiler programado para el próximo período con la propiedad ocupada (RN-13); se aplica solo al abrir la base y al listar los cobros. |
 
 Las migraciones corren serializadas por base (nunca dos a la vez) y cada una vuelve a leer `user_version` dentro de su transacción, así que reintentar o abrir dos pestañas no las aplica dos veces. La base de cuentas (`alquilibre-cuentas.db`) tiene su propia lista; su migración 2 agrega `perfiles` (foto y color del avatar de cada cuenta).
 
@@ -225,5 +227,9 @@ CREATE TABLE pagos (id INTEGER PRIMARY KEY AUTOINCREMENT, inquilino_id INTEGER N
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
 - **RN-08** Un inquilino con pagos no se borra; se da de baja (`fecha_baja`).
 - **RN-09** Bloqueo local con PIN/biometría opcional; el PIN no se guarda en SQLite.
+- **RN-11** Al dar de baja se registra qué pasó con la garantía (retenerla exige motivo).
+- **RN-13** Un cambio de alquiler con la propiedad ocupada aplica desde el próximo período.
+
+La **RN-12** (acta firmada inmutable) sí la cuida la base con triggers, además de la interfaz.
 
 Estas reglas se implementan en `src/lib/` como funciones puras y se prueban de forma automática (ver [PRUEBAS.md](PRUEBAS.md)).
