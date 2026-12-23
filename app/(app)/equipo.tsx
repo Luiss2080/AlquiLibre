@@ -147,7 +147,7 @@ export default function Equipo() {
         <Aparece>
           <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
             <TituloSeccion titulo={`Contraseña nueva para ${reseteando.nombre}`} />
-            <Campo etiqueta="Contraseña nueva" icono="lock-closed-outline" value={nueva} onChangeText={setNueva} secreto error={errorNueva} />
+            <Campo etiqueta="Contraseña nueva" icono="lock-closed-outline" value={nueva} onChangeText={setNueva} secreto error={errorNueva} placeholder="Mínimo 6 caracteres" />
             <BotonDegradado texto="Guardar contraseña" icono="key-outline" onPress={guardarNueva} />
             <BotonContorno texto="Cancelar" onPress={() => setReseteando(null)} />
           </Hoja>
