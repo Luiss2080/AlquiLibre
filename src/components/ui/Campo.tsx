@@ -1,10 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { radios } from '../../ui/tokens';
 import { usePreferencias } from '../../lib/preferencias';
 import { useColores } from '../../ui/tema';
+
+// En el navegador el campo ya marca el foco con su borde: se quita el contorno negro por defecto.
+const SIN_CONTORNO_WEB = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 type Props = TextInputProps & {
   etiqueta: string;
@@ -50,7 +53,7 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, derecha, style, 
             setEnfocado(false);
             resto.onBlur?.(e);
           }}
-          style={[[estilos.entrada, { color: colores.tinta, fontSize: 15 * escala }], resto.multiline && estilos.entradaVarias, style]}
+          style={[[estilos.entrada, { color: colores.tinta, fontSize: 15 * escala }], resto.multiline && estilos.entradaVarias, SIN_CONTORNO_WEB, style]}
         />
         {secreto ? (
           <Pressable
