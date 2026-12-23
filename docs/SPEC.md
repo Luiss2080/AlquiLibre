@@ -28,12 +28,12 @@
 - Recibos numerados en PDF para compartir por WhatsApp.
 - Recordatorios de cobro y de vencimiento de contrato.
 - Resumen de ingresos por mes.
-- Cuenta local con usuario y contraseña (se guarda cifrada en el teléfono, sin servidor), «Recordarme» y pantalla de inicio de sesión con «Síguenos en redes».
-- Interfaz moderna con NativeWind (Tailwind para React Native): pantalla de bloqueo/bienvenida e Inicio tipo panel.
+- Cuentas locales con usuario y contraseña (hash SHA-256 con sal en SQLite, sin servidor), roles Dueño/a y Encargado/a de cobros, «Recordarme», código de recuperación y pantalla de inicio de sesión con «Síguenos en redes».
+- Interfaz moderna con un kit propio de componentes de React Native (`src/components/ui/`): inicio de sesión con cabecera ilustrada e Inicio tipo panel.
 
 ### Fuera del MVP
 
-- Inicio de sesión real con Google o Facebook (requiere internet y servidor; los botones existen pero avisan que no están disponibles), recuperación de contraseña por correo y multiusuario.
+- Inicio de sesión con proveedores externos, recuperación de contraseña por correo y sincronización entre teléfonos (requieren internet y servidor).
 - Servidor propio, nube o sincronización entre dispositivos.
 - Pagos en línea o pasarelas de cobro.
 - Publicación en App Store (iOS).
@@ -51,7 +51,7 @@ Reglas que el código **debe** cumplir. Cada una se cubre con pruebas automátic
 - **RN-06** La garantía es informativa: se registra, no se descuenta automáticamente.
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
 - **RN-08** Un inquilino con pagos no se borra: se da de baja (`fecha_baja`) y conserva su historial y recibos. Solo se puede borrar un inquilino sin pagos.
-- **RN-09** La app pide usuario y contraseña al abrirse, salvo que el usuario haya marcado «Recordarme». La cuenta es local y se guarda en `expo-secure-store`. «Recuperar acceso» permite crear una cuenta nueva; los datos de alquileres se conservan.
+- **RN-09** La app pide usuario y contraseña al abrirse, salvo que el usuario haya marcado «Recordarme». Las cuentas son locales (`alquilibre-cuentas.db`, contraseña con hash y sal); «Recordarme» guarda solo el id en `expo-secure-store`. El dueño recupera el acceso con su código de recuperación; al encargado le pone una contraseña nueva su dueño.
 
 ## 4. Historias de usuario y criterios de aceptación
 
@@ -174,7 +174,7 @@ Criterios comunes a toda historia:
 | Formulario de inquilino | Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato | Guardar |
 | Registrar pago | Período, monto, fecha, nota | Guardar y emitir recibo |
 | Morosos | Inquilinos atrasados con días de atraso y saldo | Cobrar por WhatsApp |
-| Inicio de sesión | Logo, usuario, contraseña, Recordarme, Google/Facebook (no disponibles) y redes | Entrar, crear cuenta, recuperar acceso |
+| Inicio de sesión | Logo, usuario, contraseña, Recordarme, acceso rápido de prueba (solo desarrollo) y redes | Entrar, crear cuenta, recuperar acceso |
 | Resumen mensual | Cobrado vs esperado por mes | Cambiar mes, exportar |
 | Ajustes | Permisos de notificación, plantilla de mensaje | Activar/desactivar |
 
@@ -254,8 +254,8 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 | `expo-notifications` | Recordatorios locales (programados en el teléfono, sin servidor) | Notificaciones |
 | `expo-print` | Generar PDF desde HTML | — |
 | `expo-sharing` | Compartir PDF, CSV o respaldos con otras apps | — |
-| `expo-secure-store` | Guardar el PIN cifrado | — |
-| `nativewind` + `tailwindcss` | Estilos con clases Tailwind | — |
+| `expo-secure-store` | Recordar la sesión («Recordarme») | — |
+| `expo-crypto` | Hash con sal de contraseñas y códigos | — |
 
 ## 9. Riesgos y mitigaciones
 
@@ -263,7 +263,7 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 |---|---|
 | Reclamos sobre recibos | Numeración correlativa inmutable y reimpresión idéntica. |
 | Datos personales del inquilino | Todo queda en el teléfono; el PDF solo incluye lo necesario. |
-| Olvido de la contraseña | «Recuperar acceso» crea una cuenta nueva sin perder los datos de alquileres. |
+| Olvido de la contraseña | «Recuperar acceso» cambia la contraseña con el código de recuperación que se muestra al crear la cuenta; sin servidor no hay otra forma. |
 | Cambios de esquema que rompan datos | Migraciones con `PRAGMA user_version`; nunca editar una migración publicada |
 | El alcance crece | Todo lo que no esté en la sección 2 va a «Después del MVP» en el [ROADMAP](ROADMAP.md) |
 
