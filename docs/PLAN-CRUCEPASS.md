@@ -55,4 +55,5 @@
 ## Pendiente
 
 - Probar en un teléfono real (Android/iOS): notificaciones, compartir PDF y la importación de la cuenta antigua. En la web se probó todo lo demás.
-- El selector de fechas sigue siendo un campo de texto AAAA-MM-DD con botón «Hoy» y plazos rápidos.
+- Hecho: el selector de fechas ahora es un calendario en hoja inferior (con «Hoy» y plazos rápidos).
+- Falta: modo oscuro, tamaño de letra ajustable y probar en teléfono real las sombras de NativeWind, la foto de perfil y el deslizar de las filas.
