@@ -167,6 +167,10 @@ Migración 1 = esquema inicial (ya en `src/db/schema.ts`). Cada cambio posterior
 | 2 | 2 | Fecha de fin de contrato para los avisos de vencimiento (nula si es indefinido). |
 | 3 | 3 | Proteger el historial: los pagos ya no se borran en cascada (RN-08). |
 | 4 | 5 | Ajustes: plantilla de mensaje y preferencias de aviso (el PIN va en `expo-secure-store`, no en SQLite). |
+| 5 | CrucePass | Tipo de propiedad, nota y método del pago, y quién lo registró. |
+| 6 | CrucePass 2 | Favoritos, avisos leídos de la bandeja y reclamos de inquilinos (todo con `IF NOT EXISTS`). |
+
+Las migraciones corren serializadas por base (nunca dos a la vez) y cada una vuelve a leer `user_version` dentro de su transacción, así que reintentar o abrir dos pestañas no las aplica dos veces. La base de cuentas (`alquilibre-cuentas.db`) tiene su propia lista; su migración 2 agrega `perfiles` (foto y color del avatar de cada cuenta).
 
 **Migración 2** (fase 2)
 
@@ -191,6 +195,15 @@ CREATE INDEX idx_pagos_inquilino_id ON pagos(inquilino_id);
 
 ```sql
 CREATE TABLE ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
+```
+
+**Migración 6** (CrucePass 2)
+
+```sql
+CREATE TABLE IF NOT EXISTS favoritos (tipo TEXT NOT NULL CHECK (tipo IN ('propiedad','inquilino')), ref_id INTEGER NOT NULL, creado TEXT NOT NULL, PRIMARY KEY (tipo, ref_id));
+CREATE TABLE IF NOT EXISTS avisos_leidos (clave TEXT PRIMARY KEY, leido TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reclamos (id INTEGER PRIMARY KEY AUTOINCREMENT, propiedad_id INTEGER, inquilino_id INTEGER, categoria TEXT NOT NULL, asunto TEXT NOT NULL, detalle TEXT, prioridad TEXT NOT NULL CHECK (prioridad IN ('baja','media','alta')), estado TEXT NOT NULL CHECK (estado IN ('abierto','en_curso','resuelto')), creado TEXT NOT NULL, actualizado TEXT NOT NULL, autor TEXT);
+CREATE INDEX IF NOT EXISTS idx_reclamos_estado ON reclamos(estado);
 ```
 
 ## 7. Esquema inicial completo
