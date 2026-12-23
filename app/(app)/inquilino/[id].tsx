@@ -72,9 +72,15 @@ export default function DetalleInquilino() {
       peligro: true,
     });
     if (!ok) return;
-    await darDeBaja(db, inq.id, hoyISO());
-    await reprogramarAvisos(db);
-    cargar();
+    try {
+      await darDeBaja(db, inq.id, hoyISO());
+      await reprogramarAvisos(db).catch(() => 0);
+      cargar();
+      dialogos.toast({ mensaje: `${inq.nombre} quedó de baja; la propiedad está libre` });
+    } catch (e) {
+      console.error(e);
+      await dialogos.avisar({ titulo: 'No se pudo dar de baja', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+    }
   }
 
   async function borrar() {
@@ -89,7 +95,8 @@ export default function DetalleInquilino() {
     if (!ok) return;
     try {
       await eliminarInquilino(db, inq.id);
-      await reprogramarAvisos(db);
+      await reprogramarAvisos(db).catch(() => 0);
+      dialogos.toast({ mensaje: `«${inq.nombre}» se borró` });
       volver(router);
     } catch (e) {
       await dialogos.avisar({

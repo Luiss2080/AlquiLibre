@@ -73,9 +73,14 @@ export default function Equipo() {
         peligro: true,
         onPress: async () => {
           const ok = await dialogos.confirmar({ titulo: `¿Quitar a «${c.nombre}»?`, mensaje: 'Ya no podrá iniciar sesión. Los pagos que registró se conservan.', textoAceptar: 'Quitar', peligro: true, icono: 'person-remove-outline' });
-          if (ok && sesion) {
+          if (!ok || !sesion) return;
+          try {
             await eliminarEncargado(sesion.cuentaId, c.id);
             cargar();
+            dialogos.toast({ mensaje: `${c.nombre} ya no está en tu equipo` });
+          } catch (e) {
+            console.error(e);
+            await dialogos.avisar({ titulo: 'No se pudo quitar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
           }
         },
       },
@@ -85,7 +90,13 @@ export default function Equipo() {
   async function guardarNueva() {
     if (nueva.length < 6) return setErrorNueva(nueva ? 'Mínimo 6 caracteres' : 'Completa este campo');
     if (!reseteando || !sesion) return;
-    await restablecerClaveEncargado(sesion.cuentaId, reseteando.id, nueva);
+    try {
+      await restablecerClaveEncargado(sesion.cuentaId, reseteando.id, nueva);
+    } catch (e) {
+      console.error(e);
+      await dialogos.avisar({ titulo: 'No se pudo cambiar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+      return;
+    }
     await dialogos.avisar({ titulo: 'Contraseña cambiada', mensaje: `Dile a ${reseteando.nombre} su contraseña nueva.`, tipo: 'exito' });
     setReseteando(null);
   }

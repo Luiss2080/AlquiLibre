@@ -66,8 +66,9 @@ export default function DetallePropiedad() {
     if (!ok) return;
     try {
       await darDeBaja(db, vigente.id, hoyISO());
-      await reprogramarAvisos(db);
+      await reprogramarAvisos(db).catch(() => 0);
       cargar();
+      dialogos.toast({ mensaje: `${vigente.nombre} quedó de baja; la propiedad está libre` });
     } catch {
       await dialogos.avisar({
         titulo: 'No se pudo guardar',
