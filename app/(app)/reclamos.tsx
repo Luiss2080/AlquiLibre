@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { RefreshControl, Text, View } from 'react-native';
+import { Pressable, RefreshControl, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -21,7 +21,14 @@ import {
   Pulsa,
   useDialogos,
 } from '../../src/components/ui';
-import { cambiarEstadoReclamo, eliminarReclamo, listarReclamos, restaurarReclamo, type EstadoReclamo, type ReclamoDeLista } from '../../src/db/reclamos';
+import {
+  cambiarEstadoReclamo,
+  eliminarReclamo,
+  listarReclamos,
+  restaurarReclamo,
+  type EstadoReclamo,
+  type ReclamoDeLista,
+} from '../../src/db/reclamos';
 import { coincide } from '../../src/lib/catalogo';
 import { volver } from '../../src/lib/navegacion';
 import { categoriaDe, ESTADOS_RECLAMO, PRIORIDADES, siguienteEstado } from '../../src/lib/reclamos';
@@ -55,24 +62,55 @@ export default function Reclamos() {
     await cargar();
     dialogos.toast({
       mensaje: `«${r.asunto}» pasó a ${ESTADOS_RECLAMO[nuevo].texto.toLowerCase()}`,
-      accion: { texto: 'Deshacer', alPresionar: () => cambiarEstadoReclamo(db, r.id, r.estado).then(cargar) },
+      accion: {
+        texto: 'Deshacer',
+        alPresionar: () => cambiarEstadoReclamo(db, r.id, r.estado).then(cargar),
+      },
     });
   }
 
   async function borrar(r: ReclamoDeLista) {
-    const ok = await dialogos.confirmar({ titulo: '¿Borrar este reclamo?', mensaje: r.asunto, peligro: true, textoAceptar: 'Borrar', icono: 'trash-outline' });
+    const ok = await dialogos.confirmar({
+      titulo: '¿Borrar este reclamo?',
+      mensaje: r.asunto,
+      peligro: true,
+      textoAceptar: 'Borrar',
+      icono: 'trash-outline',
+    });
     if (!ok) return;
     await eliminarReclamo(db, r.id);
     await cargar();
-    dialogos.toast({ mensaje: 'Reclamo borrado', tipo: 'info', accion: { texto: 'Deshacer', alPresionar: () => restaurarReclamo(db, r).then(cargar) } });
+    dialogos.toast({
+      mensaje: 'Reclamo borrado',
+      tipo: 'info',
+      accion: { texto: 'Deshacer', alPresionar: () => restaurarReclamo(db, r).then(cargar) },
+    });
   }
 
   function opciones(r: ReclamoDeLista) {
     const sig = siguienteEstado(r.estado);
     dialogos.opciones(r.asunto, [
-      { icono: 'open-outline', texto: 'Ver seguimiento', onPress: () => router.push({ pathname: '/reclamo/[id]', params: { id: r.id } }) },
-      { icono: ESTADOS_RECLAMO[sig].icono, texto: r.estado === 'resuelto' ? 'Reabrir' : `Pasar a «${ESTADOS_RECLAMO[sig].texto}»`, variante: 'acento', onPress: () => avanzar(r) },
-      ...(borra ? [{ icono: 'trash-outline' as const, texto: 'Borrar', peligro: true, onPress: () => borrar(r) }] : []),
+      {
+        icono: 'open-outline',
+        texto: 'Ver seguimiento',
+        onPress: () => router.push({ pathname: '/reclamo/[id]', params: { id: r.id } }),
+      },
+      {
+        icono: ESTADOS_RECLAMO[sig].icono,
+        texto: r.estado === 'resuelto' ? 'Reabrir' : `Pasar a «${ESTADOS_RECLAMO[sig].texto}»`,
+        variante: 'acento',
+        onPress: () => avanzar(r),
+      },
+      ...(borra
+        ? [
+            {
+              icono: 'trash-outline' as const,
+              texto: 'Borrar',
+              peligro: true,
+              onPress: () => borrar(r),
+            },
+          ]
+        : []),
     ]);
   }
 
@@ -80,8 +118,16 @@ export default function Reclamos() {
   const cuenta = (e: EstadoReclamo) => todos.filter((r) => r.estado === e).length;
   const visibles = todos.filter(
     (r) =>
-      (filtro === 'todos' || (filtro === 'activos' ? r.estado !== 'resuelto' : r.estado === filtro)) &&
-      coincide(busqueda, r.asunto, r.detalle, r.propiedad, r.inquilino, categoriaDe(r.categoria).texto),
+      (filtro === 'todos' ||
+        (filtro === 'activos' ? r.estado !== 'resuelto' : r.estado === filtro)) &&
+      coincide(
+        busqueda,
+        r.asunto,
+        r.detalle,
+        r.propiedad,
+        r.inquilino,
+        categoriaDe(r.categoria).texto,
+      ),
   );
 
   return (
@@ -100,15 +146,27 @@ export default function Reclamos() {
       encabezado={
         <EncabezadoApp
           titulo="Reclamos"
-          subtitulo={lista ? `${cuenta('abierto')} abiertos · ${cuenta('en_curso')} en curso` : 'Cargando…'}
+          subtitulo={
+            lista ? `${cuenta('abierto')} abiertos · ${cuenta('en_curso')} en curso` : 'Cargando…'
+          }
           onAtras={() => volver(router)}
-          acciones={<BotonRedondo icono="add" etiqueta="Nuevo reclamo" onPress={() => router.push('/reclamo-form')} />}
+          acciones={
+            <BotonRedondo
+              icono="add"
+              etiqueta="Nuevo reclamo"
+              onPress={() => router.push('/reclamo-form')}
+            />
+          }
         />
       }
     >
       <Aparece>
         <Hoja style={{ gap: espacios.m }}>
-          <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por asunto, propiedad o inquilino" />
+          <Buscador
+            valor={busqueda}
+            onCambiar={setBusqueda}
+            placeholder="Buscar por asunto, propiedad o inquilino"
+          />
           <Chips<Filtro>
             etiqueta="Filtrar reclamos"
             valor={filtro}
@@ -131,7 +189,11 @@ export default function Reclamos() {
           <Aviso
             imagen={todos.length === 0 ? vacios.ayuda : vacios.busqueda}
             titulo={todos.length === 0 ? 'Sin reclamos' : 'Nada por aquí'}
-            mensaje={todos.length === 0 ? 'Anota aquí lo que te piden tus inquilinos (una ducha que gotea, una luz que no prende) y sigue su estado hasta resolverlo.' : 'No hay reclamos con este filtro.'}
+            mensaje={
+              todos.length === 0
+                ? 'Anota aquí lo que te piden tus inquilinos (una ducha que gotea, una luz que no prende) y sigue su estado hasta resolverlo.'
+                : 'No hay reclamos con este filtro.'
+            }
             accion={todos.length === 0 ? 'Anotar un reclamo' : undefined}
             iconoAccion="add-circle-outline"
             onAccion={() => router.push('/reclamo-form')}
@@ -148,37 +210,72 @@ export default function Reclamos() {
                 <View className="rounded-boton bg-white shadow-fila">
                   <FilaDeslizable
                     acciones={[
-                      { texto: r.estado === 'resuelto' ? 'Reabrir' : ESTADOS_RECLAMO[sig].texto, icono: ESTADOS_RECLAMO[sig].icono, color: colores.acento, alPresionar: () => avanzar(r) },
-                      ...(borra ? [{ texto: 'Borrar', icono: 'trash-outline' as const, color: colores.peligro, alPresionar: () => borrar(r) }] : []),
+                      {
+                        texto: r.estado === 'resuelto' ? 'Reabrir' : ESTADOS_RECLAMO[sig].texto,
+                        icono: ESTADOS_RECLAMO[sig].icono,
+                        color: colores.acento,
+                        alPresionar: () => avanzar(r),
+                      },
+                      ...(borra
+                        ? [
+                            {
+                              texto: 'Borrar',
+                              icono: 'trash-outline' as const,
+                              color: colores.peligro,
+                              alPresionar: () => borrar(r),
+                            },
+                          ]
+                        : []),
                     ]}
                   >
-                    <Pulsa
-                      onPress={() => router.push({ pathname: '/reclamo/[id]', params: { id: r.id } })}
-                      onLongPress={() => opciones(r)}
-                      accessibilityLabel={`${r.asunto}. ${est.texto}. Prioridad ${PRIORIDADES[r.prioridad].texto}`}
-                      style={{ padding: espacios.l, backgroundColor: colores.blanco }}
-                    >
-                      <View className="flex-row items-start gap-3">
-                        <View className="h-11 w-11 items-center justify-center rounded-icono bg-azul-claro">
-                          <Ionicons name={cat.icono} size={22} color={colores.secundario} />
-                        </View>
-                        <View className="flex-1 gap-1">
-                          <Text className="text-[15.5px] font-extrabold text-tinta" numberOfLines={2}>
-                            {r.asunto}
-                          </Text>
-                          <Text className="text-[13px] text-gris" numberOfLines={1}>
-                            {[r.propiedad, r.inquilino].filter(Boolean).join(' · ') || cat.texto} · {fechaCorta(r.creado.slice(0, 10))}
-                          </Text>
-                          <View className="mt-0.5 flex-row flex-wrap gap-1.5">
-                            <Chip texto={est.texto} tono={est.tono} icono={est.icono} />
-                            <Chip texto={`Prioridad ${PRIORIDADES[r.prioridad].texto.toLowerCase()}`} tono={PRIORIDADES[r.prioridad].tono} />
+                    <View className="flex-row bg-white">
+                      <View className="flex-1">
+                        <Pulsa
+                          onPress={() =>
+                            router.push({ pathname: '/reclamo/[id]', params: { id: r.id } })
+                          }
+                          onLongPress={() => opciones(r)}
+                          accessibilityLabel={`${r.asunto}. ${est.texto}. Prioridad ${PRIORIDADES[r.prioridad].texto}`}
+                          style={{ padding: espacios.l, backgroundColor: colores.blanco }}
+                        >
+                          <View className="flex-row items-start gap-3">
+                            <View className="h-11 w-11 items-center justify-center rounded-icono bg-azul-claro">
+                              <Ionicons name={cat.icono} size={22} color={colores.secundario} />
+                            </View>
+                            <View className="flex-1 gap-1">
+                              <Text
+                                className="text-[15.5px] font-extrabold text-tinta"
+                                numberOfLines={2}
+                              >
+                                {r.asunto}
+                              </Text>
+                              <Text className="text-[13px] text-gris" numberOfLines={1}>
+                                {[r.propiedad, r.inquilino].filter(Boolean).join(' · ') ||
+                                  cat.texto}{' '}
+                                · {fechaCorta(r.creado.slice(0, 10))}
+                              </Text>
+                              <View className="mt-0.5 flex-row flex-wrap gap-1.5">
+                                <Chip texto={est.texto} tono={est.tono} icono={est.icono} />
+                                <Chip
+                                  texto={`Prioridad ${PRIORIDADES[r.prioridad].texto.toLowerCase()}`}
+                                  tono={PRIORIDADES[r.prioridad].tono}
+                                />
+                              </View>
+                            </View>
                           </View>
-                        </View>
-                        <Pulsa onPress={() => opciones(r)} accessibilityLabel={`Opciones de ${r.asunto}`} hitSlop={8}>
-                          <Ionicons name="ellipsis-vertical" size={20} color={colores.gris} />
                         </Pulsa>
                       </View>
-                    </Pulsa>
+                      {/* Fuera del botón de la tarjeta: en la web un botón no puede ir dentro de otro. */}
+                      <Pressable
+                        onPress={() => opciones(r)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Opciones de ${r.asunto}`}
+                        hitSlop={8}
+                        className="px-3 pt-4"
+                      >
+                        <Ionicons name="ellipsis-vertical" size={20} color={colores.gris} />
+                      </Pressable>
+                    </View>
                   </FilaDeslizable>
                 </View>
               </Aparece>
@@ -187,7 +284,11 @@ export default function Reclamos() {
         </Grilla>
       )}
       {lista && lista.length > 0 ? (
-        <BotonDegradado texto="Anotar un reclamo" icono="add-circle-outline" onPress={() => router.push('/reclamo-form')} />
+        <BotonDegradado
+          texto="Anotar un reclamo"
+          icono="add-circle-outline"
+          onPress={() => router.push('/reclamo-form')}
+        />
       ) : null}
     </Pantalla>
   );
