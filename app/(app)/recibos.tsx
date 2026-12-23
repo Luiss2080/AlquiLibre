@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import {
   Aparece,
   Aviso,
+  BotonContorno,
   Buscador,
   Cargando,
   Chips,
@@ -25,6 +26,8 @@ import { tipos, vacios } from '../../src/ui/imagenes';
 import { fechaCorta, periodoLargo } from '../../src/ui/formato';
 import { espacios } from '../../src/ui/tokens';
 import { volver } from '../../src/lib/navegacion';
+
+const POR_PAGINA = 40;
 
 type Filtro = 'todos' | 'mes' | 'efectivo' | 'transferencia' | 'qr';
 
@@ -54,12 +57,28 @@ export default function Recibos() {
         g.periodo,
       ),
   );
+  // Se pintan de a POR_PAGINA recibos; el contador y el total cuentan todos los filtrados.
+  const [limite, setLimite] = useState(POR_PAGINA);
+  const filtrosClave = `${filtro}|${busqueda}`;
+  const [filtrosPrevios, setFiltrosPrevios] = useState(filtrosClave);
+  if (filtrosPrevios !== filtrosClave) {
+    setFiltrosPrevios(filtrosClave);
+    setLimite(POR_PAGINA);
+  }
+  const quedan = Math.max(0, visibles.length - limite);
   // Agrupados por período para leer la lista como un talonario.
-  const grupos = visibles.reduce<Record<string, PagoDeLista[]>>((acc, g) => {
+  const grupos = visibles.slice(0, limite).reduce<Record<string, PagoDeLista[]>>((acc, g) => {
     (acc[g.periodo] ??= []).push(g);
     return acc;
   }, {});
   const total = visibles.reduce((t, g) => t + g.monto, 0);
+  // Totales por mes con todos los filtrados (aunque la página muestre solo una parte del mes).
+  const porMes = visibles.reduce<Record<string, { n: number; monto: number }>>((acc, g) => {
+    const m = (acc[g.periodo] ??= { n: 0, monto: 0 });
+    m.n += 1;
+    m.monto += g.monto;
+    return acc;
+  }, {});
 
   return (
     <Pantalla
@@ -117,10 +136,10 @@ export default function Recibos() {
         />
       ) : (
         Object.entries(grupos).map(([periodo, pagos], n) => (
-          <Aparece key={periodo} indice={n + 1} style={{ gap: espacios.m }}>
+          <Aparece key={periodo} indice={Math.min(n + 1, 8)} style={{ gap: espacios.m }}>
             <TituloSeccion
               titulo={periodoLargo(periodo)}
-              subtitulo={`${pagos.length} recibos · ${formatearMontoCorto(pagos.reduce((t, g) => t + g.monto, 0))}`}
+              subtitulo={`${porMes[periodo].n} recibos · ${formatearMontoCorto(porMes[periodo].monto)}`}
             />
             <Hoja relleno={espacios.m}>
               {pagos.map((g, i) => (
@@ -144,6 +163,13 @@ export default function Recibos() {
           </Aparece>
         ))
       )}
+      {quedan > 0 ? (
+        <BotonContorno
+          texto={`Mostrar más (quedan ${quedan})`}
+          icono="chevron-down"
+          onPress={() => setLimite((l) => l + POR_PAGINA)}
+        />
+      ) : null}
     </Pantalla>
   );
 }

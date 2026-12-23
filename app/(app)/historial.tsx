@@ -7,6 +7,7 @@ import { RefreshControl, Text, View } from 'react-native';
 import {
   Aparece,
   Aviso,
+  BotonContorno,
   BotonRedondo,
   Buscador,
   Chips,
@@ -34,6 +35,8 @@ import { usePermiso } from '../../src/lib/sesion';
 import { tipos, vacios } from '../../src/ui/imagenes';
 import { periodoCorto } from '../../src/ui/formato';
 import { colores, espacios } from '../../src/ui/tokens';
+
+const POR_PAGINA = 40;
 
 type Metodo = 'todos' | 'efectivo' | 'transferencia' | 'qr';
 const ORDENES: { valor: Orden; texto: string; icono: keyof typeof Ionicons.glyphMap }[] = [
@@ -64,8 +67,18 @@ export default function Historial() {
 
   const visibles = filtrarHistorial(lista ?? [], { metodo, rango, busqueda, orden });
   const total = visibles.reduce((t, g) => t + g.monto, 0);
+  // Con años de pagos la lista crece: se pintan de a POR_PAGINA (los totales cuentan todo).
+  const [limite, setLimite] = useState(POR_PAGINA);
+  const filtrosClave = `${metodo}|${rango}|${busqueda}|${orden}`;
+  const [filtrosPrevios, setFiltrosPrevios] = useState(filtrosClave);
+  if (filtrosPrevios !== filtrosClave) {
+    setFiltrosPrevios(filtrosClave);
+    setLimite(POR_PAGINA);
+  }
+  const pagina = visibles.slice(0, limite);
+  const quedan = visibles.length - pagina.length;
   // Agrupado por día solo cuando se ordena por fecha; por monto va en una sola lista.
-  const grupos = orden === 'recientes' || orden === 'antiguos' ? agruparPorDia(visibles) : [{ fecha: '', pagos: visibles }];
+  const grupos = orden === 'recientes' || orden === 'antiguos' ? agruparPorDia(pagina) : [{ fecha: '', pagos: pagina }];
 
   function elegirOrden() {
     dialogos.opciones(
@@ -191,6 +204,13 @@ export default function Historial() {
           </Aparece>
         ))
       )}
+      {quedan > 0 ? (
+        <BotonContorno
+          texto={`Mostrar más (quedan ${quedan})`}
+          icono="chevron-down"
+          onPress={() => setLimite((l) => l + POR_PAGINA)}
+        />
+      ) : null}
     </Pantalla>
   );
 }
