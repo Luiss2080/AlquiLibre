@@ -8,7 +8,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colores, degradados, radios } from '../../ui/tokens';
+import { degradados, radios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { FondoDegradado } from './FondoDegradado';
 import { Pulsa } from './Pulsa';
 
@@ -33,6 +34,7 @@ export function BotonDegradado({
   style,
   variante = 'marca',
 }: Props) {
+  const colores = useColores();
   const inactivo = deshabilitado || cargando;
   const fondo =
     variante === 'acento'
@@ -57,7 +59,7 @@ export function BotonDegradado({
             {icono ? (
               <Ionicons name={icono} size={21} color={colores.blanco} style={estilos.icono} />
             ) : null}
-            <Text className="text-white text-[16px] font-extrabold">{texto}</Text>
+            <Text className="text-white text-16 font-extrabold">{texto}</Text>
           </>
         )}
       </View>
@@ -84,6 +86,7 @@ export function BotonContorno({
   style,
   peligro,
 }: PropsContorno) {
+  const colores = useColores();
   const color = peligro ? colores.peligro : colores.secundario;
   return (
     <Pulsa
@@ -94,8 +97,8 @@ export function BotonContorno({
       style={[
         estilos.contorno,
         {
-          borderColor: peligro ? '#FECACA' : '#BFDBFE',
-          backgroundColor: peligro ? '#FEF2F2' : colores.blanco,
+          borderColor: peligro ? (colores.oscuro ? '#7F1D1D' : '#FECACA') : colores.oscuro ? '#1E3A8A' : '#BFDBFE',
+          backgroundColor: peligro ? colores.peligroSuave : colores.superficie,
         },
         deshabilitado && estilos.inactivo,
         style,
@@ -103,7 +106,7 @@ export function BotonContorno({
     >
       <View className="flex-row items-center justify-center px-4">
         {icono ? <Ionicons name={icono} size={20} color={color} style={estilos.icono} /> : null}
-        <Text className="text-white text-[16px] font-extrabold" style={{ color }}>
+        <Text className="text-white text-16 font-extrabold" style={{ color }}>
           {texto}
         </Text>
       </View>

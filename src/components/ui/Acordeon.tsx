@@ -10,7 +10,8 @@ import {
   View,
 } from 'react-native';
 
-import { colores, espacios } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { useReducirMovimiento } from './movimiento';
 import { Pulsa } from './Pulsa';
 
@@ -20,6 +21,7 @@ type Props = { pregunta: string; respuesta: string; abierto?: boolean; onAlterna
 
 /** Pregunta frecuente que se despliega con animación y flecha que gira. */
 export function Acordeon({ pregunta, respuesta, abierto: abiertoExterno, onAlternar }: Props) {
+  const colores = useColores();
   const reducir = useReducirMovimiento();
   const [abiertoLocal, setAbiertoLocal] = useState(false);
   const abierto = abiertoExterno ?? abiertoLocal;
@@ -51,7 +53,7 @@ export function Acordeon({ pregunta, respuesta, abierto: abiertoExterno, onAlter
         style={estilos.cabeza}
       >
         <View className="flex-row items-center gap-3">
-          <Text className="flex-1 text-[15px] font-extrabold text-tinta">{pregunta}</Text>
+          <Text className="flex-1 text-15 font-extrabold text-tinta">{pregunta}</Text>
           <Animated.View
             style={{
               transform: [
@@ -66,7 +68,7 @@ export function Acordeon({ pregunta, respuesta, abierto: abiertoExterno, onAlter
         </View>
       </Pulsa>
       {abierto ? (
-        <Text className="text-[14px] leading-[20px] text-gris pb-3">{respuesta}</Text>
+        <Text className="text-14 leading-20 text-gris pb-3">{respuesta}</Text>
       ) : null}
     </View>
   );

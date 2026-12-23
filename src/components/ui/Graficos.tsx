@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
-import { colores, espacios } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { useReducirMovimiento } from './movimiento';
 
 /** Progreso de 0 a 1 que crece al montar (o salta a 1 si se reduce el movimiento). */
@@ -62,7 +63,7 @@ export function GraficoBarras({
               accessible
               accessibilityLabel={`${d.etiqueta}: ${d.valores.map(formato).join(' y ')}`}
             >
-              <Text className="text-[10.5px] font-extrabold text-gris mb-1" numberOfLines={1}>
+              <Text className="text-10.5 font-extrabold text-gris mb-1" numberOfLines={1}>
                 {total > 0 ? formato(total) : ''}
               </Text>
               <View
@@ -101,7 +102,7 @@ export function GraficoBarras({
         {datos.map((d) => (
           <Text
             key={d.etiqueta}
-            className="flex-1 text-center text-[12px] font-bold text-gris"
+            className="flex-1 text-center text-12 font-bold text-gris"
             numberOfLines={1}
           >
             {d.etiqueta}
@@ -121,7 +122,7 @@ export function Leyenda({ items }: { items: { texto: string; color: string }[] }
       {items.map((it) => (
         <View key={it.texto} className="flex-row items-center gap-1.5">
           <View className="w-2.5 h-2.5 rounded-[5px]" style={{ backgroundColor: it.color }} />
-          <Text className="text-[12.5px] text-tinta font-semibold">{it.texto}</Text>
+          <Text className="text-12.5 text-tinta font-semibold">{it.texto}</Text>
         </View>
       ))}
     </View>
@@ -146,6 +147,7 @@ export function GraficoDona({
   centro,
   subcentro,
 }: DonaProps) {
+  const colores = useColores();
   const p = useCrecer(JSON.stringify(porciones), 1000);
   const r = (tamano - grosor) / 2;
   const circ = 2 * Math.PI * r;
@@ -194,8 +196,8 @@ export function GraficoDona({
           </Svg>
         </View>
         <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-          {centro ? <Text className="text-[24px] font-black text-tinta">{centro}</Text> : null}
-          {subcentro ? <Text className="text-[12px] text-gris">{subcentro}</Text> : null}
+          {centro ? <Text className="text-24 font-black text-tinta">{centro}</Text> : null}
+          {subcentro ? <Text className="text-12 text-gris">{subcentro}</Text> : null}
         </View>
       </View>
       <Leyenda

@@ -4,7 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colores, degradados } from '../../ui/tokens';
+import { degradados } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 
 export type Pestana = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -21,6 +22,7 @@ type Props = BottomTabBarProps & {
 
 /** Barra inferior flotante oscura con botón central redondo, como la de CrucePass. */
 export function BarraInferior({ state, navigateToTab, pestanas, central, onCentral }: Props) {
+  const colores = useColores();
   const { bottom } = useSafeAreaInsets();
   return (
     <View
@@ -47,7 +49,7 @@ export function BarraInferior({ state, navigateToTab, pestanas, central, onCentr
                 accessibilityLabel={p.titulo}
                 className="flex-1 items-center justify-end gap-0.5"
               >
-                <View className="w-[68px] h-[68px] rounded-[34px] bg-white items-center justify-center -mt-[34px]">
+                <View className="w-[68px] h-[68px] rounded-[34px] bg-superficie items-center justify-center -mt-[34px]">
                   <LinearGradient
                     colors={degradados.acento as unknown as [string, string]}
                     start={{ x: 0, y: 0 }}
@@ -57,7 +59,7 @@ export function BarraInferior({ state, navigateToTab, pestanas, central, onCentr
                     <Ionicons name={p.icono} size={30} color={colores.blanco} />
                   </LinearGradient>
                 </View>
-                <Text className="text-white text-[11.5px] font-bold" style={{ marginTop: 2 }}>
+                <Text className="text-white text-11.5 font-bold" style={{ marginTop: 2 }}>
                   {p.titulo}
                 </Text>
               </Pressable>
@@ -80,7 +82,7 @@ export function BarraInferior({ state, navigateToTab, pestanas, central, onCentr
                 color={activa ? '#34D399' : colores.blanco}
               />
               <Text
-                className={`text-[11.5px] font-bold ${activa ? 'text-[#34D399]' : 'text-white'}`}
+                className={`text-11.5 font-bold ${activa ? 'text-[#34D399]' : 'text-white'}`}
                 numberOfLines={1}
               >
                 {p.titulo}

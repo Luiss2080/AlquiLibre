@@ -15,7 +15,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ANCHO_HOJA } from '../../ui/responsive';
-import { colores, espacios, radios } from '../../ui/tokens';
+import { espacios, radios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { IconoMarca, type VarianteIcono } from './IconoMarca';
 import { useReducirMovimiento } from './movimiento';
 import { Pulsa } from './Pulsa';
@@ -48,6 +49,7 @@ export function OpcionHoja({
   derecha,
   marcada,
 }: OpcionHojaDatos) {
+  const colores = useColores();
   const cuerpo = (
     <>
       {peligro ? (
@@ -68,14 +70,14 @@ export function OpcionHoja({
       )}
       <View className="flex-1 ml-3 mr-2">
         <Text
-          className="text-[15.5px] font-extrabold text-tinta"
+          className="text-15.5 font-extrabold text-tinta"
           style={peligro && { color: colores.peligro }}
           numberOfLines={1}
         >
           {texto}
         </Text>
         {detalle ? (
-          <Text className="text-[13px] text-gris mt-0.5" numberOfLines={2}>
+          <Text className="text-13 text-gris mt-0.5" numberOfLines={2}>
             {detalle}
           </Text>
         ) : null}
@@ -130,6 +132,7 @@ export function HojaDeslizante({
   onCerrar: () => void;
   children: ReactNode;
 }) {
+  const colores = useColores();
   const { bottom } = useSafeAreaInsets();
   const reducir = useReducirMovimiento();
   const [montada, setMontada] = useState(visible);
@@ -172,7 +175,7 @@ export function HojaDeslizante({
         </Animated.View>
         <Animated.View
           style={[
-            estilos.hoja,
+            [estilos.hoja, { backgroundColor: colores.superficie }],
             { paddingBottom: bottom + espacios.l },
             {
               transform: [
@@ -193,7 +196,7 @@ export function HojaDeslizante({
 export function HojaApp({ visible, titulo, opciones, onCerrar }: Props) {
   return (
     <HojaDeslizante visible={visible} onCerrar={onCerrar}>
-      <Text accessibilityRole="header" className="text-[18px] font-extrabold text-tinta my-4">
+      <Text accessibilityRole="header" className="text-18 font-extrabold text-tinta my-4">
         {titulo}
       </Text>
       <ScrollView style={{ maxHeight: 460 }}>
@@ -209,7 +212,7 @@ export function HojaApp({ visible, titulo, opciones, onCerrar }: Props) {
         ))}
       </ScrollView>
       <Pressable accessibilityRole="button" onPress={onCerrar} className="mt-3 items-center py-3.5">
-        <Text className="text-[15px] font-extrabold text-secundario">Cancelar</Text>
+        <Text className="text-15 font-extrabold text-enlace">Cancelar</Text>
       </Pressable>
     </HojaDeslizante>
   );
@@ -228,7 +231,6 @@ const estilos = StyleSheet.create({
     width: '100%',
     maxWidth: ANCHO_HOJA,
     alignSelf: 'center',
-    backgroundColor: colores.blanco,
     borderTopLeftRadius: radios.tarjeta,
     borderTopRightRadius: radios.tarjeta,
     paddingHorizontal: espacios.xl,

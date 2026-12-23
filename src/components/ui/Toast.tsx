@@ -85,7 +85,7 @@ export function Toast({
         ]}
       >
         <Ionicons name={ICONO[tipo]} size={22} color={COLOR[tipo]} />
-        <Text className="flex-1 text-white text-[14.5px] font-semibold" numberOfLines={2}>
+        <Text className="flex-1 text-white text-14.5 font-semibold" numberOfLines={2}>
           {visible.mensaje}
         </Text>
         {visible.accion ? (
@@ -97,7 +97,7 @@ export function Toast({
               onCerrar();
             }}
           >
-            <Text className="text-[#34D399] text-[14.5px] font-black uppercase">
+            <Text className="text-[#34D399] text-14.5 font-black uppercase">
               {visible.accion.texto}
             </Text>
           </Pressable>

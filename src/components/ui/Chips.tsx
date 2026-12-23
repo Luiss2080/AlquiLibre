@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colores, radios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { Pulsa } from './Pulsa';
 
 export type OpcionChip<T extends string> = {
@@ -20,6 +21,7 @@ type Props<T extends string> = {
 
 /** Fila de chips para elegir una opción (filtros, métodos, períodos). Pasa de línea si no cabe. */
 export function Chips<T extends string>({ opciones, valor, onCambiar, etiqueta }: Props<T>) {
+  const colores = useColores();
   return (
     <View
       className="flex-row flex-wrap gap-2"
@@ -35,7 +37,7 @@ export function Chips<T extends string>({ opciones, valor, onCambiar, etiqueta }
             accessibilityState={{ selected: activo }}
             accessibilityLabel={o.texto}
             onPress={() => onCambiar(o.valor)}
-            style={[estilos.chip, activo && estilos.activo]}
+            style={[[estilos.chip, { backgroundColor: colores.superficie, borderColor: colores.linea }], activo && estilos.activo]}
           >
             <View className="flex-row items-center gap-1.5">
               {o.icono ? (
@@ -45,7 +47,7 @@ export function Chips<T extends string>({ opciones, valor, onCambiar, etiqueta }
                   color={activo ? colores.blanco : colores.secundario}
                 />
               ) : null}
-              <Text className={`text-[13.5px] font-bold ${activo ? 'text-white' : 'text-tinta'}`}>
+              <Text className={`text-13.5 font-bold ${activo ? 'text-white' : 'text-tinta'}`}>
                 {o.texto}
               </Text>
             </View>
@@ -61,9 +63,7 @@ const estilos = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 14,
     borderRadius: radios.pildora,
-    backgroundColor: colores.blanco,
     borderWidth: 1.5,
-    borderColor: colores.linea,
     justifyContent: 'center',
   },
   activo: { backgroundColor: colores.secundario, borderColor: colores.secundario },

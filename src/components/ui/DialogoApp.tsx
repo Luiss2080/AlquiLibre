@@ -47,12 +47,12 @@ export function DialogoApp({
             <IconoMarca icono={icono} tamano={60} variante={peligro ? 'peligro' : variante} />
             <Text
               accessibilityRole="header"
-              className="mt-3 text-[19px] font-extrabold text-tinta text-center"
+              className="mt-3 text-19 font-extrabold text-tinta text-center"
             >
               {titulo}
             </Text>
             {mensaje ? (
-              <Text className="mt-2 text-[15px] text-gris text-center leading-[21px]">
+              <Text className="mt-2 text-15 text-gris text-center leading-21">
                 {mensaje}
               </Text>
             ) : null}
@@ -69,7 +69,7 @@ export function DialogoApp({
               onPress={onCancelar}
               className="mt-3 items-center p-2"
             >
-              <Text className="text-secundario font-extrabold text-[15px]">{textoCancelar}</Text>
+              <Text className="text-enlace font-extrabold text-15">{textoCancelar}</Text>
             </Pressable>
           ) : null}
         </Hoja>

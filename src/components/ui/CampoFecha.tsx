@@ -12,7 +12,8 @@ import {
   NOMBRES_MES,
 } from '../../lib/calendario';
 import { hoyISO } from '../../lib/format';
-import { colores, radios } from '../../ui/tokens';
+import { radios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { HojaDeslizante } from './HojaApp';
 import { Pulsa } from './Pulsa';
 
@@ -38,6 +39,7 @@ export function CampoFecha({
   opcional,
   icono = 'calendar-outline',
 }: Props) {
+  const colores = useColores();
   const [abierto, setAbierto] = useState(false);
   const elegida = leerISO(valor);
   const hoy = leerISO(hoyISO())!;
@@ -59,21 +61,21 @@ export function CampoFecha({
   const borde = error ? colores.peligro : colores.linea;
   return (
     <View className="gap-1.5">
-      <Text className="text-[13px] font-bold text-tinta ml-1">{etiqueta}</Text>
+      <Text className="text-13 font-bold text-tinta ml-1">{etiqueta}</Text>
       <Pulsa
         onPress={abrir}
         accessibilityLabel={`${etiqueta}: ${fechaLarga(valor) || 'sin fecha'}. Abrir calendario`}
-        style={[estilos.caja, { borderColor: borde }]}
+        style={[[estilos.caja, { backgroundColor: colores.fondo }], { borderColor: borde }]}
       >
         <View className="flex-row items-center gap-2.5">
           <View
             className="w-10 h-10 rounded-[20px] bg-azul-claro items-center justify-center"
-            style={error ? { backgroundColor: '#FEE2E2' } : null}
+            style={error ? { backgroundColor: colores.peligroSuave } : null}
           >
             <Ionicons name={icono} size={18} color={error ? colores.peligro : colores.secundario} />
           </View>
           <Text
-            className={`flex-1 text-[15px] ${!elegida ? 'text-gris-claro' : 'text-tinta'}`}
+            className={`flex-1 text-15 ${!elegida ? 'text-gris-claro' : 'text-tinta'}`}
             numberOfLines={1}
           >
             {elegida ? fechaLarga(valor) : 'Elegir fecha'}
@@ -85,14 +87,14 @@ export function CampoFecha({
         <View className="flex-row items-center gap-1 ml-3">
           <Ionicons name="alert-circle" size={14} color={colores.peligro} />
           <Text
-            className="text-peligro text-[12.5px] font-semibold"
+            className="text-peligro text-12.5 font-semibold"
             accessibilityLiveRegion="polite"
           >
             {error}
           </Text>
         </View>
       ) : ayuda ? (
-        <Text className="text-gris text-[12px] ml-3">{ayuda}</Text>
+        <Text className="text-gris text-12 ml-3">{ayuda}</Text>
       ) : null}
 
       <HojaDeslizante visible={abierto} onCerrar={() => setAbierto(false)}>
@@ -106,7 +108,7 @@ export function CampoFecha({
           >
             <Ionicons name="chevron-back" size={22} color={colores.secundario} />
           </Pressable>
-          <Text accessibilityRole="header" className="text-[18px] font-extrabold text-tinta">
+          <Text accessibilityRole="header" className="text-18 font-extrabold text-tinta">
             {NOMBRES_MES[vista.mes].charAt(0).toUpperCase() + NOMBRES_MES[vista.mes].slice(1)}{' '}
             {vista.anio}
           </Text>
@@ -124,7 +126,7 @@ export function CampoFecha({
           {DIAS_SEMANA.map((d, i) => (
             <Text
               key={i}
-              className="w-[14.2857%] py-1.5 text-center text-[12.5px] font-extrabold text-gris"
+              className="w-[14.2857%] py-1.5 text-center text-12.5 font-extrabold text-gris"
             >
               {d}
             </Text>
@@ -147,7 +149,7 @@ export function CampoFecha({
                   className={`h-10 w-10 items-center justify-center rounded-[20px] ${sel ? 'border-[1.5px] border-secundario bg-secundario' : esHoy ? 'border-[1.5px] border-primario' : ''}`}
                 >
                   <Text
-                    className={`text-[15px] font-bold ${sel ? 'text-white' : !d.delMes ? 'text-[#CBD5E1]' : 'text-tinta'}`}
+                    className={`text-15 font-bold ${sel ? 'text-white' : !d.delMes ? 'text-apagado' : 'text-tinta'}`}
                   >
                     {d.dia}
                   </Text>
@@ -163,7 +165,7 @@ export function CampoFecha({
             className="flex-1 flex-row items-center justify-center gap-1.5 py-3 rounded-pildora bg-fondo"
           >
             <Ionicons name="today-outline" size={18} color={colores.secundario} />
-            <Text className="text-[15px] font-extrabold text-secundario">Hoy</Text>
+            <Text className="text-15 font-extrabold text-enlace">Hoy</Text>
           </Pressable>
           {opcional ? (
             <Pressable
@@ -173,7 +175,7 @@ export function CampoFecha({
             >
               <Ionicons name="close-circle-outline" size={18} color={colores.gris} />
               <Text
-                className="text-[15px] font-extrabold text-secundario"
+                className="text-15 font-extrabold text-enlace"
                 style={{ color: colores.gris }}
               >
                 Sin fecha
@@ -190,7 +192,6 @@ const estilos = StyleSheet.create({
   caja: {
     borderWidth: 1.5,
     borderRadius: radios.pildora,
-    backgroundColor: colores.fondo,
     height: 54,
     justifyContent: 'center',
     paddingLeft: 6,

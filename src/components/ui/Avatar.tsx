@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { usePerfil } from '../../lib/perfil';
-import { colores } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 
 type Props = {
   nombre: string;
@@ -15,6 +15,7 @@ type Props = {
 
 /** Círculo con la foto o la inicial (sobre la cabecera va con borde translúcido). */
 export function Avatar({ nombre, tamano = 44, claro, foto, color }: Props) {
+  const colores = useColores();
   const inicial = nombre.trim().charAt(0).toUpperCase() || '?';
   const forma = { width: tamano, height: tamano, borderRadius: tamano / 2 };
   return (
@@ -22,7 +23,7 @@ export function Avatar({ nombre, tamano = 44, claro, foto, color }: Props) {
       style={[
         estilos.circulo,
         forma,
-        claro ? estilos.claro : estilos.oscuro,
+        claro ? estilos.claro : [estilos.oscuro, { backgroundColor: colores.azulClaro }],
         color && !foto ? { backgroundColor: color } : null,
       ]}
       accessibilityElementsHidden
@@ -62,5 +63,5 @@ const estilos = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.7)',
   },
-  oscuro: { backgroundColor: colores.azulClaro },
+  oscuro: { },
 });

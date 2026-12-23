@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colores, radios } from '../../ui/tokens';
+import { radios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { useReducirMovimiento } from './movimiento';
 
 export type AccionDeslizar = {
@@ -25,6 +26,7 @@ const ANCHO_ACCION = 84;
  * Las mismas acciones siempre están también en el menú de la fila, para quien no desliza.
  */
 export function FilaDeslizable({ children, acciones, radio = radios.boton }: Props) {
+  const colores = useColores();
   const reducir = useReducirMovimiento();
   const [x] = useState(() => new Animated.Value(0));
   const abierta = useRef(false);
@@ -84,14 +86,14 @@ export function FilaDeslizable({ children, acciones, radio = radios.boton }: Pro
             style={[estilos.accion, { backgroundColor: a.color }]}
           >
             <Ionicons name={a.icono} size={22} color={colores.blanco} />
-            <Text className="text-white text-[12px] font-extrabold" numberOfLines={1}>
+            <Text className="text-white text-12 font-extrabold" numberOfLines={1}>
               {a.texto}
             </Text>
           </Pressable>
         ))}
       </View>
       <Animated.View
-        style={[estilos.frente, { transform: [{ translateX: x }] }]}
+        style={[[estilos.frente, { backgroundColor: colores.superficie }], { transform: [{ translateX: x }] }]}
         {...pan.panHandlers}
       >
         {children}
@@ -102,5 +104,5 @@ export function FilaDeslizable({ children, acciones, radio = radios.boton }: Pro
 
 const estilos = StyleSheet.create({
   accion: { width: ANCHO_ACCION, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  frente: { backgroundColor: colores.blanco },
+  frente: { },
 });

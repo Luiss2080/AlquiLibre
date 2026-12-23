@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colores, radios } from '../../ui/tokens';
+import { radios } from '../../ui/tokens';
+import { usePreferencias } from '../../lib/preferencias';
+import { useColores } from '../../ui/tema';
 
 type Props = TextInputProps & {
   etiqueta: string;
@@ -18,17 +20,19 @@ type Props = TextInputProps & {
 
 /** Campo en píldora con ícono en círculo, etiqueta y mensaje de error junto al campo. */
 export function Campo({ etiqueta, icono, error, secreto, ayuda, derecha, style, ...resto }: Props) {
+  const colores = useColores();
+  const escala = usePreferencias().escalaTexto;
   const [visible, setVisible] = useState(false);
   const [enfocado, setEnfocado] = useState(false);
   const borde = error ? colores.peligro : enfocado ? colores.secundario : colores.linea;
 
   return (
     <View className="gap-1.5">
-      <Text className="text-[13px] font-bold text-tinta ml-1">{etiqueta}</Text>
-      <View style={[estilos.caja, resto.multiline && estilos.cajaVarias, { borderColor: borde }]}>
+      <Text className="text-13 font-bold text-tinta ml-1">{etiqueta}</Text>
+      <View style={[[estilos.caja, { backgroundColor: colores.fondo }], resto.multiline && estilos.cajaVarias, { borderColor: borde }]}>
         <View
           className="w-10 h-10 rounded-[20px] bg-azul-claro items-center justify-center"
-          style={error ? { backgroundColor: '#FEE2E2' } : null}
+          style={error ? { backgroundColor: colores.peligroSuave } : null}
         >
           <Ionicons name={icono} size={18} color={error ? colores.peligro : colores.secundario} />
         </View>
@@ -46,7 +50,7 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, derecha, style, 
             setEnfocado(false);
             resto.onBlur?.(e);
           }}
-          style={[estilos.entrada, resto.multiline && estilos.entradaVarias, style]}
+          style={[[estilos.entrada, { color: colores.tinta, fontSize: 15 * escala }], resto.multiline && estilos.entradaVarias, style]}
         />
         {secreto ? (
           <Pressable
@@ -69,14 +73,14 @@ export function Campo({ etiqueta, icono, error, secreto, ayuda, derecha, style, 
         <View className="flex-row items-center gap-1 ml-3">
           <Ionicons name="alert-circle" size={14} color={colores.peligro} />
           <Text
-            className="text-peligro text-[12.5px] font-semibold"
+            className="text-peligro text-12.5 font-semibold"
             accessibilityLiveRegion="polite"
           >
             {error}
           </Text>
         </View>
       ) : ayuda ? (
-        <Text className="text-gris text-[12px] ml-3">{ayuda}</Text>
+        <Text className="text-gris text-12 ml-3">{ayuda}</Text>
       ) : null}
     </View>
   );
@@ -86,7 +90,6 @@ const estilos = StyleSheet.create({
   caja: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colores.fondo,
     borderRadius: radios.pildora,
     borderWidth: 1.5,
     paddingLeft: 6,
@@ -104,7 +107,6 @@ const estilos = StyleSheet.create({
   entrada: {
     flex: 1,
     fontSize: 15,
-    color: colores.tinta,
     marginLeft: 10,
     paddingVertical: 0,
     minWidth: 0,

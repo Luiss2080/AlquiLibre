@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cabeceras } from '../../ui/imagenes';
 import { ANCHO_CONTENIDO, useDiseno } from '../../ui/responsive';
-import { colores, degradados, espacios } from '../../ui/tokens';
+import { degradados, espacios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { ImagenFondo } from './ImagenFondo';
 
 type BotonRedondoProps = {
@@ -19,6 +20,7 @@ type BotonRedondoProps = {
 
 /** Botón circular translúcido para la cabecera. */
 export function BotonRedondo({ icono, etiqueta, onPress, contador }: BotonRedondoProps) {
+  const colores = useColores();
   return (
     <Pressable
       accessibilityRole="button"
@@ -30,7 +32,7 @@ export function BotonRedondo({ icono, etiqueta, onPress, contador }: BotonRedond
       <Ionicons name={icono} size={22} color={colores.blanco} />
       {contador ? (
         <View className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-[9px] px-1 bg-peligro items-center justify-center border-[2px] border-white">
-          <Text className="text-white text-[10px] font-extrabold">
+          <Text className="text-white text-10 font-extrabold">
             {contador > 9 ? '9+' : contador}
           </Text>
         </View>
@@ -100,20 +102,20 @@ export function EncabezadoApp({
           {izquierda}
           <View className="flex-1 mx-3">
             {antetitulo ? (
-              <Text className="text-[rgba(255,255,255,0.85)] text-[13.5px]" numberOfLines={1}>
+              <Text className="text-[rgba(255,255,255,0.85)] text-13.5" numberOfLines={1}>
                 {antetitulo}
               </Text>
             ) : null}
             <Text
               accessibilityRole="header"
-              className="text-white text-[22px] font-extrabold"
+              className="text-white text-22 font-extrabold"
               numberOfLines={1}
             >
               {titulo}
             </Text>
             {subtitulo ? (
               <Text
-                className="text-[rgba(255,255,255,0.88)] text-[13.5px] mt-0.5"
+                className="text-[rgba(255,255,255,0.88)] text-13.5 mt-0.5"
                 numberOfLines={1}
               >
                 {subtitulo}

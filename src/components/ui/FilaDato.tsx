@@ -10,8 +10,8 @@ export function FilaDato({ etiqueta, valor, destacado, separador = true }: Props
       accessible
       accessibilityLabel={`${etiqueta}: ${valor}`}
     >
-      <Text className="mr-3 text-[14px] text-gris">{etiqueta}</Text>
-      <Text className={`shrink text-right text-tinta ${destacado ? 'text-base font-extrabold' : 'text-[14.5px] font-bold'}`} selectable>
+      <Text className="mr-3 text-14 text-gris">{etiqueta}</Text>
+      <Text className={`shrink text-right text-tinta ${destacado ? 'text-base font-extrabold' : 'text-14.5 font-bold'}`} selectable>
         {valor}
       </Text>
     </View>

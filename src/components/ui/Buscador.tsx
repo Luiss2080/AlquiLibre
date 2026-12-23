@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { colores } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 
 type Props = { valor: string; onCambiar: (texto: string) => void; placeholder?: string };
 
 /** Campo de búsqueda en píldora con lupa y botón para borrar. */
 export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
+  const colores = useColores();
   return (
     <View className="flex-row items-center bg-fondo rounded-pildora border-[1.5px] border-linea px-4 h-[50px]">
       <Ionicons name="search" size={20} color={colores.gris} />
@@ -18,7 +19,7 @@ export function Buscador({ valor, onCambiar, placeholder = 'Buscar' }: Props) {
         accessibilityLabel={placeholder}
         returnKeyType="search"
         autoCorrect={false}
-        className="flex-1 ml-2 text-[15px] text-tinta py-0 min-w-0 h-full"
+        className="flex-1 ml-2 text-15 text-tinta py-0 min-w-0 h-full"
       />
       {valor ? (
         <Pressable

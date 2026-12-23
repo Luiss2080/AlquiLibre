@@ -19,7 +19,7 @@ type Props = {
 export function Hoja({ children, style, className, relleno = espacios.l, acento }: Props) {
   return (
     <View
-      className={`bg-white rounded-tarjeta shadow-hoja ${className ?? ''}`}
+      className={`bg-superficie rounded-tarjeta shadow-hoja ${className ?? ''}`}
       style={[{ padding: relleno }, style]}
     >
       {acento ? (
@@ -33,7 +33,7 @@ export function Hoja({ children, style, className, relleno = espacios.l, acento 
             end={{ x: 1, y: 1 }}
             style={estilos.curva}
           />
-          <View className="absolute -right-36 -bottom-36 w-[210px] h-[210px] rounded-[105px] bg-white" />
+          <View className="absolute -right-36 -bottom-36 w-[210px] h-[210px] rounded-[105px] bg-superficie" />
         </View>
       ) : null}
       {children}

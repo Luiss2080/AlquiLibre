@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { colores, degradados, radios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 
 export type VarianteIcono = 'marca' | 'oscuro' | 'acento' | 'aviso' | 'peligro';
 
@@ -22,6 +23,7 @@ type Props = {
 
 /** Ícono blanco dentro de un cuadrado redondeado con degradado (como los íconos verdes de CrucePass). */
 export function IconoMarca({ icono, tamano = 48, variante = 'marca' }: Props) {
+  const colores = useColores();
   const radio = Math.round((radios.icono * tamano) / 48);
   return (
     <LinearGradient

@@ -10,7 +10,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ANCHO_CONTENIDO, useDiseno } from '../../ui/responsive';
-import { colores, espacios } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 
 type Props = {
   /** La cabecera (normalmente un EncabezadoApp). */
@@ -34,6 +35,7 @@ export function Pantalla({
   pie,
   conBarraInferior,
 }: Props) {
+  const colores = useColores();
   const { bottom } = useSafeAreaInsets();
   const { tablet } = useDiseno();
   // En tablet el contenido va centrado con ancho máximo; en celular ocupa todo.
@@ -59,7 +61,7 @@ export function Pantalla({
         </ScrollView>
       </View>
       {pie ? (
-        <View style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>
+        <View style={[estilos.pie, { paddingBottom: bottom + espacios.m, backgroundColor: colores.superficie }]}>
           <View style={centrado}>{pie}</View>
         </View>
       ) : null}
@@ -73,7 +75,6 @@ const estilos = StyleSheet.create({
   pie: {
     paddingHorizontal: espacios.xl,
     paddingTop: espacios.m,
-    backgroundColor: colores.blanco,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     shadowColor: '#0F172A',

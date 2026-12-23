@@ -20,14 +20,14 @@ export function TituloSeccion({ titulo, subtitulo, icono, accion, onAccion }: Pr
     <View className="mt-1 flex-row items-center">
       {icono ? <IconoMarca icono={icono} tamano={44} variante="acento" /> : <View className="mr-2 h-[22px] w-1 rounded-sm bg-acento" />}
       <View className={`flex-1 ${icono ? 'ml-3' : ''}`}>
-        <Text accessibilityRole="header" className="text-[17px] font-extrabold text-tinta">
+        <Text accessibilityRole="header" className="text-17 font-extrabold text-tinta">
           {titulo}
         </Text>
-        {subtitulo ? <Text className="mt-px text-[13px] text-gris">{subtitulo}</Text> : null}
+        {subtitulo ? <Text className="mt-px text-13 text-gris">{subtitulo}</Text> : null}
       </View>
       {accion && onAccion ? (
-        <Pressable accessibilityRole="button" onPress={onAccion} hitSlop={8} className="rounded-pildora border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5">
-          <Text className="text-[13px] font-extrabold text-acento-oscuro">{accion}</Text>
+        <Pressable accessibilityRole="button" onPress={onAccion} hitSlop={8} className="rounded-pildora border border-exito-borde bg-exito-suave px-3 py-1.5">
+          <Text className="text-13 font-extrabold text-acento-oscuro">{accion}</Text>
         </Pressable>
       ) : null}
     </View>

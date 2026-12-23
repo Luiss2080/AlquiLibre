@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colores, radios } from '../../ui/tokens';
+import { useColores } from '../../ui/tema';
 import { Pulsa } from './Pulsa';
 
 export type CuentaDemo = {
@@ -27,12 +28,13 @@ type Props = {
  * Solo se muestra en desarrollo (__DEV__): en la app publicada no aparece.
  */
 export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
+  const colores = useColores();
   if (!__DEV__) return null;
   return (
     <View className="gap-2">
       <View className="flex-row items-center gap-1.5">
         <Ionicons name="flash" size={15} color={colores.aviso} />
-        <Text className="text-[12.5px] font-extrabold text-gris tracking-[0.3px]">
+        <Text className="text-12.5 font-extrabold text-gris tracking-[0.3px]">
           Acceso rápido de prueba
         </Text>
       </View>
@@ -47,7 +49,7 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
               accessibilityLabel={`Rellenar con la cuenta ${c.etiqueta}, ${c.detalle}`}
               accessibilityState={{ selected: activa }}
               onPress={() => onElegir(c)}
-              style={[estilos.chip, activa && estilos.chipActivo]}
+              style={[[estilos.chip, { borderColor: colores.linea, backgroundColor: colores.superficie }], activa && [estilos.chipActivo, { backgroundColor: colores.suave }]]}
             >
               <View className="flex-row items-center gap-2">
                 <View
@@ -61,12 +63,12 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
                 </View>
                 <View>
                   <Text
-                    className={`text-[13.5px] font-extrabold ${activa ? 'text-secundario' : 'text-tinta'}`}
+                    className={`text-13.5 font-extrabold ${activa ? 'text-enlace' : 'text-tinta'}`}
                   >
                     {c.etiqueta}
                   </Text>
                   <Text
-                    className={`text-[11.5px] mt-px ${activa ? 'text-profundo' : 'text-gris'}`}
+                    className={`text-11.5 mt-px ${activa ? 'text-marca-texto' : 'text-gris'}`}
                     numberOfLines={1}
                   >
                     {c.detalle}
@@ -88,8 +90,6 @@ const estilos = StyleSheet.create({
     paddingRight: 14,
     borderRadius: radios.pildora,
     borderWidth: 1.5,
-    borderColor: colores.linea,
-    backgroundColor: colores.blanco,
   },
-  chipActivo: { borderColor: colores.secundario, backgroundColor: '#EFF6FF' },
+  chipActivo: { borderColor: colores.secundario,},
 });
