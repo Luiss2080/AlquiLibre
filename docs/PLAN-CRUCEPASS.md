@@ -15,39 +15,44 @@
 
 ### Base
 - [x] SQLite real en web (wasm + COOP/COEP en `metro.config.js`).
-- [ ] Kit de UI reutilizable en `src/components/ui/` (Pantalla, EncabezadoApp, Hoja, Campo, BotonDegradado, BotonSecundario, AccesoRapido, IconoMarca, OpcionHoja/HojaApp, DialogoApp/Dialogos, Aviso, Chips, Buscador, Aparece, Pulsa, ImagenFondo, ImagenAncha, TituloSeccion, FilaDato, CuentasDemo) y `src/ui/tokens.ts`.
-- [ ] Catálogo central de imágenes `src/ui/imagenes.ts`.
+- [x] Kit de UI reutilizable en `src/components/ui/` (Pantalla, EncabezadoApp, Hoja, Campo, BotonDegradado, BotonSecundario, AccesoRapido, IconoMarca, OpcionHoja/HojaApp, DialogoApp/Dialogos, Aviso, Chips, Buscador, Aparece, Pulsa, ImagenFondo, ImagenAncha, TituloSeccion, FilaDato, CuentasDemo) y `src/ui/tokens.ts`.
+- [x] Catálogo central de imágenes `src/ui/imagenes.ts`.
 
 ### Cuentas y sesión
-- [ ] Cuentas locales en SQLite (`alquilibre-cuentas.db`) con contraseña SHA-256 + sal (expo-crypto).
-- [ ] Roles: **Dueño/a** (todo) y **Encargado/a de cobros** (cobra, emite recibos y avisa; no crea ni borra propiedades, no da de baja, no toca ajustes ni el equipo).
-- [ ] Datos de cada titular en su propia base; el encargado trabaja sobre la base de su titular.
-- [ ] Login nuevo con fila «Acceso rápido de prueba» (`CuentasDemo`, solo `__DEV__`), Recordarme, ¿Olvidaste tu contraseña? (código de recuperación offline), crear cuenta, cambiar contraseña y cerrar sesión.
-- [ ] Cuentas y datos de demostración: Dueña (con morosos), Encargado y Nuevo (vacío). `docs/CREDENCIALES.md`.
-- [ ] Importar la cuenta antigua de `expo-secure-store` sin perder sus datos.
+- [x] Cuentas locales en SQLite (`alquilibre-cuentas.db`) con contraseña SHA-256 + sal (expo-crypto).
+- [x] Roles: **Dueño/a** (todo) y **Encargado/a de cobros** (cobra, emite recibos y avisa; no crea ni borra propiedades, no da de baja, no toca ajustes ni el equipo).
+- [x] Datos de cada titular en su propia base; el encargado trabaja sobre la base de su titular.
+- [x] Login nuevo con fila «Acceso rápido de prueba» (`CuentasDemo`, solo `__DEV__`), Recordarme, ¿Olvidaste tu contraseña? (código de recuperación offline), crear cuenta, cambiar contraseña y cerrar sesión.
+- [x] Cuentas y datos de demostración: Dueña (con morosos), Encargado y Nuevo (vacío). `docs/CREDENCIALES.md`.
+- [x] Importar la cuenta antigua de `expo-secure-store` sin perder sus datos (queda como dueño sobre `alquilibre.db`; falta probarlo en un teléfono con la versión vieja).
 
 ### Funcionalidades
-- [ ] Tipo de propiedad con catálogo de imágenes (departamento, casa, cuarto, local, oficina, garaje).
-- [ ] Nota y método de pago (efectivo, transferencia, QR) y quién lo registró; se muestran en el recibo.
-- [ ] Datos del dueño para el recibo (Ajustes).
-- [ ] Pantalla Recibos con buscador.
-- [ ] Buscador y filtros en Propiedades e Inquilinos; ver inquilinos dados de baja.
-- [ ] Detalle de inquilino; borrar inquilino sin pagos (RN-08).
-- [ ] Aviso al salir de un formulario con cambios.
-- [ ] Equipo: el dueño crea y quita encargados.
-- [ ] Diálogos propios en lugar de `Alert.alert`.
-- [ ] Pruebas unitarias de la lógica nueva (hash, roles, tipos, filtros, sembrado).
+- [x] Tipo de propiedad con catálogo de imágenes (departamento, casa, cuarto, local, oficina, garaje).
+- [x] Nota y método de pago (efectivo, transferencia, QR) y quién lo registró; se muestran en el recibo.
+- [x] Datos del dueño para el recibo (Ajustes).
+- [x] Pantalla Recibos con buscador.
+- [x] Buscador y filtros en Propiedades e Inquilinos; ver inquilinos dados de baja.
+- [x] Detalle de inquilino; borrar inquilino sin pagos (RN-08).
+- [x] Aviso al salir de un formulario con cambios.
+- [x] Equipo: el dueño crea y quita encargados.
+- [x] Diálogos propios en lugar de `Alert.alert`.
+- [x] Pruebas unitarias de la lógica nueva (hash, roles, tipos, filtros, sembrado).
 
 ### Interfaz (fórmula CrucePass en todas las pantallas)
-- [ ] Login, crear cuenta, recuperar acceso.
-- [ ] Inicio, Propiedades, Inquilinos, Ajustes y barra inferior.
-- [ ] Formularios de propiedad, inquilino, pago y contraseña.
-- [ ] Detalle de propiedad e inquilino, recibo, morosos, resumen mensual, recibos, equipo.
+- [x] Login, crear cuenta, recuperar acceso.
+- [x] Inicio, Propiedades, Inquilinos, Ajustes y barra inferior.
+- [x] Formularios de propiedad, inquilino, pago y contraseña.
+- [x] Detalle de propiedad e inquilino, recibo, morosos, resumen mensual, recibos, equipo.
 
 ### Imágenes (Codex)
-- [ ] Generar las del IMAGENES-CODEX.md en `assets/images/<tipo>/` y revisarlas una por una.
-- [ ] Ícono, ícono adaptable, splash y favicon en `app.json`.
+- [x] Generar las del IMAGENES-CODEX.md en `assets/images/<tipo>/` y revisarlas una por una.
+- [x] Ícono, ícono adaptable, splash y favicon en `app.json`.
 
 ### Verificación
-- [ ] `npx tsc --noEmit`, `npm test`, `npx expo lint`.
-- [ ] Capturas en el navegador (412×915) de todas las pantallas de cada rol, con errores de validación y flujos completos.
+- [x] `npx tsc --noEmit`, `npm test`, `npx expo lint` sin errores.
+- [x] Capturas en el navegador (412×915) de todas las pantallas de cada rol, con errores de validación y flujos completos.
+
+## Pendiente
+
+- Probar en un teléfono real (Android/iOS): notificaciones, compartir PDF y la importación de la cuenta antigua. En la web se probó todo lo demás.
+- El selector de fechas sigue siendo un campo de texto AAAA-MM-DD con botón «Hoy» y plazos rápidos.
