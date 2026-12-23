@@ -6,7 +6,6 @@ import { MIGRACIONES, TRIGGERS_ACTAS } from '../schema';
 
 type Db = { exec: (sql: string) => void; prepare: (sql: string) => { run: (...a: unknown[]) => unknown; get: (...a: unknown[]) => Record<string, unknown> } };
 // node:sqlite existe desde Node 22; el require evita que Metro o los tipos lo busquen.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = jest.requireActual('node:sqlite') as { DatabaseSync: new (f: string) => Db };
 
 function base(): Db {
