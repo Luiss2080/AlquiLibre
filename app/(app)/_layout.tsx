@@ -7,6 +7,7 @@ import { obtenerCuenta, sesionDe } from '../../src/db/cuentas';
 import { migrarBaseDeDatos } from '../../src/db';
 import { reprogramarAvisos } from '../../src/lib/notificaciones';
 import { cargarPerfil } from '../../src/lib/perfil';
+import { cargarPreferencias, preferenciasActuales } from '../../src/lib/preferencias';
 import { abrirSesion, cuentaRecordada, useSesion } from '../../src/lib/sesion';
 import { colores } from '../../src/ui/tokens';
 
@@ -34,6 +35,7 @@ export default function AppLayout() {
   useEffect(() => {
     if (sesion) return;
     (async () => {
+      await cargarPreferencias();
       const id = await cuentaRecordada();
       const cuenta = id ? await obtenerCuenta(id) : null;
       if (cuenta) abrirSesion(await sesionDe(cuenta));
@@ -52,7 +54,8 @@ export default function AppLayout() {
         </View>
       );
     }
-    return <Redirect href="/login" />;
+    // La primera vez se muestra la bienvenida de 3 pasos antes del inicio de sesión.
+    return <Redirect href={preferenciasActuales().bienvenidaVista ? '/login' : '/bienvenida'} />;
   }
 
   return (
