@@ -1,6 +1,6 @@
 import type { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { Switch, Text, View } from 'react-native';
 
 import { Aparece, EncabezadoApp, Hoja, IconoMarca, OpcionHoja, Pantalla, Separador, TituloSeccion, useDialogos } from '../../src/components/ui';
 import { volver } from '../../src/lib/navegacion';
@@ -43,12 +43,12 @@ export default function PreferenciasPantalla() {
         <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
           {INTERRUPTORES.map((it, i) => (
             <View key={it.clave}>
-              {i > 0 ? <View style={estilos.linea} /> : null}
-              <View style={estilos.fila}>
+              {i > 0 ? <View className="mb-4 h-px bg-linea" /> : null}
+              <View className="flex-row items-center gap-3">
                 <IconoMarca icono={it.icono} tamano={44} />
-                <View style={{ flex: 1 }}>
-                  <Text style={estilos.titulo}>{it.titulo}</Text>
-                  <Text style={estilos.detalle}>{it.detalle}</Text>
+                <View className="flex-1">
+                  <Text className="text-[15px] font-extrabold text-tinta">{it.titulo}</Text>
+                  <Text className="mt-0.5 text-[13px] leading-[18px] text-gris">{it.detalle}</Text>
                 </View>
                 <Switch
                   value={p[it.clave]}
@@ -78,15 +78,7 @@ export default function PreferenciasPantalla() {
           <OpcionHoja icono="phone-portrait" texto="Olvidar este equipo" detalle="Deja de recordar tu sesión aquí" onPress={olvidar} />
         </Hoja>
       </Aparece>
-      <Text style={estilos.nota}>Estas preferencias son de este teléfono y se aplican a todas las cuentas que entren en él.</Text>
+      <Text className="text-center text-nota text-gris">Estas preferencias son de este teléfono y se aplican a todas las cuentas que entren en él.</Text>
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  titulo: { fontSize: 15, fontWeight: '800', color: colores.tinta },
-  detalle: { fontSize: 13, color: colores.gris, lineHeight: 18, marginTop: 2 },
-  linea: { height: 1, backgroundColor: colores.linea, marginBottom: espacios.l },
-  nota: { fontSize: 12.5, color: colores.gris, textAlign: 'center' },
-});
