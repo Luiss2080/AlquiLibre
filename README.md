@@ -20,12 +20,15 @@
 - Recibos numerados en PDF para compartir por WhatsApp.
 - Recordatorios de cobro y de vencimiento de contrato.
 - Resumen de ingresos por mes.
+- Cuentas locales con usuario y contraseña (dueño y encargado de cobros), sin servidor.
 
 > Sin servidores, sin suscripciones y sin servicios de pago: todos los datos viven en el dispositivo (SQLite).
 
 ## 🖼️ Diseño
 
 Maquetas de referencia (no son capturas reales): [Login](docs/assets/mockups/login.png) · [Inicio](docs/assets/mockups/inicio.png). Prompts en [PROMPTS-IMAGENES.md](docs/PROMPTS-IMAGENES.md).
+
+Para probar en el navegador (react-native-web, la app es la misma de Android/iOS): `npx expo start --web --port 8085`. Cuentas de prueba en [CREDENCIALES.md](docs/CREDENCIALES.md).
 
 ## 🧰 Stack
 
