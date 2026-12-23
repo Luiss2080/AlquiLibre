@@ -102,8 +102,12 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 | Idea | Esfuerzo | Valor |
 |---|---|---|
 | Modo oscuro | Bajo | Medio |
-| Búsqueda y filtros avanzados | Medio | Alto |
-| Estadísticas y gráficos simples en inicio | Medio | Medio |
-| Respaldo y restauración de la base | Medio | Alto |
+| Búsqueda y filtros avanzados (hecho) | Medio | Alto |
+| Estadísticas y gráficos simples (hecho) | Medio | Medio |
+| Respaldo y restauración de la base (hecho, JSON) | Medio | Alto |
 | Publicación en Google Play | Bajo | Alto |
 | Sincronización opcional entre dispositivos | Alto | Depende de demanda |
+| Reclamos de inquilinos con seguimiento (hecho) | Medio | Alto |
+| Favoritos y bandeja de notificaciones (hecho) | Bajo | Medio |
+| Restaurar respaldo eligiendo el archivo (hoy se pega el contenido) | Bajo | Medio |
+| Tamaño de letra ajustable | Bajo | Medio |
