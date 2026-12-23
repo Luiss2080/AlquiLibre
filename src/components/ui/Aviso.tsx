@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, Text, View, type ImageSourcePropType } from 'react-native';
 
-import { colores, espacios } from '../../ui/tokens';
+import { espacios } from '../../ui/tokens';
 import { BotonDegradado } from './BotonDegradado';
 import { Hoja } from './Hoja';
 import { IconoMarca } from './IconoMarca';
@@ -24,28 +24,18 @@ type Props = {
 export function Aviso({ icono = 'information-circle-outline', titulo, mensaje, accion, onAccion, iconoAccion, imagen, plano }: Props) {
   const contenido = (
     <>
-      <View style={estilos.contenido} accessible accessibilityLabel={titulo ? `${titulo}. ${mensaje}` : mensaje}>
+      <View className="items-center" accessible accessibilityLabel={titulo ? `${titulo}. ${mensaje}` : mensaje}>
         {imagen ? (
-          <Image source={imagen} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
+          <Image source={imagen} className="h-40 w-40" resizeMode="contain" accessibilityIgnoresInvertColors />
         ) : (
           <IconoMarca icono={icono} tamano={64} />
         )}
-        {titulo ? <Text style={estilos.titulo}>{titulo}</Text> : null}
-        <Text style={estilos.mensaje}>{mensaje}</Text>
+        {titulo ? <Text className="mt-3 text-center text-lg font-extrabold text-tinta">{titulo}</Text> : null}
+        <Text className="mt-1 text-center text-[14.5px] leading-5 text-gris">{mensaje}</Text>
       </View>
-      {accion && onAccion ? <BotonDegradado texto={accion} icono={iconoAccion} onPress={onAccion} style={estilos.boton} /> : null}
+      {accion && onAccion ? <BotonDegradado texto={accion} icono={iconoAccion} onPress={onAccion} style={{ marginTop: espacios.xl, alignSelf: 'stretch' }} /> : null}
     </>
   );
-  if (plano) return <View style={estilos.plano}>{contenido}</View>;
-  return <Hoja style={estilos.hoja} relleno={espacios.xxl}>{contenido}</Hoja>;
+  if (plano) return <View className="py-4">{contenido}</View>;
+  return <Hoja style={{ alignItems: 'stretch' }} relleno={espacios.xxl}>{contenido}</Hoja>;
 }
-
-const estilos = StyleSheet.create({
-  hoja: { alignItems: 'stretch' },
-  plano: { paddingVertical: espacios.l },
-  contenido: { alignItems: 'center' },
-  imagen: { width: 160, height: 160 },
-  titulo: { marginTop: espacios.m, fontSize: 18, fontWeight: '800', color: colores.tinta, textAlign: 'center' },
-  mensaje: { marginTop: espacios.xs, fontSize: 14.5, color: colores.gris, textAlign: 'center', lineHeight: 20 },
-  boton: { marginTop: espacios.xl, alignSelf: 'stretch' },
-});
