@@ -122,7 +122,10 @@ export function CampoFecha({
         </View>
         <View className="flex-row">
           {DIAS_SEMANA.map((d, i) => (
-            <Text key={i} style={estilos.diaSemana}>
+            <Text
+              key={i}
+              className="w-[14.2857%] py-1.5 text-center text-[12.5px] font-extrabold text-gris"
+            >
               {d}
             </Text>
           ))}
@@ -138,11 +141,13 @@ export function CampoFecha({
                 accessibilityLabel={fechaLarga(d.iso)}
                 accessibilityState={{ selected: sel }}
                 onPress={() => elegir(d.iso)}
-                style={estilos.celda}
+                className="w-[14.2857%] items-center py-[3px]"
               >
-                <View style={[estilos.dia, esHoy && estilos.hoy, sel && estilos.sel]}>
+                <View
+                  className={`h-10 w-10 items-center justify-center rounded-[20px] ${sel ? 'border-[1.5px] border-secundario bg-secundario' : esHoy ? 'border-[1.5px] border-primario' : ''}`}
+                >
                   <Text
-                    style={[estilos.textoDia, !d.delMes && estilos.fuera, sel && estilos.textoSel]}
+                    className={`text-[15px] font-bold ${sel ? 'text-white' : !d.delMes ? 'text-[#CBD5E1]' : 'text-tinta'}`}
                   >
                     {d.dia}
                   </Text>
@@ -191,19 +196,4 @@ const estilos = StyleSheet.create({
     paddingLeft: 6,
     paddingRight: 14,
   },
-  diaSemana: {
-    width: `${100 / 7}%`,
-    textAlign: 'center',
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: colores.gris,
-    paddingVertical: 6,
-  },
-  celda: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 3 },
-  dia: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  hoy: { borderWidth: 1.5, borderColor: colores.primario },
-  sel: { backgroundColor: colores.secundario, borderColor: colores.secundario },
-  textoDia: { fontSize: 15, fontWeight: '700', color: colores.tinta },
-  fuera: { color: '#CBD5E1' },
-  textoSel: { color: colores.blanco },
 });
