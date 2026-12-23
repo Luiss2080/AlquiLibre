@@ -157,7 +157,7 @@ export default function ActaPantalla() {
     );
   }
 
-  const ancho = tablet ? '23.5%' : '31.5%';
+  const ancho = '31.5%';
   return (
     <Pantalla
       encabezado={encabezado}
@@ -185,11 +185,12 @@ export default function ActaPantalla() {
         <Aviso icono="lock-closed" titulo="Solo el dueño" mensaje="Las actas las completa y firma el dueño. Podrás verlas cuando estén firmadas." />
       ) : null}
 
+      <View style={tablet ? { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: espacios.l } : { gap: espacios.l }}>
       {AMBIENTES.map((amb, n) => {
         const deAmbiente = fotos.filter((f) => f.ambiente === amb.valor);
         if (!editable && deAmbiente.length === 0) return null;
         return (
-          <Aparece key={amb.valor} indice={Math.min(n + 1, 6)} style={{ gap: espacios.m }}>
+          <Aparece key={amb.valor} indice={Math.min(n + 1, 6)} style={{ gap: espacios.m, width: tablet ? '48.8%' : '100%' }}>
             <TituloSeccion titulo={amb.texto} subtitulo={`${deAmbiente.length} ${deAmbiente.length === 1 ? 'foto' : 'fotos'}`} />
             <Hoja relleno={espacios.m}>
               <View className="flex-row flex-wrap gap-2">
@@ -226,6 +227,7 @@ export default function ActaPantalla() {
           </Aparece>
         );
       })}
+      </View>
 
       <Hoja relleno={espacios.l} style={{ gap: espacios.m }}>
         <TituloSeccion titulo="Observaciones" icono="document-text" />
