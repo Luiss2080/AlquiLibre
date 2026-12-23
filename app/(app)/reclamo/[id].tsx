@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -18,10 +18,21 @@ import {
   TituloSeccion,
   useDialogos,
 } from '../../../src/components/ui';
-import { cambiarEstadoReclamo, eliminarReclamo, obtenerReclamo, type EstadoReclamo, type ReclamoDeLista } from '../../../src/db/reclamos';
+import {
+  cambiarEstadoReclamo,
+  eliminarReclamo,
+  obtenerReclamo,
+  type EstadoReclamo,
+  type ReclamoDeLista,
+} from '../../../src/db/reclamos';
 import { enlaceWhatsApp } from '../../../src/lib/avisos';
 import { volver } from '../../../src/lib/navegacion';
-import { categoriaDe, ESTADOS_RECLAMO, PRIORIDADES, siguienteEstado } from '../../../src/lib/reclamos';
+import {
+  categoriaDe,
+  ESTADOS_RECLAMO,
+  PRIORIDADES,
+  siguienteEstado,
+} from '../../../src/lib/reclamos';
 import { usePermiso } from '../../../src/lib/sesion';
 import { fechaCorta } from '../../../src/ui/formato';
 import { colores, espacios } from '../../../src/ui/tokens';
@@ -41,7 +52,10 @@ export default function DetalleReclamo() {
     const dato = await obtenerReclamo(db, Number(id));
     setR(dato);
     if (dato?.inquilino_id) {
-      const t = await db.getFirstAsync<{ telefono: string | null }>('SELECT telefono FROM inquilinos WHERE id = ?', dato.inquilino_id);
+      const t = await db.getFirstAsync<{ telefono: string | null }>(
+        'SELECT telefono FROM inquilinos WHERE id = ?',
+        dato.inquilino_id,
+      );
       setTelefono(t?.telefono ?? null);
     }
   }, [db, id]);
@@ -51,7 +65,13 @@ export default function DetalleReclamo() {
     }, [cargar]),
   );
 
-  const encabezado = <EncabezadoApp titulo="Seguimiento" subtitulo="Reclamo de inquilino" onAtras={() => volver(router, '/reclamos')} />;
+  const encabezado = (
+    <EncabezadoApp
+      titulo="Seguimiento"
+      subtitulo="Reclamo de inquilino"
+      onAtras={() => volver(router, '/reclamos')}
+    />
+  );
   if (r === undefined) {
     return (
       <Pantalla encabezado={encabezado}>
@@ -66,7 +86,13 @@ export default function DetalleReclamo() {
   if (r === null) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso icono="help-circle-outline" titulo="No encontramos el reclamo" mensaje="Puede que se haya borrado." accion="Ver reclamos" onAccion={() => router.replace('/reclamos')} />
+        <Aviso
+          icono="help-circle-outline"
+          titulo="No encontramos el reclamo"
+          mensaje="Puede que se haya borrado."
+          accion="Ver reclamos"
+          onAccion={() => router.replace('/reclamos')}
+        />
       </Pantalla>
     );
   }
@@ -79,12 +105,24 @@ export default function DetalleReclamo() {
     if (!r) return;
     await cambiarEstadoReclamo(db, r.id, sig);
     await cargar();
-    dialogos.toast({ mensaje: `Estado: ${ESTADOS_RECLAMO[sig].texto}`, accion: { texto: 'Deshacer', alPresionar: () => cambiarEstadoReclamo(db, r.id, r.estado).then(cargar) } });
+    dialogos.toast({
+      mensaje: `Estado: ${ESTADOS_RECLAMO[sig].texto}`,
+      accion: {
+        texto: 'Deshacer',
+        alPresionar: () => cambiarEstadoReclamo(db, r.id, r.estado).then(cargar),
+      },
+    });
   }
 
   async function borrar() {
     if (!r) return;
-    const ok = await dialogos.confirmar({ titulo: '¿Borrar este reclamo?', mensaje: 'No se puede recuperar.', peligro: true, textoAceptar: 'Borrar', icono: 'trash-outline' });
+    const ok = await dialogos.confirmar({
+      titulo: '¿Borrar este reclamo?',
+      mensaje: 'No se puede recuperar.',
+      peligro: true,
+      textoAceptar: 'Borrar',
+      icono: 'trash-outline',
+    });
     if (!ok) return;
     await eliminarReclamo(db, r.id);
     volver(router, '/reclamos');
@@ -92,50 +130,91 @@ export default function DetalleReclamo() {
 
   function avisarInquilino() {
     if (!telefono || !r) return;
-    const texto = r.estado === 'resuelto' ? `Hola, ya quedó resuelto tu reclamo: ${r.asunto}.` : `Hola, recibimos tu reclamo «${r.asunto}». Estado: ${ESTADOS_RECLAMO[r.estado].texto.toLowerCase()}.`;
-    Linking.openURL(enlaceWhatsApp(telefono, texto)).catch(() => dialogos.avisar({ titulo: 'No se pudo abrir WhatsApp', mensaje: 'Revisa que esté instalado.', tipo: 'error' }));
+    const texto =
+      r.estado === 'resuelto'
+        ? `Hola, ya quedó resuelto tu reclamo: ${r.asunto}.`
+        : `Hola, recibimos tu reclamo «${r.asunto}». Estado: ${ESTADOS_RECLAMO[r.estado].texto.toLowerCase()}.`;
+    Linking.openURL(enlaceWhatsApp(telefono, texto)).catch(() =>
+      dialogos.avisar({
+        titulo: 'No se pudo abrir WhatsApp',
+        mensaje: 'Revisa que esté instalado.',
+        tipo: 'error',
+      }),
+    );
   }
 
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece>
         <Hoja acento relleno={espacios.xl} style={{ gap: espacios.m }}>
-          <View style={estilos.fila}>
-            <View style={estilos.icono}>
+          <View className="flex-row items-center gap-3">
+            <View className="w-[52px] h-[52px] rounded-campo bg-azul-claro items-center justify-center">
               <Ionicons name={cat.icono} size={26} color={colores.secundario} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={estilos.asunto}>{r.asunto}</Text>
-              <Text style={estilos.gris}>{cat.texto}</Text>
+              <Text className="text-[19px] font-black text-tinta">{r.asunto}</Text>
+              <Text className="text-[13px] text-gris">{cat.texto}</Text>
             </View>
           </View>
-          <View style={estilos.chips}>
-            <Chip texto={ESTADOS_RECLAMO[r.estado].texto} tono={ESTADOS_RECLAMO[r.estado].tono} icono={ESTADOS_RECLAMO[r.estado].icono} />
-            <Chip texto={`Prioridad ${PRIORIDADES[r.prioridad].texto.toLowerCase()}`} tono={PRIORIDADES[r.prioridad].tono} />
+          <View className="flex-row flex-wrap gap-1.5">
+            <Chip
+              texto={ESTADOS_RECLAMO[r.estado].texto}
+              tono={ESTADOS_RECLAMO[r.estado].tono}
+              icono={ESTADOS_RECLAMO[r.estado].icono}
+            />
+            <Chip
+              texto={`Prioridad ${PRIORIDADES[r.prioridad].texto.toLowerCase()}`}
+              tono={PRIORIDADES[r.prioridad].tono}
+            />
           </View>
-          {r.detalle ? <Text style={estilos.detalle}>{r.detalle}</Text> : null}
+          {r.detalle ? (
+            <Text className="text-[14.5px] text-[#334155] leading-[21px]">{r.detalle}</Text>
+          ) : null}
         </Hoja>
       </Aparece>
 
       <Aparece indice={1}>
-        <TituloSeccion titulo="Estado" subtitulo={`Actualizado el ${fechaCorta(r.actualizado.slice(0, 10))} a las ${r.actualizado.slice(11, 16)}`} icono="git-commit" />
+        <TituloSeccion
+          titulo="Estado"
+          subtitulo={`Actualizado el ${fechaCorta(r.actualizado.slice(0, 10))} a las ${r.actualizado.slice(11, 16)}`}
+          icono="git-commit"
+        />
       </Aparece>
       <Aparece indice={2}>
         <Hoja relleno={espacios.l}>
           {PASOS.map((p, i) => {
             const hecho = i <= actual;
             return (
-              <View key={p} style={estilos.paso}>
-                <View style={estilos.columnaPaso}>
-                  <View style={[estilos.bola, hecho && estilos.bolaHecha]}>
-                    <Ionicons name={hecho ? 'checkmark' : ESTADOS_RECLAMO[p].icono} size={16} color={hecho ? colores.blanco : colores.gris} />
+              <View key={p} className="flex-row gap-3">
+                <View className="items-center">
+                  <View
+                    className={`w-[30px] h-[30px] rounded-[15px] items-center justify-center ${hecho ? 'bg-acento' : 'bg-linea'}`}
+                  >
+                    <Ionicons
+                      name={hecho ? 'checkmark' : ESTADOS_RECLAMO[p].icono}
+                      size={16}
+                      color={hecho ? colores.blanco : colores.gris}
+                    />
                   </View>
-                  {i < PASOS.length - 1 ? <View style={[estilos.linea, i < actual && estilos.lineaHecha]} /> : null}
+                  {i < PASOS.length - 1 ? (
+                    <View
+                      className={`w-[3px] flex-1 my-0.5 rounded-[2px] ${i < actual ? 'bg-acento' : 'bg-linea'}`}
+                    />
+                  ) : null}
                 </View>
                 <View style={{ flex: 1, paddingBottom: i < PASOS.length - 1 ? espacios.l : 0 }}>
-                  <Text style={[estilos.textoPaso, !hecho && { color: colores.gris }]}>{ESTADOS_RECLAMO[p].texto}</Text>
-                  <Text style={estilos.gris}>
-                    {p === 'abierto' ? `Anotado el ${fechaCorta(r.creado.slice(0, 10))}${r.autor ? ` por ${r.autor}` : ''}` : p === 'en_curso' ? 'Alguien ya lo está atendiendo' : 'Arreglado y avisado al inquilino'}
+                  <Text
+                    className="text-[15px] font-extrabold text-tinta"
+                    style={!hecho && { color: colores.gris }}
+                  >
+                    {ESTADOS_RECLAMO[p].texto}
+                  </Text>
+                  <Text className="text-[13px] text-gris">
+                    {p === 'abierto'
+                      ? `Anotado el ${fechaCorta(r.creado.slice(0, 10))}${r.autor ? ` por ${r.autor}` : ''}`
+                      : p === 'en_curso'
+                        ? 'Alguien ya lo está atendiendo'
+                        : 'Arreglado y avisado al inquilino'}
                   </Text>
                 </View>
               </View>
@@ -148,36 +227,33 @@ export default function DetalleReclamo() {
         <Hoja relleno={espacios.l} style={{ gap: espacios.s }}>
           <FilaDato etiqueta="Propiedad" valor={r.propiedad ?? 'Sin propiedad'} />
           <FilaDato etiqueta="Inquilino" valor={r.inquilino ?? '—'} />
-          <FilaDato etiqueta="Anotado" valor={`${fechaCorta(r.creado.slice(0, 10))} ${r.creado.slice(11, 16)}`} />
+          <FilaDato
+            etiqueta="Anotado"
+            valor={`${fechaCorta(r.creado.slice(0, 10))} ${r.creado.slice(11, 16)}`}
+          />
         </Hoja>
       </Aparece>
 
       <Aparece indice={4} style={{ gap: espacios.m }}>
         <BotonDegradado
-          texto={r.estado === 'resuelto' ? 'Reabrir reclamo' : `Pasar a «${ESTADOS_RECLAMO[sig].texto}»`}
+          texto={
+            r.estado === 'resuelto' ? 'Reabrir reclamo' : `Pasar a «${ESTADOS_RECLAMO[sig].texto}»`
+          }
           icono={ESTADOS_RECLAMO[sig].icono}
           variante="acento"
           onPress={avanzar}
         />
-        {telefono ? <BotonContorno texto="Avisar al inquilino por WhatsApp" icono="logo-whatsapp" onPress={avisarInquilino} /> : null}
-        {borra ? <BotonContorno texto="Borrar reclamo" icono="trash-outline" peligro onPress={borrar} /> : null}
+        {telefono ? (
+          <BotonContorno
+            texto="Avisar al inquilino por WhatsApp"
+            icono="logo-whatsapp"
+            onPress={avisarInquilino}
+          />
+        ) : null}
+        {borra ? (
+          <BotonContorno texto="Borrar reclamo" icono="trash-outline" peligro onPress={borrar} />
+        ) : null}
       </Aparece>
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.m },
-  icono: { width: 52, height: 52, borderRadius: 16, backgroundColor: colores.azulClaro, alignItems: 'center', justifyContent: 'center' },
-  asunto: { fontSize: 19, fontWeight: '900', color: colores.tinta },
-  gris: { fontSize: 13, color: colores.gris },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  detalle: { fontSize: 14.5, color: '#334155', lineHeight: 21 },
-  paso: { flexDirection: 'row', gap: espacios.m },
-  columnaPaso: { alignItems: 'center' },
-  bola: { width: 30, height: 30, borderRadius: 15, backgroundColor: colores.linea, alignItems: 'center', justifyContent: 'center' },
-  bolaHecha: { backgroundColor: colores.acento },
-  linea: { width: 3, flex: 1, backgroundColor: colores.linea, marginVertical: 2, borderRadius: 2 },
-  lineaHecha: { backgroundColor: colores.acento },
-  textoPaso: { fontSize: 15, fontWeight: '800', color: colores.tinta },
-});
