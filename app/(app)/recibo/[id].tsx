@@ -1,15 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Print from 'expo-print';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Image, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { Aparece, Aviso, BotonContorno, BotonDegradado, Cargando, EncabezadoApp, FilaDato, Hoja, Pantalla, useDialogos } from '../../../src/components/ui';
 import { leerDatosDuenio } from '../../../src/db/ajustes';
 import { datosDeRecibo } from '../../../src/db/pagos';
 import { enlaceWhatsApp } from '../../../src/lib/avisos';
+import { compartirPdf, TEXTO_COMPARTIR_PDF } from '../../../src/lib/compartir';
 import { formatearMonto } from '../../../src/lib/format';
 import { fechaLegible, formatearNumeroRecibo, htmlRecibo, mensajeWhatsApp, textoMetodo, type DatosDuenio, type DatosRecibo } from '../../../src/lib/recibo';
 import { marca, recibo as imagenRecibo, vacios } from '../../../src/ui/imagenes';
@@ -44,16 +43,8 @@ export default function Recibo() {
     setGenerando(true);
     try {
       const html = htmlRecibo(d, duenio ?? undefined);
-      if (Platform.OS === 'web') {
-        await Print.printAsync({ html });
-        return;
-      }
-      const { uri } = await Print.printToFileAsync({ html });
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: `Recibo ${formatearNumeroRecibo(d.numero)}`, UTI: 'com.adobe.pdf' });
-      } else {
-        await dialogos.avisar({ titulo: 'No disponible', mensaje: 'Este teléfono no permite compartir archivos.', tipo: 'aviso' });
-      }
+      const listo = await compartirPdf(html, `Recibo ${formatearNumeroRecibo(d.numero)}`);
+      if (!listo) await dialogos.avisar({ titulo: 'No disponible', mensaje: 'Este teléfono no permite compartir archivos.', tipo: 'aviso' });
     } catch (e) {
       console.error(e);
       await dialogos.avisar({ titulo: 'No se pudo generar el PDF', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
@@ -87,7 +78,7 @@ export default function Recibo() {
       encabezado={encabezado}
       pie={
         <View style={{ gap: espacios.s }}>
-          <BotonDegradado texto={Platform.OS === 'web' ? 'Imprimir o guardar PDF' : 'Compartir PDF'} icono="share-social-outline" onPress={compartir} cargando={generando} />
+          <BotonDegradado texto={TEXTO_COMPARTIR_PDF} icono="share-social-outline" onPress={compartir} cargando={generando} />
           {d.telefono ? <BotonContorno texto="Avisar por WhatsApp" icono="logo-whatsapp" onPress={whatsapp} /> : null}
         </View>
       }

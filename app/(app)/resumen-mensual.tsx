@@ -1,12 +1,11 @@
-import { File, Paths } from 'expo-file-system';
 import { useFocusEffect, useRouter } from 'expo-router';
-import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Aparece, Aviso, BotonContorno, BotonRedondo, Cargando, Chip, EncabezadoApp, Hoja, Pantalla, TituloSeccion, useDialogos } from '../../src/components/ui';
 import { datosParaResumen } from '../../src/db/pagos';
+import { compartirCsv } from '../../src/lib/compartir';
 import { aCSV } from '../../src/lib/csv';
 import { formatearMontoCorto } from '../../src/lib/format';
 import { resumenMes, ultimosPeriodos, type FilaMes } from '../../src/lib/resumen';
@@ -17,17 +16,6 @@ import { colores, espacios } from '../../src/ui/tokens';
 import { volver } from '../../src/lib/navegacion';
 
 type Datos = Awaited<ReturnType<typeof datosParaResumen>>;
-
-/** En el navegador no hay hoja de compartir: se descarga el archivo. */
-function descargarEnWeb(nombre: string, contenido: string) {
-  const blob = new Blob([`\uFEFF${contenido}`], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nombre;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 export default function ResumenMensual() {
   const db = useSQLiteContext();
@@ -56,15 +44,8 @@ export default function ResumenMensual() {
         ['Período', 'Fecha', 'Inquilino', 'Propiedad', 'Monto'],
         datos.pagos.map((p) => [p.periodo, p.fecha, p.inquilino, p.propiedad, p.monto]),
       );
-      if (Platform.OS === 'web') {
-        descargarEnWeb('alquilibre-pagos.csv', csv);
-        return;
-      }
-      const archivo = new File(Paths.cache, 'alquilibre-pagos.csv');
-      if (archivo.exists) archivo.delete();
-      archivo.create();
-      archivo.write(csv);
-      if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(archivo.uri, { mimeType: 'text/csv', dialogTitle: 'Pagos de AlquiLibre' });
+      const listo = await compartirCsv('alquilibre-pagos.csv', csv, 'Pagos de AlquiLibre');
+      if (!listo) await dialogos.avisar({ titulo: 'No disponible', mensaje: 'Este teléfono no permite compartir archivos.', tipo: 'aviso' });
     } catch (e) {
       console.error(e);
       await dialogos.avisar({ titulo: 'No se pudo exportar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
