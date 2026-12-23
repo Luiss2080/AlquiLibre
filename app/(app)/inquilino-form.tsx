@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import {
   Aparece,
   Aviso,
   BotonDegradado,
   Campo,
+  CampoFecha,
   Chips,
   EncabezadoApp,
   Hoja,
@@ -15,8 +16,14 @@ import {
   Pantalla,
   TituloSeccion,
   useDialogos,
+  FilaFormulario,
 } from '../../src/components/ui';
-import { actualizarInquilino, crearInquilino, ERROR_OCUPADA, obtenerInquilino } from '../../src/db/inquilinos';
+import {
+  actualizarInquilino,
+  crearInquilino,
+  ERROR_OCUPADA,
+  obtenerInquilino,
+} from '../../src/db/inquilinos';
 import { listarPropiedades, type PropiedadConEstado } from '../../src/db/propiedades';
 import type { NuevoInquilino } from '../../src/db/tipos';
 import { useAvisoCambios } from '../../src/hooks/useAvisoCambios';
@@ -26,10 +33,17 @@ import { reprogramarAvisos } from '../../src/lib/notificaciones';
 import { usePermiso } from '../../src/lib/sesion';
 import { validarInquilino, type Errores } from '../../src/lib/validacion';
 import { tipos, vacios } from '../../src/ui/imagenes';
-import { colores, espacios } from '../../src/ui/tokens';
+import { espacios } from '../../src/ui/tokens';
 import { volver } from '../../src/lib/navegacion';
 
-type Form = { nombre: string; telefono: string; dia_cobro: string; fecha_ingreso: string; garantia: string; fin_contrato: string };
+type Form = {
+  nombre: string;
+  telefono: string;
+  dia_cobro: string;
+  fecha_ingreso: string;
+  garantia: string;
+  fin_contrato: string;
+};
 type Plazo = '6' | '12' | '24' | 'indefinido';
 
 /** Fecha ISO + n meses (un día antes, como en los contratos). */
@@ -45,9 +59,18 @@ export default function FormularioInquilino() {
   const gestiona = usePermiso('gestionarInquilinos');
   const params = useLocalSearchParams<{ propiedadId?: string; id?: string }>();
   const editando = params.id ? Number(params.id) : null;
-  const [propiedadId, setPropiedadId] = useState<number | null>(params.propiedadId ? Number(params.propiedadId) : null);
+  const [propiedadId, setPropiedadId] = useState<number | null>(
+    params.propiedadId ? Number(params.propiedadId) : null,
+  );
   const [propiedades, setPropiedades] = useState<PropiedadConEstado[]>([]);
-  const inicial: Form = { nombre: '', telefono: '', dia_cobro: '5', fecha_ingreso: hoyISO(), garantia: '', fin_contrato: '' };
+  const inicial: Form = {
+    nombre: '',
+    telefono: '',
+    dia_cobro: '5',
+    fecha_ingreso: hoyISO(),
+    garantia: '',
+    fin_contrato: '',
+  };
   const [f, setF] = useState<Form>(inicial);
   const [original, setOriginal] = useState<Form>(inicial);
   const [errores, setErrores] = useState<Errores<NuevoInquilino>>({});
@@ -80,7 +103,11 @@ export default function FormularioInquilino() {
 
   function elegirPropiedad() {
     if (libres.length === 0) {
-      dialogos.avisar({ titulo: 'No hay propiedades libres', mensaje: 'Agrega una propiedad o da de baja al inquilino actual de alguna.', tipo: 'aviso' });
+      dialogos.avisar({
+        titulo: 'No hay propiedades libres',
+        mensaje: 'Agrega una propiedad o da de baja al inquilino actual de alguna.',
+        tipo: 'aviso',
+      });
       return;
     }
     dialogos.opciones(
@@ -120,7 +147,11 @@ export default function FormularioInquilino() {
       volver(router);
     } catch (e) {
       const ocupada = e instanceof Error && e.message === ERROR_OCUPADA;
-      await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: ocupada ? ERROR_OCUPADA : 'Inténtalo de nuevo.', tipo: 'error' });
+      await dialogos.avisar({
+        titulo: 'No se pudo guardar',
+        mensaje: ocupada ? ERROR_OCUPADA : 'Inténtalo de nuevo.',
+        tipo: 'error',
+      });
     } finally {
       setGuardando(false);
     }
@@ -137,7 +168,11 @@ export default function FormularioInquilino() {
   if (!gestiona) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso icono="lock-closed" titulo="Solo el dueño" mensaje="Tu cuenta de encargado puede cobrar, pero no crear ni editar contratos." />
+        <Aviso
+          icono="lock-closed"
+          titulo="Solo el dueño"
+          mensaje="Tu cuenta de encargado puede cobrar, pero no crear ni editar contratos."
+        />
       </Pantalla>
     );
   }
@@ -145,13 +180,29 @@ export default function FormularioInquilino() {
   if (editando === null && propiedades.length === 0) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso imagen={vacios.sinAsignar} titulo="Primero, una propiedad" mensaje="Para asignar un inquilino necesitas al menos una propiedad." accion="Agregar propiedad" onAccion={() => router.replace('/propiedad-form')} />
+        <Aviso
+          imagen={vacios.sinAsignar}
+          titulo="Primero, una propiedad"
+          mensaje="Para asignar un inquilino necesitas al menos una propiedad."
+          accion="Agregar propiedad"
+          onAccion={() => router.replace('/propiedad-form')}
+        />
       </Pantalla>
     );
   }
 
   return (
-    <Pantalla encabezado={encabezado} pie={<BotonDegradado texto={guardando ? 'Guardando…' : 'Guardar inquilino'} icono="save-outline" onPress={guardar} cargando={guardando} />}>
+    <Pantalla
+      encabezado={encabezado}
+      pie={
+        <BotonDegradado
+          texto={guardando ? 'Guardando…' : 'Guardar inquilino'}
+          icono="save-outline"
+          onPress={guardar}
+          cargando={guardando}
+        />
+      }
+    >
       <Aparece>
         <Hoja relleno={espacios.m}>
           {propiedad ? (
@@ -163,46 +214,71 @@ export default function FormularioInquilino() {
               onPress={editando === null && !params.propiedadId ? elegirPropiedad : undefined}
             />
           ) : (
-            <OpcionHoja icono="business-outline" texto="Elegir propiedad" detalle={`${libres.length} libres`} onPress={elegirPropiedad} />
+            <OpcionHoja
+              icono="business-outline"
+              texto="Elegir propiedad"
+              detalle={`${libres.length} libres`}
+              onPress={elegirPropiedad}
+            />
           )}
-          {errorPropiedad ? <Text style={estilos.error}>{errorPropiedad}</Text> : null}
+          {errorPropiedad ? (
+            <Text className="mb-1.5 ml-3 text-[12.5px] font-semibold text-peligro">
+              {errorPropiedad}
+            </Text>
+          ) : null}
         </Hoja>
       </Aparece>
 
       <Aparece indice={1}>
         <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
           <TituloSeccion titulo="Inquilino" />
-          <Campo etiqueta="Nombre completo" icono="person-outline" value={f.nombre} onChangeText={set('nombre')} placeholder="Carla Vaca" error={errores.nombre} autoCapitalize="words" maxLength={80} />
-          <Campo etiqueta="Teléfono (opcional)" icono="call-outline" value={f.telefono} onChangeText={set('telefono')} keyboardType="phone-pad" placeholder="70011223" error={errores.telefono} ayuda="Para cobrar y mandar recibos por WhatsApp" />
+          <FilaFormulario>
+            <Campo
+              etiqueta="Nombre completo"
+              icono="person-outline"
+              value={f.nombre}
+              onChangeText={set('nombre')}
+              placeholder="Carla Vaca"
+              error={errores.nombre}
+              autoCapitalize="words"
+              maxLength={80}
+            />
+            <Campo
+              etiqueta="Teléfono (opcional)"
+              icono="call-outline"
+              value={f.telefono}
+              onChangeText={set('telefono')}
+              keyboardType="phone-pad"
+              placeholder="70011223"
+              error={errores.telefono}
+              ayuda="Para cobrar y mandar recibos por WhatsApp"
+            />
+          </FilaFormulario>
         </Hoja>
       </Aparece>
 
       <Aparece indice={2}>
         <Hoja relleno={espacios.l} style={{ gap: espacios.l }}>
           <TituloSeccion titulo="Contrato" />
-          <Campo etiqueta="Día de cobro (1 a 31)" icono="calendar-number-outline" value={f.dia_cobro} onChangeText={set('dia_cobro')} keyboardType="number-pad" error={errores.dia_cobro} ayuda="En meses cortos se cobra el último día" maxLength={2} />
-          <Campo
-            etiqueta="Fecha de ingreso (AAAA-MM-DD)"
-            icono="calendar-outline"
-            value={f.fecha_ingreso}
-            onChangeText={set('fecha_ingreso')}
-            placeholder="2026-01-10"
-            error={errores.fecha_ingreso}
-            derecha={
-              <Pressable onPress={() => set('fecha_ingreso')(hoyISO())} accessibilityRole="button" accessibilityLabel="Usar la fecha de hoy" style={estilos.hoy}>
-                <Text style={estilos.textoHoy}>Hoy</Text>
-              </Pressable>
-            }
-          />
-          <View style={{ gap: espacios.s }}>
-            <Campo
+          <FilaFormulario>
+            <CampoFecha
+              etiqueta="Fecha de ingreso"
+              valor={f.fecha_ingreso}
+              onCambiar={set('fecha_ingreso')}
+              error={errores.fecha_ingreso}
+            />
+            <CampoFecha
               etiqueta="Fin de contrato (opcional)"
               icono="calendar-clear-outline"
-              value={f.fin_contrato}
-              onChangeText={set('fin_contrato')}
-              placeholder="Vacío = indefinido"
+              valor={f.fin_contrato}
+              onCambiar={set('fin_contrato')}
               error={errores.fin_contrato}
+              opcional
+              ayuda={f.fin_contrato ? undefined : 'Sin fecha = indefinido'}
             />
+          </FilaFormulario>
+          <View className="gap-2">
+            <Text className="ml-1 text-[13px] font-bold text-tinta">Plazo rápido</Text>
             <Chips<Plazo>
               etiqueta="Plazo del contrato"
               valor={null}
@@ -215,24 +291,30 @@ export default function FormularioInquilino() {
               ]}
             />
           </View>
-          <Campo
-            etiqueta="Garantía (Bs, opcional)"
-            icono="shield-checkmark-outline"
-            value={f.garantia}
-            onChangeText={set('garantia')}
-            keyboardType="decimal-pad"
-            placeholder="0"
-            error={errores.garantia}
-            ayuda="Es informativa: no se descuenta sola"
-          />
+          <FilaFormulario>
+            <Campo
+              etiqueta="Día de cobro (1 a 31)"
+              icono="calendar-number-outline"
+              value={f.dia_cobro}
+              onChangeText={set('dia_cobro')}
+              keyboardType="number-pad"
+              error={errores.dia_cobro}
+              ayuda="En meses cortos se cobra el último día"
+              maxLength={2}
+            />
+            <Campo
+              etiqueta="Garantía (Bs, opcional)"
+              icono="shield-checkmark-outline"
+              value={f.garantia}
+              onChangeText={set('garantia')}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              error={errores.garantia}
+              ayuda="Es informativa: no se descuenta sola"
+            />
+          </FilaFormulario>
         </Hoja>
       </Aparece>
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  error: { color: colores.peligro, fontSize: 12.5, fontWeight: '600', marginLeft: 12, marginBottom: 6 },
-  hoy: { backgroundColor: colores.azulClaro, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  textoHoy: { color: colores.secundario, fontWeight: '800', fontSize: 13 },
-});
