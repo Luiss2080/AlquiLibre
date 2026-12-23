@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
 import { colores, espacios } from '../../ui/tokens';
@@ -193,7 +193,7 @@ export function GraficoDona({
             </G>
           </Svg>
         </View>
-        <View style={[StyleSheet.absoluteFill, estilos.centro]} pointerEvents="none">
+        <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
           {centro ? <Text className="text-[24px] font-black text-tinta">{centro}</Text> : null}
           {subcentro ? <Text className="text-[12px] text-gris">{subcentro}</Text> : null}
         </View>
@@ -204,7 +204,3 @@ export function GraficoDona({
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  centro: { alignItems: 'center', justifyContent: 'center' },
-});
