@@ -30,7 +30,7 @@ import { reprogramarAvisos } from '../../../src/lib/notificaciones';
 import { usePermiso } from '../../../src/lib/sesion';
 import { tipos, vacios } from '../../../src/ui/imagenes';
 import { fechaCorta, periodoCorto } from '../../../src/ui/formato';
-import { colores, espacios } from '../../../src/ui/tokens';
+import { espacios } from '../../../src/ui/tokens';
 import { volver } from '../../../src/lib/navegacion';
 
 export default function DetallePropiedad() {
@@ -69,7 +69,11 @@ export default function DetallePropiedad() {
       await reprogramarAvisos(db);
       cargar();
     } catch {
-      await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+      await dialogos.avisar({
+        titulo: 'No se pudo guardar',
+        mensaje: 'Inténtalo de nuevo.',
+        tipo: 'error',
+      });
     }
   }
 
@@ -77,24 +81,47 @@ export default function DetallePropiedad() {
   const encabezado = (
     <EncabezadoApp
       titulo={propiedad?.nombre ?? 'Propiedad'}
-      subtitulo={propiedad ? `${tipo.texto}${propiedad.direccion ? ` · ${propiedad.direccion}` : ''}` : undefined}
+      subtitulo={
+        propiedad
+          ? `${tipo.texto}${propiedad.direccion ? ` · ${propiedad.direccion}` : ''}`
+          : undefined
+      }
       onAtras={() => volver(router)}
       acciones={
         propiedad ? (
           <>
             <BotonFavorito tipo="propiedad" id={propiedad.id} nombre={propiedad.nombre} />
-            {gestiona ? <BotonRedondo icono="create-outline" etiqueta="Editar propiedad" onPress={() => router.push({ pathname: '/propiedad-form', params: { id: propiedad.id } })} /> : null}
+            {gestiona ? (
+              <BotonRedondo
+                icono="create-outline"
+                etiqueta="Editar propiedad"
+                onPress={() =>
+                  router.push({ pathname: '/propiedad-form', params: { id: propiedad.id } })
+                }
+              />
+            ) : null}
           </>
         ) : null
       }
     />
   );
 
-  if (propiedad === undefined) return <Pantalla encabezado={encabezado}><Cargando /></Pantalla>;
+  if (propiedad === undefined)
+    return (
+      <Pantalla encabezado={encabezado}>
+        <Cargando />
+      </Pantalla>
+    );
   if (propiedad === null) {
     return (
       <Pantalla encabezado={encabezado}>
-        <Aviso imagen={vacios.error} titulo="No encontramos la propiedad" mensaje="Puede que se haya borrado." accion="Volver" onAccion={() => volver(router)} />
+        <Aviso
+          imagen={vacios.error}
+          titulo="No encontramos la propiedad"
+          mensaje="Puede que se haya borrado."
+          accion="Volver"
+          onAccion={() => volver(router)}
+        />
       </Pantalla>
     );
   }
@@ -103,28 +130,41 @@ export default function DetallePropiedad() {
     <Pantalla encabezado={encabezado}>
       <Aparece>
         <Hoja relleno={espacios.l}>
-          <View style={estilos.cabeza}>
-            <View style={estilos.cajaImagen}>
-              <Image source={tipos[propiedad.tipo] ?? tipos.departamento} style={estilos.imagen} resizeMode="contain" accessibilityLabel={tipo.texto} />
+          <View className="flex-row items-center gap-4">
+            <View className="w-[110px] h-[110px] rounded-tarjeta bg-celeste-claro items-center justify-center">
+              <Image
+                source={tipos[propiedad.tipo] ?? tipos.departamento}
+                style={estilos.imagen}
+                resizeMode="contain"
+                accessibilityLabel={tipo.texto}
+              />
             </View>
             <View style={{ flex: 1, gap: 4 }}>
-              <Chip tono={vigente ? 'exito' : 'aviso'} icono={vigente ? 'person' : 'key'} texto={vigente ? 'Ocupada' : 'Libre'} />
-              <Text style={estilos.monto}>{formatearMontoCorto(propiedad.monto_mensual)}</Text>
-              <Text style={estilos.gris}>de alquiler por mes</Text>
+              <Chip
+                tono={vigente ? 'exito' : 'aviso'}
+                icono={vigente ? 'person' : 'key'}
+                texto={vigente ? 'Ocupada' : 'Libre'}
+              />
+              <Text className="text-[32px] font-black text-tinta tracking-[-0.5px]">
+                {formatearMontoCorto(propiedad.monto_mensual)}
+              </Text>
+              <Text className="text-[13px] text-gris">de alquiler por mes</Text>
             </View>
           </View>
-          <View style={estilos.resumen}>
-            <View style={estilos.celda}>
-              <Text style={estilos.valor}>{pagos.length}</Text>
-              <Text style={estilos.gris}>pagos</Text>
+          <View className="flex-row mt-4 border-t border-t-linea pt-3">
+            <View className="flex-1 items-center">
+              <Text className="text-[17px] font-black text-tinta">{pagos.length}</Text>
+              <Text className="text-[13px] text-gris">pagos</Text>
             </View>
-            <View style={estilos.celda}>
-              <Text style={estilos.valor}>{formatearMontoCorto(pagos.reduce((t, g) => t + g.monto, 0))}</Text>
-              <Text style={estilos.gris}>cobrado en total</Text>
+            <View className="flex-1 items-center">
+              <Text className="text-[17px] font-black text-tinta">
+                {formatearMontoCorto(pagos.reduce((t, g) => t + g.monto, 0))}
+              </Text>
+              <Text className="text-[13px] text-gris">cobrado en total</Text>
             </View>
-            <View style={estilos.celda}>
-              <Text style={estilos.valor}>{inquilinos.length}</Text>
-              <Text style={estilos.gris}>inquilinos</Text>
+            <View className="flex-1 items-center">
+              <Text className="text-[17px] font-black text-tinta">{inquilinos.length}</Text>
+              <Text className="text-[13px] text-gris">inquilinos</Text>
             </View>
           </View>
         </Hoja>
@@ -140,23 +180,44 @@ export default function DetallePropiedad() {
               icono="person"
               texto={vigente.nombre}
               detalle={`Cobra el día ${vigente.dia_cobro} · contrato ${vigente.fin_contrato ? `hasta ${fechaCorta(vigente.fin_contrato)}` : 'indefinido'}`}
-              onPress={() => router.push({ pathname: '/inquilino/[id]', params: { id: vigente.id } })}
+              onPress={() =>
+                router.push({ pathname: '/inquilino/[id]', params: { id: vigente.id } })
+              }
             />
-            <View style={estilos.datos}>
-              <Text style={estilos.gris}>Ingreso: {fechaCorta(vigente.fecha_ingreso)}</Text>
-              <Text style={estilos.gris}>Garantía: {formatearMonto(vigente.garantia)}</Text>
+            <View className="flex-row justify-between px-1">
+              <Text className="text-[13px] text-gris">
+                Ingreso: {fechaCorta(vigente.fecha_ingreso)}
+              </Text>
+              <Text className="text-[13px] text-gris">
+                Garantía: {formatearMonto(vigente.garantia)}
+              </Text>
             </View>
-            <BotonDegradado texto="Registrar pago" icono="cash-outline" variante="acento" onPress={() => router.push({ pathname: '/registrar-pago', params: { inquilinoId: vigente.id } })} />
-            {gestiona ? <BotonContorno texto="Dar de baja" icono="exit-outline" peligro onPress={baja} /> : null}
+            <BotonDegradado
+              texto="Registrar pago"
+              icono="cash-outline"
+              variante="acento"
+              onPress={() =>
+                router.push({ pathname: '/registrar-pago', params: { inquilinoId: vigente.id } })
+              }
+            />
+            {gestiona ? (
+              <BotonContorno texto="Dar de baja" icono="exit-outline" peligro onPress={baja} />
+            ) : null}
           </Hoja>
         ) : (
           <Aviso
             imagen={vacios.sinAsignar}
             titulo="Está libre"
-            mensaje={gestiona ? 'Asigna un inquilino para empezar a cobrar.' : 'Todavía no tiene inquilino.'}
+            mensaje={
+              gestiona
+                ? 'Asigna un inquilino para empezar a cobrar.'
+                : 'Todavía no tiene inquilino.'
+            }
             accion={gestiona ? 'Asignar inquilino' : undefined}
             iconoAccion="person-add-outline"
-            onAccion={() => router.push({ pathname: '/inquilino-form', params: { propiedadId: propiedad.id } })}
+            onAccion={() =>
+              router.push({ pathname: '/inquilino-form', params: { propiedadId: propiedad.id } })
+            }
           />
         )}
       </Aparece>
@@ -178,7 +239,11 @@ export default function DetallePropiedad() {
                   texto={`${periodoCorto(g.periodo)} · ${g.inquilino}`}
                   detalle={`Pagado el ${fechaCorta(g.fecha)}`}
                   onPress={() => router.push({ pathname: '/recibo/[id]', params: { id: g.id } })}
-                  derecha={<Text style={estilos.montoFila}>{formatearMontoCorto(g.monto)}</Text>}
+                  derecha={
+                    <Text className="text-[15px] font-extrabold text-tinta">
+                      {formatearMontoCorto(g.monto)}
+                    </Text>
+                  }
                 />
               </View>
             ))
@@ -210,14 +275,5 @@ export default function DetallePropiedad() {
 }
 
 const estilos = StyleSheet.create({
-  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacios.l },
-  cajaImagen: { width: 110, height: 110, borderRadius: 24, backgroundColor: colores.celesteClaro, alignItems: 'center', justifyContent: 'center' },
   imagen: { width: 100, height: 100 },
-  monto: { fontSize: 32, fontWeight: '900', color: colores.tinta, letterSpacing: -0.5 },
-  gris: { fontSize: 13, color: colores.gris },
-  resumen: { flexDirection: 'row', marginTop: espacios.l, borderTopWidth: 1, borderTopColor: colores.linea, paddingTop: espacios.m },
-  celda: { flex: 1, alignItems: 'center' },
-  valor: { fontSize: 17, fontWeight: '900', color: colores.tinta },
-  datos: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
-  montoFila: { fontSize: 15, fontWeight: '800', color: colores.tinta },
 });
