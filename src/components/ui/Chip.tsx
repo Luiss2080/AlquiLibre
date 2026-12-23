@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 export type TonoChip = 'aviso' | 'peligro' | 'exito' | 'info' | 'neutro';
 
@@ -17,16 +17,11 @@ type Props = { texto: string; tono: TonoChip; icono?: keyof typeof Ionicons.glyp
 export function Chip({ texto, tono, icono }: Props) {
   const t = TONOS[tono];
   return (
-    <View style={[estilos.chip, { backgroundColor: t.fondo, borderColor: t.borde }]}>
+    <View className="flex-row items-center gap-1 self-start rounded-pildora border px-2.5 py-1" style={{ backgroundColor: t.fondo, borderColor: t.borde }}>
       {icono ? <Ionicons name={icono} size={13} color={t.texto} /> : null}
-      <Text style={[estilos.texto, { color: t.texto }]} numberOfLines={1}>
+      <Text className="text-xs font-bold" style={{ color: t.texto }} numberOfLines={1}>
         {texto}
       </Text>
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, alignSelf: 'flex-start' },
-  texto: { fontSize: 12, fontWeight: '700' },
-});
