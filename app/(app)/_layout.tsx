@@ -1,7 +1,7 @@
 import { Redirect, Stack } from 'expo-router';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { obtenerCuenta, sesionDe } from '../../src/db/cuentas';
 import { migrarBaseDeDatos } from '../../src/db';
@@ -49,7 +49,7 @@ export default function AppLayout() {
   if (!sesion) {
     if (revisando) {
       return (
-        <View style={estilos.carga}>
+        <View className="flex-1 bg-profundo items-center justify-center">
           <ActivityIndicator color={colores.blanco} size="large" />
         </View>
       );
@@ -61,11 +61,9 @@ export default function AppLayout() {
   return (
     <SQLiteProvider key={sesion.base} databaseName={sesion.base} onInit={migrarBaseDeDatos}>
       <Avisos />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}
+      />
     </SQLiteProvider>
   );
 }
-
-const estilos = StyleSheet.create({
-  carga: { flex: 1, backgroundColor: colores.profundo, alignItems: 'center', justifyContent: 'center' },
-});
