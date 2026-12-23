@@ -84,7 +84,7 @@ npm install
 npx expo start
 ```
 
-Escaneá el QR con Expo Go para abrir la app en tu teléfono. La base local se crea sola en el primer arranque.
+Escanea el QR con Expo Go para abrir la app en tu teléfono. La base local se crea sola en el primer arranque.
 
 El repositorio está en fase inicial: la estructura, la base de datos y la documentación están listas y la app se construye siguiendo el roadmap.
 
@@ -98,7 +98,7 @@ npx tsc --noEmit
 
 ## 🤝 Contribuir
 
-Leé la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Para reportar vulnerabilidades consultá la [política de seguridad](SECURITY.md); para dudas, [SUPPORT.md](SUPPORT.md).
+Lee la [guía de contribución](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md). Para reportar vulnerabilidades consultá la [política de seguridad](SECURITY.md); para dudas, [SUPPORT.md](SUPPORT.md).
 
 ## 📄 Licencia
 
