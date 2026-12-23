@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 
 import {
   Aparece,
@@ -146,15 +146,15 @@ export default function Historial() {
               { valor: 'qr', texto: 'QR', icono: 'qr-code-outline' },
             ]}
           />
-          <Pulsa onPress={elegirOrden} accessibilityLabel={`Orden: ${ORDENES.find((o) => o.valor === orden)?.texto}`} style={estilos.resumen}>
-            <View style={estilos.filaResumen}>
+          <Pulsa onPress={elegirOrden} accessibilityLabel={`Orden: ${ORDENES.find((o) => o.valor === orden)?.texto}`} style={{ backgroundColor: colores.fondo, borderRadius: 18, padding: espacios.m }}>
+            <View className="flex-row items-center justify-between gap-3">
               <View>
-                <Text style={estilos.gris}>{visibles.length} pagos</Text>
-                <Contador valor={total} formato={formatearMontoCorto} style={estilos.total} />
+                <Text className="text-[12.5px] text-gris">{visibles.length} pagos</Text>
+                <Contador valor={total} formato={formatearMontoCorto} className="text-xl font-black text-tinta" />
               </View>
-              <View style={estilos.orden}>
+              <View className="shrink flex-row items-center gap-1">
                 <Ionicons name="swap-vertical" size={16} color={colores.secundario} />
-                <Text style={estilos.textoOrden}>{ORDENES.find((o) => o.valor === orden)?.texto}</Text>
+                <Text className="shrink text-[12.5px] font-bold text-secundario">{ORDENES.find((o) => o.valor === orden)?.texto}</Text>
               </View>
             </View>
           </Pulsa>
@@ -183,7 +183,7 @@ export default function Historial() {
                     texto={g.inquilino}
                     detalle={`${g.propiedad ?? '—'} · ${periodoCorto(g.periodo)} · ${metodoDe(g.metodo).texto}`}
                     onPress={() => opcionesDe(g)}
-                    derecha={<Text style={estilos.monto}>{formatearMontoCorto(g.monto)}</Text>}
+                    derecha={<Text className="text-[15px] font-extrabold text-tinta">{formatearMontoCorto(g.monto)}</Text>}
                   />
                 </View>
               ))}
@@ -194,13 +194,3 @@ export default function Historial() {
     </Pantalla>
   );
 }
-
-const estilos = StyleSheet.create({
-  resumen: { backgroundColor: colores.fondo, borderRadius: 18, padding: espacios.m },
-  filaResumen: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacios.m },
-  gris: { fontSize: 12.5, color: colores.gris },
-  total: { fontSize: 20, fontWeight: '900', color: colores.tinta },
-  orden: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
-  textoOrden: { fontSize: 12.5, fontWeight: '700', color: colores.secundario, flexShrink: 1 },
-  monto: { fontSize: 15, fontWeight: '800', color: colores.tinta },
-});
