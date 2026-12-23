@@ -27,10 +27,13 @@ import {
 import { REDES } from '../src/config/redes';
 import { DEMO, sembrarCuentasDemo, sesionDe, verificar } from '../src/db/cuentas';
 import { validarCredenciales, type ErroresCuenta } from '../src/lib/cuenta';
+import { contadorIntentos, intentosRestantes, textoBloqueo } from '../src/lib/intentos';
 import { abrirSesion, recordarCuenta } from '../src/lib/sesion';
 import { cabeceras, marca } from '../src/ui/imagenes';
 import { ANCHO_HOJA } from '../src/ui/responsive';
 import { colores, espacios } from '../src/ui/tokens';
+
+const intentos = contadorIntentos('login');
 
 /** Cuentas sembradas en la base local para probar cada rol (docs/CREDENCIALES.md). */
 const CUENTAS_DEMO: CuentaDemo[] = [
@@ -76,19 +79,32 @@ export default function Login() {
     const e = validarCredenciales(usuario, clave);
     setErrores(e);
     if (e.usuario || e.clave) return;
+    const espera = await intentos.bloqueado();
+    if (espera > 0) {
+      await dialogos.avisar({ titulo: 'Espera un momento', mensaje: textoBloqueo(espera), tipo: 'aviso', icono: 'hourglass-outline' });
+      return;
+    }
     setEntrando(true);
     try {
       if (__DEV__) await sembrarCuentasDemo();
       const cuenta = await verificar(usuario, clave);
       if (!cuenta) {
         setEntrando(false);
+        const estado = await intentos.fallo();
+        const quedan = intentosRestantes(estado);
         await dialogos.avisar({
           titulo: 'No pudimos entrar',
-          mensaje: 'Usuario o contraseña incorrectos.',
+          mensaje:
+            estado.fallos === 0
+              ? `Usuario o contraseña incorrectos. ${textoBloqueo(Math.round((estado.hasta - Date.now()) / 1000))}`
+              : quedan <= 2
+                ? `Usuario o contraseña incorrectos. Te quedan ${quedan} ${quedan === 1 ? 'intento' : 'intentos'} antes de una pausa.`
+                : 'Usuario o contraseña incorrectos.',
           tipo: 'error',
         });
         return;
       }
+      await intentos.exito();
       await recordarCuenta(recordar ? cuenta.id : null);
       abrirSesion(await sesionDe(cuenta));
       router.replace('/');

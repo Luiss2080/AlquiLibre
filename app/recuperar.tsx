@@ -14,10 +14,13 @@ import {
 } from '../src/components/ui';
 import { recuperarConCodigo } from '../src/db/cuentas';
 import { normalizarCodigo } from '../src/lib/cuenta';
+import { contadorIntentos, intentosRestantes, textoBloqueo } from '../src/lib/intentos';
 import { espacios } from '../src/ui/tokens';
 import { volver } from '../src/lib/navegacion';
 
 type Form = { usuario: string; codigo: string; nueva: string; confirmar: string };
+
+const intentos = contadorIntentos('recuperar');
 
 export default function Recuperar() {
   const router = useRouter();
@@ -36,10 +39,22 @@ export default function Recuperar() {
     else if (f.confirmar !== f.nueva) e.confirmar = 'Las contraseñas no coinciden';
     setErrores(e);
     if (Object.keys(e).length) return;
+    const espera = await intentos.bloqueado();
+    if (espera > 0) {
+      await dialogos.avisar({ titulo: 'Espera un momento', mensaje: textoBloqueo(espera), tipo: 'aviso', icono: 'hourglass-outline' });
+      return;
+    }
     setGuardando(true);
     try {
       const r = await recuperarConCodigo(f.usuario, f.codigo, f.nueva);
       setGuardando(false);
+      if (r === 'codigo-incorrecto') {
+        const e2 = await intentos.fallo();
+        const quedan = intentosRestantes(e2);
+        setErrores({ codigo: e2.fallos === 0 ? 'El código no coincide. Se bloqueó por unos segundos.' : `El código no coincide. Te quedan ${quedan} ${quedan === 1 ? 'intento' : 'intentos'}.` });
+        return;
+      }
+      if (r === 'ok') await intentos.exito();
       if (r === 'ok') {
         await dialogos.avisar({
           titulo: 'Contraseña cambiada',
@@ -49,7 +64,6 @@ export default function Recuperar() {
         volver(router, '/login');
       } else if (r === 'sin-cuenta')
         setErrores({ usuario: 'No hay una cuenta con ese usuario en este teléfono' });
-      else if (r === 'codigo-incorrecto') setErrores({ codigo: 'El código no coincide' });
       else
         await dialogos.avisar({
           titulo: 'Pídeselo a tu dueño',
