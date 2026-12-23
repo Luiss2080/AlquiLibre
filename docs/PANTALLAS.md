@@ -6,15 +6,27 @@
 
 | Pantalla | Archivo (Expo Router) | Tipo |
 |---|---|---|
-| Inicio | `app/index.tsx` | Inicio |
-| Propiedades | `app/propiedades.tsx` | Lista / vista |
-| Detalle de propiedad | `app/detalle-de-propiedad.tsx` | Detalle |
-| Formulario de inquilino | `app/formulario-de-inquilino.tsx` | Formulario |
-| Registrar pago | `app/registrar-pago.tsx` | Lista / vista |
-| Morosos | `app/morosos.tsx` | Lista / vista |
-| Resumen mensual | `app/resumen-mensual.tsx` | Detalle |
-| Bloqueo / Bienvenida | `app/bloqueo.tsx` | Solo si el PIN está activo (RN-09); sin registro ni cuentas |
-| Ajustes | `app/ajustes.tsx` | Formulario (PIN, notificaciones, plantilla) |
+| Iniciar sesión | `app/login.tsx` | Pública; acceso rápido de prueba solo en desarrollo |
+| Crear cuenta | `app/registro.tsx` | Pública; crea un dueño y muestra su código de recuperación |
+| Recuperar acceso | `app/recuperar.tsx` | Pública; con el código de recuperación |
+| Inicio | `app/(app)/(tabs)/index.tsx` | Pestaña |
+| Inmuebles | `app/(app)/(tabs)/propiedades.tsx` | Pestaña con buscador y filtros |
+| Cobrar (botón central) | `app/(app)/(tabs)/cobrar.tsx` → `app/(app)/registrar-pago.tsx` | Formulario |
+| Inquilinos | `app/(app)/(tabs)/inquilinos.tsx` | Pestaña con buscador y filtros |
+| Ajustes | `app/(app)/(tabs)/ajustes.tsx` | Pestaña |
+| Detalle de propiedad | `app/(app)/propiedad/[id].tsx` | Detalle |
+| Formulario de propiedad | `app/(app)/propiedad-form.tsx` | Formulario (solo dueño) |
+| Detalle de inquilino | `app/(app)/inquilino/[id].tsx` | Detalle |
+| Formulario de inquilino | `app/(app)/inquilino-form.tsx` | Formulario (solo dueño) |
+| Recibo | `app/(app)/recibo/[id].tsx` | Detalle; PDF y WhatsApp |
+| Recibos | `app/(app)/recibos.tsx` | Lista agrupada por mes |
+| Morosos | `app/(app)/morosos.tsx` | Lista |
+| Resumen mensual | `app/(app)/resumen-mensual.tsx` | Detalle (solo dueño) |
+| Equipo | `app/(app)/equipo.tsx` | Lista (solo dueño) |
+| Cambiar contraseña | `app/(app)/cambiar-clave.tsx` | Formulario |
+| Datos para el recibo | `app/(app)/datos-recibo.tsx` | Formulario (solo dueño) |
+
+Todo lo que está en `app/(app)/` pide sesión; sin sesión redirige a `/login`. Estilo: kit de `src/components/ui/` (fórmula CrucePass), sin `Alert.alert`.
 
 **Convenciones de interfaz**
 
