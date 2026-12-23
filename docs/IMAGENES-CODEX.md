@@ -311,6 +311,38 @@ Cámara isométrica desde arriba a la izquierda, luz de estudio suave. La pieza 
 
 ---
 
+## 13. Bienvenida guiada y estados vacíos nuevos
+
+### Bienvenida (onboarding de 3 pasos)
+
+- **Archivos:** `assets/images/ilustraciones/onboarding-1.png`, `onboarding-2.png`, `onboarding-3.png`
+- **Generación:** 1536×1024 · **Final:** 960×640 · **Fondo:** **transparente**
+- **Uso:** `app/bienvenida.tsx` (se muestran a todo el ancho, hasta 420 px de alto).
+
+```
+Ilustración 3D isométrica estilo «clay» pulido (render suave, bordes redondeados, materiales mate con brillos leves) para la bienvenida de una app de alquileres. Escena: {ESCENA}
+
+Paleta: blancos cálidos, celeste #0EA5E9, azul #2563EB, azul profundo #1E3A8A, verde esmeralda #10B981 como acento y toques mínimos ámbar #F59E0B. Composición centrada con margen parejo, que se lea bien en un teléfono. Fondo completamente transparente (PNG con alfa). Sin texto, sin letras, sin números, sin logos ni marcas, sin rostros detallados.
+```
+
+| Archivo | Paso | `{ESCENA}` |
+|---|---|---|
+| `onboarding-1.png` | Tus propiedades e inquilinos | un pequeño barrio de tres edificios (departamentos, casa y local) con una llave grande flotando sobre ellos |
+| `onboarding-2.png` | Cobra y entrega recibos | una mano estilizada sin rasgos que entrega un recibo de papel con borde en zigzag y un sello con check verde, junto a monedas apiladas y un teléfono |
+| `onboarding-3.png` | Avisos y estadísticas | un teléfono con una campana de notificación y un gráfico de barras ascendentes que sale de la pantalla, con un calendario pequeño al lado |
+
+### Estados vacíos nuevos
+
+Misma plantilla de la sección 8 (final 640×640, fondo transparente).
+
+| Archivo | Pantalla | `{ESCENA}` |
+|---|---|---|
+| `vacio-notificaciones.png` | Notificaciones sin avisos (`app/(app)/notificaciones.tsx`) | una campana azul en reposo con un pequeño check verde y dos ondas suaves a los lados |
+| `vacio-favoritos.png` | Favoritos sin elementos (`app/(app)/favoritos.tsx`) | una estrella grande celeste sobre una tarjeta de propiedad en blanco con una pequeña casa dibujada |
+| `vacio-ayuda.png` | Ayuda sin reclamos (`app/(app)/ayuda.tsx`) | un globo de conversación azul con un signo de pregunta celeste y un salvavidas pequeño al lado |
+
+---
+
 ## Lista de control al recibir las imágenes
 
 - [ ] Los colores coinciden con la paleta: azules, celestes y verde esmeralda solo como acento.
