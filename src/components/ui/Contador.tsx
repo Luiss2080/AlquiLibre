@@ -23,7 +23,6 @@ export function Contador({ valor, formato = (n) => String(Math.round(n)), style,
 
   useEffect(() => {
     if (reducir) {
-      setMostrado(valor);
       anterior.current = valor;
       return;
     }
@@ -44,7 +43,7 @@ export function Contador({ valor, formato = (n) => String(Math.round(n)), style,
 
   return (
     <Text className={className} style={style} accessibilityLabel={accessibilityLabel ?? formato(valor)}>
-      {formato(mostrado === valor ? valor : Math.round(mostrado))}
+      {formato(reducir || mostrado === valor ? valor : Math.round(mostrado))}
     </Text>
   );
 }
