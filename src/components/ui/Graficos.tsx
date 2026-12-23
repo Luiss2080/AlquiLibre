@@ -52,20 +52,23 @@ export function GraficoBarras({
   const maximo = Math.max(1, ...datos.map((d) => d.valores.reduce((a, b) => a + b, 0)));
   return (
     <View style={{ gap: espacios.m }}>
-      <View style={[estilos.barras, { height: alto }]}>
+      <View className="flex-row items-end gap-2" style={{ height: alto }}>
         {datos.map((d) => {
           const total = d.valores.reduce((a, b) => a + b, 0);
           return (
             <View
               key={d.etiqueta}
-              style={estilos.columna}
+              className="flex-1 items-center justify-end h-full"
               accessible
               accessibilityLabel={`${d.etiqueta}: ${d.valores.map(formato).join(' y ')}`}
             >
-              <Text style={estilos.valorBarra} numberOfLines={1}>
+              <Text className="text-[10.5px] font-extrabold text-gris mb-1" numberOfLines={1}>
                 {total > 0 ? formato(total) : ''}
               </Text>
-              <View style={[estilos.pila, { height: ((alto - 22) * total * p) / maximo }]}>
+              <View
+                className="w-[72%] max-w-[46px] overflow-hidden flex-col"
+                style={{ height: ((alto - 22) * total * p) / maximo }}
+              >
                 {d.valores
                   .map((v, i) =>
                     v > 0 ? (
@@ -94,9 +97,13 @@ export function GraficoBarras({
           );
         })}
       </View>
-      <View style={estilos.ejes}>
+      <View className="flex-row gap-2">
         {datos.map((d) => (
-          <Text key={d.etiqueta} style={estilos.eje} numberOfLines={1}>
+          <Text
+            key={d.etiqueta}
+            className="flex-1 text-center text-[12px] font-bold text-gris"
+            numberOfLines={1}
+          >
             {d.etiqueta}
           </Text>
         ))}
@@ -110,11 +117,11 @@ export function GraficoBarras({
 
 export function Leyenda({ items }: { items: { texto: string; color: string }[] }) {
   return (
-    <View style={estilos.leyenda}>
+    <View className="flex-row flex-wrap gap-3 justify-center">
       {items.map((it) => (
-        <View key={it.texto} style={estilos.itemLeyenda}>
-          <View style={[estilos.punto, { backgroundColor: it.color }]} />
-          <Text style={estilos.textoLeyenda}>{it.texto}</Text>
+        <View key={it.texto} className="flex-row items-center gap-1.5">
+          <View className="w-2.5 h-2.5 rounded-[5px]" style={{ backgroundColor: it.color }} />
+          <Text className="text-[12.5px] text-tinta font-semibold">{it.texto}</Text>
         </View>
       ))}
     </View>
@@ -146,7 +153,7 @@ export function GraficoDona({
   let acumulado = 0;
   return (
     <View
-      style={estilos.dona}
+      className="items-center gap-3"
       accessible
       accessibilityLabel={porciones.map((x) => `${x.etiqueta}: ${x.valor}`).join(', ')}
     >
@@ -187,8 +194,8 @@ export function GraficoDona({
           </Svg>
         </View>
         <View style={[StyleSheet.absoluteFill, estilos.centro]} pointerEvents="none">
-          {centro ? <Text style={estilos.textoCentro}>{centro}</Text> : null}
-          {subcentro ? <Text style={estilos.subCentro}>{subcentro}</Text> : null}
+          {centro ? <Text className="text-[24px] font-black text-tinta">{centro}</Text> : null}
+          {subcentro ? <Text className="text-[12px] text-gris">{subcentro}</Text> : null}
         </View>
       </View>
       <Leyenda
@@ -199,18 +206,5 @@ export function GraficoDona({
 }
 
 const estilos = StyleSheet.create({
-  barras: { flexDirection: 'row', alignItems: 'flex-end', gap: espacios.s },
-  columna: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
-  pila: { width: '72%', maxWidth: 46, overflow: 'hidden', flexDirection: 'column' },
-  valorBarra: { fontSize: 10.5, fontWeight: '800', color: colores.gris, marginBottom: 4 },
-  ejes: { flexDirection: 'row', gap: espacios.s },
-  eje: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: colores.gris },
-  leyenda: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.m, justifyContent: 'center' },
-  itemLeyenda: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  punto: { width: 10, height: 10, borderRadius: 5 },
-  textoLeyenda: { fontSize: 12.5, color: colores.tinta, fontWeight: '600' },
-  dona: { alignItems: 'center', gap: espacios.m },
   centro: { alignItems: 'center', justifyContent: 'center' },
-  textoCentro: { fontSize: 24, fontWeight: '900', color: colores.tinta },
-  subCentro: { fontSize: 12, color: colores.gris },
 });
