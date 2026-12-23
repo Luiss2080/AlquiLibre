@@ -168,7 +168,7 @@ capturas se tomaron en el navegador a 412×915 y 820×1180.
 
 | Ítem | Estado | Dónde |
 |---|---|---|
-| Las 33 rutas del mapa | hecho | Todas existen en `app/` (rutas corregidas en §2.1–2.7) |
+| Las rutas del mapa (34 pantallas) | hecho | Todas existen en `app/` (rutas corregidas en §2.1–2.7) |
 | Nuevas: Dar de baja, Acta, Comparar actas, Bloqueo | hecho ahora | `baja/[id].tsx`, `acta/[id].tsx`, `acta-comparar/[id].tsx`, `PantallaBloqueo.tsx` |
 | Preferencias: tema, texto y bloqueo; Respaldo: elegir archivo | hecho ahora | `preferencias.tsx`, `respaldo.tsx` |
 | Convención: una acción principal, errores junto al campo, vacío con botón | hecho | Kit `src/components/ui/` |
