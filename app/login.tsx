@@ -42,6 +42,7 @@ export default function Login() {
       if (__DEV__) await sembrarCuentasDemo();
       const cuenta = await verificar(usuario, clave);
       if (!cuenta) {
+        setEntrando(false);
         await dialogos.avisar({ titulo: 'No pudimos entrar', mensaje: 'Usuario o contraseña incorrectos.', tipo: 'error' });
         return;
       }
@@ -50,6 +51,7 @@ export default function Login() {
       router.replace('/');
     } catch (err) {
       console.error(err);
+      setEntrando(false);
       await dialogos.avisar({ titulo: 'Algo salió mal', mensaje: 'No se pudo abrir la base local. Inténtalo de nuevo.', tipo: 'error' });
     } finally {
       setEntrando(false);

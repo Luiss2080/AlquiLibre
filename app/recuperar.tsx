@@ -28,6 +28,7 @@ export default function Recuperar() {
     setGuardando(true);
     try {
       const r = await recuperarConCodigo(f.usuario, f.codigo, f.nueva);
+      setGuardando(false);
       if (r === 'ok') {
         await dialogos.avisar({ titulo: 'Contraseña cambiada', mensaje: 'Ya puedes iniciar sesión con tu contraseña nueva.', tipo: 'exito' });
         router.back();

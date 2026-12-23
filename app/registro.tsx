@@ -23,6 +23,7 @@ export default function Registro() {
     setGuardando(true);
     try {
       const { cuenta, codigo } = await crearDuenio({ usuario: f.usuario, nombre: f.nombre, clave: f.clave });
+      setGuardando(false);
       await dialogos.avisar({
         titulo: 'Guarda tu código de recuperación',
         mensaje: `${codigo}\n\nAnótalo en un lugar seguro: es la única forma de cambiar tu contraseña si la olvidas, porque AlquiLibre no usa internet.`,
@@ -36,7 +37,10 @@ export default function Registro() {
       router.replace('/');
     } catch (err) {
       if (err instanceof Error && err.message === ERROR_USUARIO_TOMADO) setErrores({ usuario: ERROR_USUARIO_TOMADO });
-      else await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+      else {
+        setGuardando(false);
+        await dialogos.avisar({ titulo: 'No se pudo guardar', mensaje: 'Inténtalo de nuevo.', tipo: 'error' });
+      }
     } finally {
       setGuardando(false);
     }
