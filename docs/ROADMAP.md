@@ -105,10 +105,10 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 ## Después del MVP (v1.1 en adelante)
 
 - [ ] Modo oscuro.
-- [ ] Búsqueda y filtros avanzados en las listas.
-- [ ] Estadísticas y gráficos simples en la pantalla de inicio.
+- [x] Búsqueda y filtros avanzados en las listas (historial de pagos con rango, método y orden; reclamos y avisos con filtros).
+- [x] Estadísticas y gráficos simples (pantalla Estadísticas con barras de cobranza, ocupación y métodos de pago; contadores animados en Inicio).
 - [ ] Publicación en Google Play (cuenta de desarrollador, pago único de USD 25).
-- [ ] Respaldo y restauración de la base de datos.
+- [x] Respaldo y restauración de los datos (archivo JSON; restaurar pegando el contenido).
 - [ ] Sincronización opcional entre dispositivos (solo si hay demanda real).
 
 ## Cómo usar este documento
