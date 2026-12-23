@@ -73,7 +73,7 @@ export default function Favoritos() {
           {visibles.map((f, i) => (
             <Aparece key={`${f.tipo}-${f.id}`} indice={i + 1}>
               <View style={{ borderRadius: 24, backgroundColor: colores.blanco }}>
-                <FilaDeslizable acciones={[{ texto: 'Quitar', icono: 'star-outline', color: colores.peligro, alPresionar: () => quitar(f) }]}>
+                <FilaDeslizable radio={24} acciones={[{ texto: 'Quitar', icono: 'star-outline', color: colores.peligro, alPresionar: () => quitar(f) }]}>
                   <Hoja relleno={12}>
                     <OpcionHoja
                       icono={f.tipo === 'propiedad' ? 'business' : 'person'}

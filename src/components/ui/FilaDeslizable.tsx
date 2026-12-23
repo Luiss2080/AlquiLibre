@@ -7,7 +7,7 @@ import { useReducirMovimiento } from './movimiento';
 
 export type AccionDeslizar = { texto: string; icono: keyof typeof Ionicons.glyphMap; color: string; alPresionar: () => void };
 
-type Props = { children: ReactNode; acciones: AccionDeslizar[] };
+type Props = { children: ReactNode; acciones: AccionDeslizar[]; /** Radio de las esquinas (igual al de la tarjeta de adentro). */ radio?: number };
 
 const ANCHO_ACCION = 84;
 
@@ -15,7 +15,7 @@ const ANCHO_ACCION = 84;
  * Fila que se desliza a la izquierda para mostrar acciones (como en las listas de CrucePass).
  * Las mismas acciones siempre están también en el menú de la fila, para quien no desliza.
  */
-export function FilaDeslizable({ children, acciones }: Props) {
+export function FilaDeslizable({ children, acciones, radio = radios.boton }: Props) {
   const reducir = useReducirMovimiento();
   const [x] = useState(() => new Animated.Value(0));
   const abierta = useRef(false);
@@ -53,7 +53,7 @@ export function FilaDeslizable({ children, acciones }: Props) {
   );
 
   return (
-    <View style={estilos.envoltura}>
+    <View style={[estilos.envoltura, { borderRadius: radio }]}>
       <View style={estilos.acciones}>
         {acciones.map((a) => (
           <Pressable
