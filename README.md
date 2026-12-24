@@ -6,7 +6,7 @@
 
 **Administración de alquileres: inquilinos, cobro mensual, recibos en PDF y avisos de vencimiento.** Pensado para dueños de cuartos, departamentos y locales, offline.
 
-[🚀 Características](#-características) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
+[🚀 Características](#-características) · [📱 Capturas](#-capturas) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
 
 </div>
 
@@ -19,9 +19,28 @@
 - Registro de pagos por período y control de morosos.
 - Recibos numerados en PDF para compartir por WhatsApp.
 - Recordatorios de cobro y de vencimiento de contrato.
-- Resumen de ingresos por mes.
+- Resumen de ingresos por mes, con exportación de pagos a CSV.
+- Mensaje de cobro editable y acceso con usuario y contraseña locales.
 
 > Sin servidores, sin suscripciones y sin servicios de pago: todos los datos viven en el dispositivo (SQLite).
+
+## 📱 Capturas
+
+Capturas reales de la **versión web** de la app (390 × 844), con base SQLite en el navegador y datos de ejemplo ficticios.
+
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/acceso.png" width="240" alt="Pantalla para crear la cuenta local"><br><sub>Cuenta local del dispositivo</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/inicio.png" width="240" alt="Inicio con lo cobrado en el mes, pendiente, morosos y próximos vencimientos"><br><sub>Inicio: cobrado y pendiente del mes</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/propiedades.png" width="240" alt="Lista de tres propiedades con su alquiler y estado ocupada o libre"><br><sub>Propiedades ocupadas y libres</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/inquilinos.png" width="240" alt="Lista de inquilinos con propiedad y día de cobro"><br><sub>Inquilinos y día de cobro</sub></td>
+ </tr>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/registrar-pago.png" width="240" alt="Formulario de pago con inquilino, período, saldo, monto y fecha"><br><sub>Registrar un pago</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/recibo.png" width="240" alt="Recibo número 000001 con opciones de PDF y WhatsApp"><br><sub>Recibo numerado</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/morosos.png" width="240" alt="Lista de morosos con días de atraso, saldo y botón de WhatsApp"><br><sub>Morosos y cobro por WhatsApp</sub></td>
+ </tr>
+</table>
 
 ## 🖼️ Diseño
 
@@ -83,7 +102,9 @@ npx expo start
 
 Escaneá el QR con Expo Go para abrir la app en tu teléfono. La base local se crea sola en el primer arranque.
 
-El repositorio está en fase inicial: la estructura, la base de datos y la documentación están listas y la app se construye siguiendo el roadmap.
+Las pantallas del MVP ya están programadas: propiedades, inquilinos, cobros, morosos, recibos, resumen mensual y ajustes. El flujo principal se probó en la versión web; el PDF, el envío por WhatsApp y las notificaciones hay que verificarlos en un teléfono.
+
+> `npx expo start --web` usa por defecto datos de ejemplo en memoria (`src/dev/sqlite-web.tsx`); los datos reales se guardan en el teléfono.
 
 ## 🧪 Pruebas
 
