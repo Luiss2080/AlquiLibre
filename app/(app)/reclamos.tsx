@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, Text, View } from 'react-native';
+import { RefreshControl } from 'react-native';
 
 import {
   Aparece,
@@ -10,18 +9,16 @@ import {
   BotonDegradado,
   BotonRedondo,
   Buscador,
-  Chip,
   Chips,
   EncabezadoApp,
   ErrorCarga,
   EsqueletoLista,
-  FilaDeslizable,
   Grilla,
   Hoja,
   Pantalla,
-  Pulsa,
   useDialogos,
 } from '../../src/components/ui';
+import { TarjetaReclamo } from '../../src/components/reclamos/TarjetaReclamo';
 import {
   cambiarEstadoReclamo,
   eliminarReclamo,
@@ -32,10 +29,9 @@ import {
 } from '../../src/db/reclamos';
 import { coincide } from '../../src/lib/catalogo';
 import { volver } from '../../src/lib/navegacion';
-import { categoriaDe, ESTADOS_RECLAMO, PRIORIDADES, siguienteEstado } from '../../src/lib/reclamos';
+import { categoriaDe, ESTADOS_RECLAMO, siguienteEstado } from '../../src/lib/reclamos';
 import { usePermiso } from '../../src/lib/sesion';
 import { vacios } from '../../src/ui/imagenes';
-import { fechaCorta } from '../../src/ui/formato';
 import { espacios } from '../../src/ui/tokens';
 import { useColores } from '../../src/ui/tema';
 
@@ -214,86 +210,17 @@ export default function Reclamos() {
         </Aparece>
       ) : (
         <Grilla columnas={2} separacion={12}>
-          {visibles.map((r, i) => {
-            const cat = categoriaDe(r.categoria);
-            const est = ESTADOS_RECLAMO[r.estado];
-            const sig = siguienteEstado(r.estado);
-            return (
-              <Aparece key={r.id} indice={i + 1}>
-                <View className="rounded-boton bg-superficie shadow-fila">
-                  <FilaDeslizable
-                    acciones={[
-                      {
-                        texto: r.estado === 'resuelto' ? 'Reabrir' : ESTADOS_RECLAMO[sig].texto,
-                        icono: ESTADOS_RECLAMO[sig].icono,
-                        color: colores.acento,
-                        alPresionar: () => avanzar(r),
-                      },
-                      ...(borra
-                        ? [
-                            {
-                              texto: 'Borrar',
-                              icono: 'trash-outline' as const,
-                              color: colores.peligro,
-                              alPresionar: () => borrar(r),
-                            },
-                          ]
-                        : []),
-                    ]}
-                  >
-                    <View className="flex-row bg-superficie">
-                      <View className="flex-1">
-                        <Pulsa
-                          onPress={() =>
-                            router.push({ pathname: '/reclamo/[id]', params: { id: r.id } })
-                          }
-                          onLongPress={() => opciones(r)}
-                          accessibilityLabel={`${r.asunto}. ${est.texto}. Prioridad ${PRIORIDADES[r.prioridad].texto}`}
-                          style={{ padding: espacios.l, backgroundColor: colores.superficie }}
-                        >
-                          <View className="flex-row items-start gap-3">
-                            <View className="h-11 w-11 items-center justify-center rounded-icono bg-azul-claro">
-                              <Ionicons name={cat.icono} size={22} color={colores.secundario} />
-                            </View>
-                            <View className="flex-1 gap-1">
-                              <Text
-                                className="text-15.5 font-extrabold text-tinta"
-                                numberOfLines={2}
-                              >
-                                {r.asunto}
-                              </Text>
-                              <Text className="text-13 text-gris" numberOfLines={1}>
-                                {[r.propiedad, r.inquilino].filter(Boolean).join(' · ') ||
-                                  cat.texto}{' '}
-                                · {fechaCorta(r.creado.slice(0, 10))}
-                              </Text>
-                              <View className="mt-0.5 flex-row flex-wrap gap-1.5">
-                                <Chip texto={est.texto} tono={est.tono} icono={est.icono} />
-                                <Chip
-                                  texto={`Prioridad ${PRIORIDADES[r.prioridad].texto.toLowerCase()}`}
-                                  tono={PRIORIDADES[r.prioridad].tono}
-                                />
-                              </View>
-                            </View>
-                          </View>
-                        </Pulsa>
-                      </View>
-                      {/* Fuera del botón de la tarjeta: en la web un botón no puede ir dentro de otro. */}
-                      <Pressable
-                        onPress={() => opciones(r)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Opciones de ${r.asunto}`}
-                        hitSlop={8}
-                        className="px-3 pt-4"
-                      >
-                        <Ionicons name="ellipsis-vertical" size={20} color={colores.gris} />
-                      </Pressable>
-                    </View>
-                  </FilaDeslizable>
-                </View>
-              </Aparece>
-            );
-          })}
+          {visibles.map((r, i) => (
+            <TarjetaReclamo
+              key={r.id}
+              r={r}
+              indice={i + 1}
+              borra={borra}
+              onAvanzar={() => avanzar(r)}
+              onBorrar={() => borrar(r)}
+              onOpciones={() => opciones(r)}
+            />
+          ))}
         </Grilla>
       )}
       {lista && lista.length > 0 ? (
