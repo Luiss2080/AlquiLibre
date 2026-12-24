@@ -6,13 +6,34 @@
 
 **Administración de alquileres: inquilinos, cobro mensual, recibos en PDF y avisos de vencimiento.** Pensado para dueños de cuartos, departamentos y locales, offline.
 
-[🚀 Características](#-características) · [📱 Capturas](#-capturas) · [🧰 Stack](#-stack) · [📂 Estructura](#-estructura) · [🔧 Configuración](#-configuración) · [🧪 Pruebas](#-pruebas) · [🤝 Contribuir](#-contribuir) · [📄 Licencia](#-licencia)
+  [Inicio rápido](#-inicio-rápido) · [Características](#-características) · [Arquitectura](#️-arquitectura) · [Pruebas](#-pruebas) · [Limitaciones](#-lo-que-todavía-no-existe) · [Contribuir](#-contribuir)
 
 </div>
 
 ---
 
-## 🚀 Características
+## 🎬 Vista rápida
+
+Capturas reales de la **versión web** de la app (390 × 844), con base SQLite en el navegador y datos de ejemplo ficticios.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/acceso.png"><img src="docs/screenshots/acceso.png" width="100%" alt="Pantalla para crear la cuenta local" /></a><br /><sub>Cuenta local del dispositivo</sub></td>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/inicio.png"><img src="docs/screenshots/inicio.png" width="100%" alt="Inicio con lo cobrado en el mes, pendiente, morosos y próximos vencimientos" /></a><br /><sub>Inicio: cobrado y pendiente del mes</sub></td>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/propiedades.png"><img src="docs/screenshots/propiedades.png" width="100%" alt="Lista de tres propiedades con su alquiler y estado ocupada o libre" /></a><br /><sub>Propiedades ocupadas y libres</sub></td>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/inquilinos.png"><img src="docs/screenshots/inquilinos.png" width="100%" alt="Lista de inquilinos con propiedad y día de cobro" /></a><br /><sub>Inquilinos y día de cobro</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><a href="docs/screenshots/registrar-pago.png"><img src="docs/screenshots/registrar-pago.png" width="100%" alt="Formulario de pago con inquilino, período, saldo, monto y fecha" /></a><br /><sub>Registrar un pago</sub></td>
+    <td align="center" valign="top" width="33%"><a href="docs/screenshots/recibo.png"><img src="docs/screenshots/recibo.png" width="100%" alt="Recibo número 000001 con opciones de PDF y WhatsApp" /></a><br /><sub>Recibo numerado</sub></td>
+    <td align="center" valign="top" width="33%"><a href="docs/screenshots/morosos.png"><img src="docs/screenshots/morosos.png" width="100%" alt="Lista de morosos con días de atraso, saldo y botón de WhatsApp" /></a><br /><sub>Morosos y cobro por WhatsApp</sub></td>
+  </tr>
+</table>
+
+## ✨ Características
 
 - Propiedades con monto mensual y garantía.
 - Inquilinos con día de cobro y fecha de ingreso.
@@ -24,29 +45,14 @@
 
 > Sin servidores, sin suscripciones y sin servicios de pago: todos los datos viven en el dispositivo (SQLite).
 
-## 📱 Capturas
+## 🏗️ Arquitectura
 
-Capturas reales de la **versión web** de la app (390 × 844), con base SQLite en el navegador y datos de ejemplo ficticios.
-
-<table>
- <tr>
-  <td align="center" valign="top"><img src="docs/screenshots/acceso.png" width="240" alt="Pantalla para crear la cuenta local"><br><sub>Cuenta local del dispositivo</sub></td>
-  <td align="center" valign="top"><img src="docs/screenshots/inicio.png" width="240" alt="Inicio con lo cobrado en el mes, pendiente, morosos y próximos vencimientos"><br><sub>Inicio: cobrado y pendiente del mes</sub></td>
-  <td align="center" valign="top"><img src="docs/screenshots/propiedades.png" width="240" alt="Lista de tres propiedades con su alquiler y estado ocupada o libre"><br><sub>Propiedades ocupadas y libres</sub></td>
-  <td align="center" valign="top"><img src="docs/screenshots/inquilinos.png" width="240" alt="Lista de inquilinos con propiedad y día de cobro"><br><sub>Inquilinos y día de cobro</sub></td>
- </tr>
- <tr>
-  <td align="center" valign="top"><img src="docs/screenshots/registrar-pago.png" width="240" alt="Formulario de pago con inquilino, período, saldo, monto y fecha"><br><sub>Registrar un pago</sub></td>
-  <td align="center" valign="top"><img src="docs/screenshots/recibo.png" width="240" alt="Recibo número 000001 con opciones de PDF y WhatsApp"><br><sub>Recibo numerado</sub></td>
-  <td align="center" valign="top"><img src="docs/screenshots/morosos.png" width="240" alt="Lista de morosos con días de atraso, saldo y botón de WhatsApp"><br><sub>Morosos y cobro por WhatsApp</sub></td>
- </tr>
-</table>
-
-## 🖼️ Diseño
-
-Maquetas de referencia (no son capturas reales): [Login](docs/assets/mockups/login.png) · [Inicio](docs/assets/mockups/inicio.png). Prompts en [PROMPTS-IMAGENES.md](docs/PROMPTS-IMAGENES.md).
-
-## 🧰 Stack
+```mermaid
+flowchart LR
+    P["Pantallas<br/>app/ (Expo Router)"] --> C["Componentes y utilidades<br/>src/components y src/lib"]
+    C --> D["Consultas y migraciones<br/>src/db"]
+    D --> S[("SQLite<br/>en el dispositivo")]
+```
 
 | Capa | Tecnología |
 |---|---|
@@ -66,17 +72,7 @@ Maquetas de referencia (no son capturas reales): [Login](docs/assets/mockups/log
 
 El detalle de cada tabla y la política de migraciones están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
-## 🗺️ Roadmap
-
-1. Estructura base y navegación
-2. Propiedades e inquilinos
-3. Pagos y morosos
-4. Recibos en PDF
-5. Recordatorios y resumen mensual
-
-> Detalle fase por fase: [docs/ROADMAP.md](docs/ROADMAP.md) · [docs/SPEC.md](docs/SPEC.md) · [docs/PLANNING.md](docs/PLANNING.md) · [docs/DATOS.md](docs/DATOS.md) · [docs/PANTALLAS.md](docs/PANTALLAS.md) · [docs/PRUEBAS.md](docs/PRUEBAS.md) · [docs/BACKLOG.md](docs/BACKLOG.md)
-
-## 📂 Estructura
+### 📂 Estructura
 
 ```
 AlquiLibre/
@@ -89,7 +85,7 @@ AlquiLibre/
 └── .github/        # Plantillas, CI y Dependabot
 ```
 
-## 🔧 Configuración
+## 🚀 Inicio rápido
 
 **Requisitos:** Node.js 20+ y la app Expo Go (o un emulador).
 
@@ -106,6 +102,20 @@ Las pantallas del MVP ya están programadas: propiedades, inquilinos, cobros, mo
 
 > `npx expo start --web` usa por defecto datos de ejemplo en memoria (`src/dev/sqlite-web.tsx`); los datos reales se guardan en el teléfono.
 
+## 🖼️ Diseño
+
+Maquetas de referencia (no son capturas reales): [Login](docs/assets/mockups/login.png) · [Inicio](docs/assets/mockups/inicio.png). Prompts en [PROMPTS-IMAGENES.md](docs/PROMPTS-IMAGENES.md).
+
+## 🗺️ Roadmap
+
+1. Estructura base y navegación
+2. Propiedades e inquilinos
+3. Pagos y morosos
+4. Recibos en PDF
+5. Recordatorios y resumen mensual
+
+> Detalle fase por fase: [docs/ROADMAP.md](docs/ROADMAP.md) · [docs/SPEC.md](docs/SPEC.md) · [docs/PLANNING.md](docs/PLANNING.md) · [docs/DATOS.md](docs/DATOS.md) · [docs/PANTALLAS.md](docs/PANTALLAS.md) · [docs/PRUEBAS.md](docs/PRUEBAS.md) · [docs/BACKLOG.md](docs/BACKLOG.md)
+
 ## 🧪 Pruebas
 
 ```bash
@@ -113,6 +123,19 @@ npm test
 npm run lint
 npx tsc --noEmit
 ```
+
+## 🔒 Seguridad
+
+- Todos los datos viven en el dispositivo (SQLite): no hay servidor ni cuentas en la nube.
+- El usuario y la contraseña son locales. Protegen el acceso a la app, pero no reemplazan el bloqueo del teléfono.
+- No hay copia de seguridad automática: si se pierde el teléfono, se pierden los datos.
+- Los problemas de seguridad se informan según la [política de seguridad](SECURITY.md).
+
+## 🚧 Lo que todavía no existe
+
+- Falta comprobar en un teléfono el PDF, el envío por WhatsApp y las notificaciones: el flujo principal se probó en la versión web.
+- No hay copia de seguridad ni sincronización entre dispositivos.
+- La versión web usa datos de ejemplo en memoria.
 
 ## 🤝 Contribuir
 
