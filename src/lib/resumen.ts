@@ -1,8 +1,9 @@
-import { periodoDe } from './pagos';
+import { estadoCobro, periodoDe } from './pagos';
 
 export interface InquilinoMes {
   id: number;
   montoMensual: number;
+  diaCobro: number;
   fechaIngreso: string | null;
   fechaBaja: string | null;
 }
@@ -24,19 +25,23 @@ export function vigenteEn(i: InquilinoMes, periodo: string): boolean {
   return ingreso <= periodo && periodo <= baja;
 }
 
-/** HU-06: cobrado, esperado, pendiente y morosos de un mes. Un período pasado con saldo cuenta como moroso. */
-export function resumenMes(periodo: string, inquilinos: InquilinoMes[], pagos: { inquilino_id: number; periodo: string; monto: number }[]): FilaMes {
+/** HU-06: cobrado, esperado, pendiente y morosos de un mes. Un período pasado con saldo cuenta como moroso; el actual sigue RN-04, igual que Inicio. */
+export function resumenMes(periodo: string, inquilinos: InquilinoMes[], pagos: { inquilino_id: number; periodo: string; monto: number }[], hoy: Date = new Date()): FilaMes {
   const delMes = pagos.filter((p) => p.periodo === periodo);
   const cobrado = r2(delMes.reduce((t, p) => t + p.monto, 0));
   let esperado = 0;
   let pendiente = 0;
   let morosos = 0;
+  const periodoActual = periodoDe(hoy);
   for (const i of inquilinos.filter((x) => vigenteEn(x, periodo))) {
     const pagado = delMes.filter((p) => p.inquilino_id === i.id).reduce((t, p) => t + p.monto, 0);
     const saldo = Math.max(0, r2(i.montoMensual - pagado));
     esperado += i.montoMensual;
     pendiente += saldo;
-    if (saldo > 0 && periodo < periodoDe()) morosos++;
+    const moroso = periodo === periodoActual
+      ? estadoCobro({ ...i, finContrato: null, pagosPeriodo: [{ monto: pagado }] }, hoy).moroso
+      : saldo > 0 && periodo < periodoActual;
+    if (moroso) morosos++;
   }
   return { periodo, cobrado, esperado: r2(esperado), pendiente: r2(pendiente), morosos };
 }

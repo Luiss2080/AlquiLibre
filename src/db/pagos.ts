@@ -202,8 +202,8 @@ export async function estadisticas(db: SQLiteDatabase, hoy: Date = new Date()): 
 
 /** Datos crudos para el resumen mensual (HU-06). */
 export async function datosParaResumen(db: SQLiteDatabase) {
-  const inquilinos = await db.getAllAsync<{ id: number; montoMensual: number; fechaIngreso: string | null; fechaBaja: string | null }>(
-    `SELECT i.id, p.monto_mensual AS montoMensual, i.fecha_ingreso AS fechaIngreso, i.fecha_baja AS fechaBaja
+  const inquilinos = await db.getAllAsync<{ id: number; montoMensual: number; diaCobro: number; fechaIngreso: string | null; fechaBaja: string | null }>(
+    `SELECT i.id, p.monto_mensual AS montoMensual, i.dia_cobro AS diaCobro, i.fecha_ingreso AS fechaIngreso, i.fecha_baja AS fechaBaja
      FROM inquilinos i JOIN propiedades p ON p.id = i.propiedad_id`,
   );
   const pagos = await db.getAllAsync<{ inquilino_id: number; periodo: string; monto: number; fecha: string; inquilino: string; propiedad: string | null }>(
