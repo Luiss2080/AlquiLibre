@@ -1,10 +1,9 @@
-import { FontAwesome6, Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -24,7 +23,7 @@ import {
   useDialogos,
   type CuentaDemo,
 } from '../src/components/ui';
-import { REDES } from '../src/config/redes';
+import { PieLogin } from '../src/components/login/PieLogin';
 import { DEMO, sembrarCuentasDemo, sesionDe, verificar } from '../src/db/cuentas';
 import { validarCredenciales, type ErroresCuenta } from '../src/lib/cuenta';
 import { contadorIntentos, intentosRestantes, textoBloqueo } from '../src/lib/intentos';
@@ -121,16 +120,6 @@ export default function Login() {
     } finally {
       setEntrando(false);
     }
-  }
-
-  function abrirRed(red: (typeof REDES)[number]) {
-    if (!red.url)
-      return dialogos.avisar({
-        titulo: red.etiqueta,
-        mensaje: 'Muy pronto vas a encontrarnos aquí.',
-        icono: 'megaphone-outline',
-      });
-    Linking.openURL(red.url);
   }
 
   return (
@@ -266,31 +255,7 @@ export default function Login() {
             </Pressable>
           </View>
           <View style={{ flex: 1 }} />
-          <View className="mt-4">
-            <ImagenAncha
-              source={cabeceras.pieLogin}
-              proporcion={cabeceras.proporcionPie}
-              accessibilityIgnoresInvertColors
-            />
-            <View className="absolute left-0 right-0 bottom-0 top-[38%] items-center justify-center gap-2.5">
-              <Text className="text-white text-15 font-extrabold tracking-[0.2px]">
-                Cobra a tiempo, sin cuadernos
-              </Text>
-              <View className="flex-row gap-2.5">
-                {REDES.map((r) => (
-                  <Pressable
-                    key={r.id}
-                    onPress={() => abrirRed(r)}
-                    accessibilityRole="link"
-                    accessibilityLabel={r.etiqueta}
-                    className="w-[38px] h-[38px] rounded-[19px] bg-white items-center justify-center"
-                  >
-                    <FontAwesome6 name={r.icono} size={16} color={colores.secundario} />
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          </View>
+          <PieLogin />
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
