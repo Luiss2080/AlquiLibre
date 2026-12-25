@@ -1,6 +1,8 @@
 # Propuesta comercial (idea para la v2) — AlquiLibre
 
 > Documento heredado del remoto. Describe una dirección futura (contrato con garantía y acta con fotos). **No es el alcance de la v1.0.0**: ese está en [SPEC.md](SPEC.md).
+>
+> **Estado (23/12/2026):** RP-01 (= RN-01), RP-02 (baja con garantía, RN-11), RP-03 (acta firmada inmutable, RN-12), RP-04 (un período completo una sola vez, RN-02) y RP-05 (pago parcial deja saldo en mora, RN-03/04) están hechas, con las pantallas de las cinco historias (fichas, contrato y aviso de fin, acta por ambiente, cobros del mes y mora con WhatsApp). El modelo usa las tablas existentes (`propiedades`, `inquilinos`, `pagos`) más `actas` y `acta_fotos` en vez de `contratos` y `cargos`. Las entrevistas y el piloto con clientes quedan para ti.
 
 ## 1. Resumen
 **Propuesta de valor:** Contrato, garantía, acta de entrega con fotos y cobranza en un solo historial.
@@ -81,7 +83,7 @@
 | HU-05 | Lista de mora con WhatsApp |
 
 ## 6. Datos sugeridos
-Se agregan como migraciones nuevas sobre `src/db/schema.ts`; revisá las tablas existentes antes de crear otra con el mismo nombre.
+Se agregan como migraciones nuevas sobre `src/db/schema.ts`; revisa las tablas existentes antes de crear otra con el mismo nombre.
 
 | Historia | Tablas y campos |
 |---|---|
@@ -112,6 +114,6 @@ Guardar solo los datos necesarios, pedir consentimiento antes de usar datos de t
 | Un permiso denegado bloquea el uso | Toda función con cámara o ubicación tiene alternativa manual |
 
 ## 11. Criterios para lanzar
-- [ ] Todas las historias aceptadas.
-- [ ] Respaldo y restauración probados.
-- [ ] Piloto de dos semanas sin errores que impidan trabajar.
+- [x] Todas las historias aceptadas.
+- [x] Respaldo y restauración probados (incluye actas firmadas).
+- [ ] Piloto de dos semanas sin errores que impidan trabajar. *(Necesita clientes reales: decisión tuya.)*

@@ -29,6 +29,8 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 
 ## 3. Issues del MVP
 
+> Estado al 23/12/2026: las 36 tareas están hechas salvo la parte «probar en un teléfono real» de F2-T8, F3-T8, F4-T7 y F5-T7 (ver [PLANNING.md](PLANNING.md) y [AUDITORIA.md](AUDITORIA.md#cumplimiento-de-documentos)).
+
 ### Fase 1 — Estructura base y navegación
 
 | ID | Título | Historias | Etiquetas | Prioridad | Horas |
@@ -85,7 +87,7 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 | `F5-T1` | Notificaciones locales de cobro (día de cobro) y de vencimiento (30 y 7 días antes). | HU-05, HU-06 | integración | Media | 3.5 |
 | `F5-T2` | Reprogramar notificaciones al editar o dar de baja un inquilino. | HU-05, HU-06 | integración | Media | 3.5 |
 | `F5-T3` | Pantalla Resumen mensual con cobrado, esperado y morosos. | HU-05, HU-06 | ui | Media | 3.5 |
-| `F5-T4` | Pantalla Ajustes: permisos de notificación y plantilla de mensaje y bloqueo local con PIN (RN-09). | HU-05, HU-06 | ui, integración | Media | 3.5 |
+| `F5-T4` | Pantalla Ajustes: permisos de notificación, plantilla de mensaje, cuenta (cambiar contraseña, equipo, cerrar sesión) e inicio de sesión local (RN-09). | HU-05, HU-06 | ui, integración | Media | 3.5 |
 | `F5-T5` | Validaciones, estados vacíos y mensajes en español | HU-05, HU-06 | lógica | Media | 3.5 |
 | `F5-T6` | Pruebas automáticas y verificación manual de criterios | HU-05, HU-06 | pruebas | Media | 3.5 |
 | `F5-T7` | Prueba en teléfono real en modo avión; actualizar ROADMAP y CHANGELOG | HU-05, HU-06 | pruebas | Media | 3.5 |
@@ -101,9 +103,15 @@ Total: **36 tareas**, ~102 horas (17 días a 6 horas efectivas).
 
 | Idea | Esfuerzo | Valor |
 |---|---|---|
-| Modo oscuro | Bajo | Medio |
-| Búsqueda y filtros avanzados | Medio | Alto |
-| Estadísticas y gráficos simples en inicio | Medio | Medio |
-| Respaldo y restauración de la base | Medio | Alto |
-| Publicación en Google Play | Bajo | Alto |
+| Modo oscuro (hecho) | Bajo | Medio |
+| Búsqueda y filtros avanzados (hecho) | Medio | Alto |
+| Estadísticas y gráficos simples (hecho) | Medio | Medio |
+| Respaldo y restauración de la base (hecho, JSON) | Medio | Alto |
 | Sincronización opcional entre dispositivos | Alto | Depende de demanda |
+| Reclamos de inquilinos con seguimiento (hecho) | Medio | Alto |
+| Favoritos y bandeja de notificaciones (hecho) | Bajo | Medio |
+| Restaurar respaldo eligiendo el archivo (hecho) | Bajo | Medio |
+| Tamaño de letra ajustable (hecho) | Bajo | Medio |
+| Bloqueo con PIN y huella (hecho) | Bajo | Alto |
+| Baja con garantía y actas con fotos (hecho, de la propuesta v2) | Medio | Alto |
+| Publicación en Google Play (pago y decisión tuyos) | Bajo | Alto |

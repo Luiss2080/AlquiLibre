@@ -15,7 +15,7 @@
 | `src/components/` | Componentes reutilizables de interfaz |
 | `src/lib/` | Formato de montos y fechas, exportación CSV, utilidades puras |
 | `src/theme.ts` | Nombre de la app y tokens de color (espejo de `tailwind.config.js`) |
-| `src/lib/bloqueo.ts` | PIN y biometría (`expo-secure-store`, `expo-local-authentication`) |
+| `src/db/cuentas.ts`, `src/lib/sesion.ts`, `src/lib/roles.ts` | Cuentas locales con hash y sal, sesión y permisos por rol |
 | `tailwind.config.js`, `global.css` | NativeWind: estilos con clases Tailwind |
 
 ## Interfaz
@@ -24,11 +24,11 @@ Estilos con **NativeWind** (`className`) sobre React Native; los degradados usan
 
 ## Bloqueo local
 
-No hay cuentas ni servidor. Si el usuario activa el bloqueo en Ajustes, `app/_layout.tsx` muestra la pantalla de bloqueo antes del resto. El PIN vive en `expo-secure-store`, nunca en SQLite (RN-09).
+No hay servidor. Las cuentas viven en `alquilibre-cuentas.db` (contraseña SHA-256 con sal); cada dueño tiene su propia base de datos y sus encargados trabajan sobre ella. `app/(app)/_layout.tsx` exige sesión y abre la base del titular con `SQLiteProvider`. En la web se usa el SQLite real del navegador (wasm, cabeceras COOP/COEP en `metro.config.js`).
 
 ## Migraciones
 
-El esquema se versiona con `PRAGMA user_version`. Cada elemento de `MIGRACIONES` en `src/db/schema.ts` se aplica una sola vez y en orden. Para cambiar tablas, agregá una migración nueva al final; nunca edites una ya publicada.
+El esquema se versiona con `PRAGMA user_version`. Cada elemento de `MIGRACIONES` en `src/db/schema.ts` se aplica una sola vez y en orden. Para cambiar tablas, agrega una migración nueva al final; nunca edites una ya publicada.
 
 ## Modelo de datos
 

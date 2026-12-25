@@ -1,3 +1,80 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Paletas del tema (mismos valores que src/ui/tema.ts; lo revisa una prueba). */
+:root {
+  --escala-texto: 1;
+  --fondo: 241 245 249;
+  --superficie: 255 255 255;
+  --tinta: 15 23 42;
+  --gris: 100 116 139;
+  --gris-claro: 148 163 184;
+  --linea: 226 232 240;
+  --celeste-claro: 224 242 254;
+  --azul-claro: 219 234 254;
+  --acento-claro: 209 250 229;
+  --aviso-claro: 254 243 199;
+  --peligro-claro: 254 226 226;
+  --enlace: 37 99 235;
+  --acento-texto: 4 120 87;
+  --aviso-texto: 146 64 14;
+  --peligro-texto: 185 28 28;
+  --marca-texto: 30 58 138;
+  --suave: 239 246 255;
+  --exito-suave: 236 253 245;
+  --exito-borde: 167 243 208;
+  --texto-2: 51 65 85;
+  --apagado: 203 213 225;
+}
+
+.dark:root {
+  --fondo: 11 18 32;
+  --superficie: 22 32 50;
+  --tinta: 226 232 240;
+  --gris: 148 163 184;
+  --gris-claro: 100 116 139;
+  --linea: 38 52 73;
+  --celeste-claro: 12 45 72;
+  --azul-claro: 23 37 84;
+  --acento-claro: 6 78 59;
+  --aviso-claro: 69 26 3;
+  --peligro-claro: 69 10 10;
+  --enlace: 96 165 250;
+  --acento-texto: 52 211 153;
+  --aviso-texto: 252 211 77;
+  --peligro-texto: 252 165 165;
+  --marca-texto: 191 219 254;
+  --suave: 19 35 61;
+  --exito-suave: 10 46 37;
+  --exito-borde: 6 95 70;
+  --texto-2: 203 213 225;
+  --apagado: 71 85 105;
+}
+
+/* Pantallas de marca (login) que se ven siempre en claro: sus imágenes tienen fondo blanco. */
+@layer utilities {
+  .tema-claro {
+    --fondo: 241 245 249;
+    --superficie: 255 255 255;
+    --tinta: 15 23 42;
+    --gris: 100 116 139;
+    --gris-claro: 148 163 184;
+    --linea: 226 232 240;
+    --celeste-claro: 224 242 254;
+    --azul-claro: 219 234 254;
+    --acento-claro: 209 250 229;
+    --aviso-claro: 254 243 199;
+    --peligro-claro: 254 226 226;
+    --enlace: 37 99 235;
+    --acento-texto: 4 120 87;
+    --aviso-texto: 146 64 14;
+    --peligro-texto: 185 28 28;
+    --marca-texto: 30 58 138;
+    --suave: 239 246 255;
+    --exito-suave: 236 253 245;
+    --exito-borde: 167 243 208;
+    --texto-2: 51 65 85;
+    --apagado: 203 213 225;
+  }
+}

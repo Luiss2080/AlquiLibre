@@ -38,6 +38,8 @@ export interface FormPropiedad {
   nombre: string;
   direccion: string;
   monto_mensual: string;
+  /** Tipo del catálogo; si falta, departamento. */
+  tipo?: string;
 }
 
 export function validarPropiedad(f: FormPropiedad): Resultado<NuevoPropiedad> {
@@ -53,7 +55,7 @@ export function validarPropiedad(f: FormPropiedad): Resultado<NuevoPropiedad> {
   if (Object.keys(errores).length) return { ok: false, errores };
   return {
     ok: true,
-    datos: { nombre, direccion: direccion || null, monto_mensual: dosDecimales(monto) },
+    datos: { nombre, direccion: direccion || null, monto_mensual: dosDecimales(monto), tipo: f.tipo || 'departamento' },
   };
 }
 
@@ -104,4 +106,20 @@ export function validarInquilino(f: FormInquilino, propiedadId: number | null): 
 /** RN-01: una propiedad solo admite un inquilino vigente (sin fecha_baja). */
 export function puedeAsignarInquilino(inquilinos: { fecha_baja: string | null }[]): boolean {
   return !inquilinos.some((i) => i.fecha_baja === null);
+}
+
+/** Normaliza un nombre para compararlo: sin tildes, sin mayúsculas y sin espacios de más. */
+export function normalizarNombre(nombre: string): string {
+  return nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Hay otra propiedad (distinta de `idPropio`) con el mismo nombre. */
+export function nombreRepetido(nombre: string, existentes: { id: number; nombre: string }[], idPropio: number | null = null): boolean {
+  const n = normalizarNombre(nombre);
+  return n !== '' && existentes.some((e) => e.id !== idPropio && normalizarNombre(e.nombre) === n);
 }

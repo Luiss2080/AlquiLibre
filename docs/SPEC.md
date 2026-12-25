@@ -28,12 +28,12 @@
 - Recibos numerados en PDF para compartir por WhatsApp.
 - Recordatorios de cobro y de vencimiento de contrato.
 - Resumen de ingresos por mes.
-- Cuenta local con usuario y contraseña (se guarda cifrada en el teléfono, sin servidor), «Recordarme» y pantalla de inicio de sesión con «Síguenos en redes».
-- Interfaz moderna con NativeWind (Tailwind para React Native): pantalla de bloqueo/bienvenida e Inicio tipo panel.
+- Cuentas locales con usuario y contraseña (hash SHA-256 con sal en SQLite, sin servidor), roles Dueño/a y Encargado/a de cobros, «Recordarme», código de recuperación y pantalla de inicio de sesión con «Síguenos en redes».
+- Interfaz moderna con un kit propio de componentes de React Native (`src/components/ui/`): inicio de sesión con cabecera ilustrada e Inicio tipo panel.
 
 ### Fuera del MVP
 
-- Inicio de sesión real con Google o Facebook (requiere internet y servidor; los botones existen pero avisan que no están disponibles), recuperación de contraseña por correo y multiusuario.
+- Inicio de sesión con proveedores externos, recuperación de contraseña por correo y sincronización entre teléfonos (requieren internet y servidor).
 - Servidor propio, nube o sincronización entre dispositivos.
 - Pagos en línea o pasarelas de cobro.
 - Publicación en App Store (iOS).
@@ -51,7 +51,11 @@ Reglas que el código **debe** cumplir. Cada una se cubre con pruebas automátic
 - **RN-06** La garantía es informativa: se registra, no se descuenta automáticamente.
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
 - **RN-08** Un inquilino con pagos no se borra: se da de baja (`fecha_baja`) y conserva su historial y recibos. Solo se puede borrar un inquilino sin pagos.
-- **RN-09** La app pide usuario y contraseña al abrirse, salvo que el usuario haya marcado «Recordarme». La cuenta es local y se guarda en `expo-secure-store`. «Recuperar acceso» permite crear una cuenta nueva; los datos de alquileres se conservan.
+- **RN-09** La app pide usuario y contraseña al abrirse, salvo que el usuario haya marcado «Recordarme». Las cuentas son locales (`alquilibre-cuentas.db`, contraseña con hash y sal); «Recordarme» guarda solo el id en `expo-secure-store`. El dueño recupera el acceso con su código de recuperación; al encargado le pone una contraseña nueva su dueño.
+- **RN-10** El encargado de cobros no ve los ingresos del dueño. En Inicio su tarjeta principal muestra **lo que falta cobrar este mes** y el avance en porcentaje (lo necesita para trabajar), nunca el total cobrado ni el esperado; Estadísticas y Resumen mensual quedan solo para el dueño. Sí ve el monto de cada pago que registra y de cada recibo, porque los emite él.
+- **RN-11** Al dar de baja se registra qué pasó con la garantía: devuelta completa, devuelta en parte (monto) o retenida; si se retiene algo, el motivo es obligatorio. Sigue siendo informativa (RN-06): no descuenta pagos. *(Tomada de RP-02 de la [propuesta v2](PROPUESTA.md).)*
+- **RN-12** Cada inquilino puede tener un acta de entrega y una de devolución con fotos por ambiente; un acta firmada no se modifica (lo impiden triggers en la base) y un inquilino con acta firmada no se borra. *(RP-03 de la propuesta.)*
+- **RN-13** Si el alquiler cambia con la propiedad ocupada, el nuevo monto se programa desde el próximo período; con la propiedad libre cambia en el acto (caso borde de la sección 7).
 
 ## 4. Historias de usuario y criterios de aceptación
 
@@ -70,10 +74,10 @@ Formato: **Dado** un contexto, **Cuando** el usuario hace algo, **Entonces** pas
 
 Criterios comunes a toda historia:
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [x] Funciona sin conexión a internet.
+- [x] Los datos persisten al cerrar y reabrir la app.
+- [x] Los errores de validación se muestran en español y junto al campo.
+- [x] Hay un estado vacío claro cuando todavía no hay datos.
 
 ### HU-02 — Registrar inquilinos y contrato
 
@@ -88,10 +92,10 @@ Criterios comunes a toda historia:
 
 Criterios comunes a toda historia:
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [x] Funciona sin conexión a internet.
+- [x] Los datos persisten al cerrar y reabrir la app.
+- [x] Los errores de validación se muestran en español y junto al campo.
+- [x] Hay un estado vacío claro cuando todavía no hay datos.
 
 ### HU-03 — Registrar pagos y ver morosos
 
@@ -106,10 +110,10 @@ Criterios comunes a toda historia:
 
 Criterios comunes a toda historia:
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [x] Funciona sin conexión a internet.
+- [x] Los datos persisten al cerrar y reabrir la app.
+- [x] Los errores de validación se muestran en español y junto al campo.
+- [x] Hay un estado vacío claro cuando todavía no hay datos.
 
 ### HU-04 — Emitir recibos en PDF
 
@@ -124,10 +128,10 @@ Criterios comunes a toda historia:
 
 Criterios comunes a toda historia:
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [x] Funciona sin conexión a internet.
+- [x] Los datos persisten al cerrar y reabrir la app.
+- [x] Los errores de validación se muestran en español y junto al campo.
+- [x] Hay un estado vacío claro cuando todavía no hay datos.
 
 ### HU-05 — Recibir recordatorios
 
@@ -142,10 +146,10 @@ Criterios comunes a toda historia:
 
 Criterios comunes a toda historia:
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [x] Funciona sin conexión a internet.
+- [x] Los datos persisten al cerrar y reabrir la app.
+- [x] Los errores de validación se muestran en español y junto al campo.
+- [x] Hay un estado vacío claro cuando todavía no hay datos.
 
 ### HU-06 — Ver el resumen de ingresos por mes
 
@@ -159,10 +163,10 @@ Criterios comunes a toda historia:
 
 Criterios comunes a toda historia:
 
-- [ ] Funciona sin conexión a internet.
-- [ ] Los datos persisten al cerrar y reabrir la app.
-- [ ] Los errores de validación se muestran en español y junto al campo.
-- [ ] Hay un estado vacío claro cuando todavía no hay datos.
+- [x] Funciona sin conexión a internet.
+- [x] Los datos persisten al cerrar y reabrir la app.
+- [x] Los errores de validación se muestran en español y junto al campo.
+- [x] Hay un estado vacío claro cuando todavía no hay datos.
 
 ## 5. Pantallas y navegación
 
@@ -174,7 +178,7 @@ Criterios comunes a toda historia:
 | Formulario de inquilino | Nombre, teléfono, día de cobro, fecha de ingreso, fin de contrato | Guardar |
 | Registrar pago | Período, monto, fecha, nota | Guardar y emitir recibo |
 | Morosos | Inquilinos atrasados con días de atraso y saldo | Cobrar por WhatsApp |
-| Inicio de sesión | Logo, usuario, contraseña, Recordarme, Google/Facebook (no disponibles) y redes | Entrar, crear cuenta, recuperar acceso |
+| Inicio de sesión | Logo, usuario, contraseña, Recordarme, acceso rápido de prueba (solo desarrollo) y redes | Entrar, crear cuenta, recuperar acceso |
 | Resumen mensual | Cobrado vs esperado por mes | Cambiar mes, exportar |
 | Ajustes | Permisos de notificación, plantilla de mensaje | Activar/desactivar |
 
@@ -224,6 +228,8 @@ Cada pago por período con su número de recibo.
 | `fecha` | TEXT | Obligatorio |
 | `recibo_nro` | INTEGER | Opcional |
 
+Migraciones posteriores (todas en `src/db/schema.ts`): 4 `ajustes`; 5 tipo de propiedad, nota, método y autor del pago; 6 favoritos, avisos leídos y reclamos; 7 `inquilinos.garantia_devuelta` y `garantia_nota`, tablas `actas` y `acta_fotos` con triggers de acta firmada; 8 `propiedades.monto_nuevo` y `monto_desde` (cambio de alquiler programado).
+
 Detalle de la política de migraciones: nunca editar una migración publicada; agregar una nueva al final de la lista en `src/db/schema.ts`.
 
 ## 7. Casos borde a contemplar
@@ -238,9 +244,9 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 ## 8. Requisitos no funcionales
 
 - **Offline total:** ninguna función del MVP requiere internet.
-- **Rendimiento:** la app abre en menos de 2 segundos; las listas responden de inmediato con cientos de registros (consultas con índices y listas virtualizadas).
+- **Rendimiento:** la app abre en menos de 2 segundos; las listas responden de inmediato con cientos de registros (consultas con índices; las listas largas se muestran de a 40 con «Mostrar más»).
 - **Privacidad:** los datos nunca salen del teléfono, salvo lo que el usuario comparte a propósito.
-- **Interfaz:** NativeWind con tokens de color definidos en `tailwind.config.js` (ver [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md)); tema claro, modo oscuro opcional posterior al MVP.
+- **Interfaz:** NativeWind con tokens de color definidos en `tailwind.config.js` (ver [PROMPTS-IMAGENES.md](PROMPTS-IMAGENES.md)); tema Claro, Oscuro o Sistema y tamaño de texto ajustable en Preferencias (hecho).
 - **Idioma y formato:** español de Bolivia, tuteo neutro en todos los textos («Completa», «Ingresa»), montos en bolivianos (Bs) con dos decimales, fechas día/mes/año.
 - **Usabilidad:** botones grandes, formularios cortos y flujos de pocos toques; pensado para usarse de pie y con una mano.
 - **Accesibilidad básica:** contraste suficiente, etiquetas de accesibilidad en botones y tamaño de texto que respeta el ajuste del sistema.
@@ -254,8 +260,8 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 | `expo-notifications` | Recordatorios locales (programados en el teléfono, sin servidor) | Notificaciones |
 | `expo-print` | Generar PDF desde HTML | — |
 | `expo-sharing` | Compartir PDF, CSV o respaldos con otras apps | — |
-| `expo-secure-store` | Guardar el PIN cifrado | — |
-| `nativewind` + `tailwindcss` | Estilos con clases Tailwind | — |
+| `expo-secure-store` | Recordar la sesión («Recordarme») | — |
+| `expo-crypto` | Hash con sal de contraseñas y códigos | — |
 
 ## 9. Riesgos y mitigaciones
 
@@ -263,18 +269,18 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 |---|---|
 | Reclamos sobre recibos | Numeración correlativa inmutable y reimpresión idéntica. |
 | Datos personales del inquilino | Todo queda en el teléfono; el PDF solo incluye lo necesario. |
-| Olvido de la contraseña | «Recuperar acceso» crea una cuenta nueva sin perder los datos de alquileres. |
+| Olvido de la contraseña | «Recuperar acceso» cambia la contraseña con el código de recuperación que se muestra al crear la cuenta; sin servidor no hay otra forma. |
 | Cambios de esquema que rompan datos | Migraciones con `PRAGMA user_version`; nunca editar una migración publicada |
 | El alcance crece | Todo lo que no esté en la sección 2 va a «Después del MVP» en el [ROADMAP](ROADMAP.md) |
 
 ## 10. Criterios para lanzar el MVP (v1.0.0)
 
-- [ ] Todas las historias de la sección 4 cumplen sus criterios de aceptación.
-- [ ] Todas las reglas de negocio de la sección 3 tienen pruebas o verificación manual.
-- [ ] Probado en un teléfono Android real, en modo avión.
-- [ ] APK generado con `npm run build:apk` e instalado en un teléfono limpio.
+- [x] Todas las historias de la sección 4 cumplen sus criterios de aceptación (ver la tabla de cumplimiento en [AUDITORIA.md](AUDITORIA.md)).
+- [x] Todas las reglas de negocio de la sección 3 tienen pruebas (`src/lib/__tests__` y `src/db/__tests__` sobre SQLite real).
+- [ ] Probado en un teléfono Android real, en modo avión. *(Necesita el teléfono: queda para el piloto.)*
+- [ ] APK generado con `npm run build:apk` e instalado en un teléfono limpio. *(Necesita el teléfono y el SDK de Android.)*
 - [x] CHANGELOG actualizado (README con capturas reales pendiente: tomarlas desde el teléfono).
-- [ ] Release v1.0.0 publicado con el APK adjunto.
+- [ ] Release v1.0.0 publicado con el APK adjunto. *(Depende del APK y de la decisión de publicar.)*
 
 ## 11. Glosario
 
@@ -289,7 +295,7 @@ Detalle de la política de migraciones: nunca editar una migración publicada; a
 | Situación | Mensaje |
 |---|---|
 | Campo obligatorio vacío | Completa este campo |
-| Número inválido | Ingresá un número válido |
+| Número inválido | Ingresa un número válido |
 | Monto cero o negativo | El monto debe ser mayor a 0 |
 | Fecha inválida | Fecha no válida |
 | Guardado correcto | Guardado |

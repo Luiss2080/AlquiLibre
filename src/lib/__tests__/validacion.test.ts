@@ -1,6 +1,7 @@
 import {
   aNumero,
   fechaValida,
+  nombreRepetido,
   puedeAsignarInquilino,
   validarInquilino,
   validarPropiedad,
@@ -34,7 +35,7 @@ describe('validarPropiedad', () => {
   const base = { nombre: ' Depto 3B ', direccion: '', monto_mensual: '1.500' };
   it('acepta datos válidos y limpia espacios', () => {
     const r = validarPropiedad(base);
-    expect(r).toEqual({ ok: true, datos: { nombre: 'Depto 3B', direccion: null, monto_mensual: 1500 } });
+    expect(r).toEqual({ ok: true, datos: { nombre: 'Depto 3B', direccion: null, monto_mensual: 1500, tipo: 'departamento' } });
   });
   it('rechaza alquiler negativo o cero (HU-01)', () => {
     const r = validarPropiedad({ ...base, monto_mensual: '-100' });
@@ -100,5 +101,24 @@ describe('puedeAsignarInquilino (RN-01)', () => {
   });
   it('bloquea si hay uno vigente', () => {
     expect(puedeAsignarInquilino([{ fecha_baja: '2026-01-01' }, { fecha_baja: null }])).toBe(false);
+  });
+});
+
+describe('nombreRepetido', () => {
+  const existentes = [
+    { id: 1, nombre: 'Depto 3B' },
+    { id: 2, nombre: 'Casa del Jardín' },
+  ];
+  it('detecta el mismo nombre sin importar mayúsculas, tildes ni espacios', () => {
+    expect(nombreRepetido('depto  3b', existentes)).toBe(true);
+    expect(nombreRepetido('casa del jardin', existentes)).toBe(true);
+  });
+  it('no cuenta a la misma propiedad al editarla', () => {
+    expect(nombreRepetido('Depto 3B', existentes, 1)).toBe(false);
+    expect(nombreRepetido('Depto 3B', existentes, 2)).toBe(true);
+  });
+  it('acepta nombres nuevos y vacíos', () => {
+    expect(nombreRepetido('Local centro', existentes)).toBe(false);
+    expect(nombreRepetido('   ', existentes)).toBe(false);
   });
 });

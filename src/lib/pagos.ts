@@ -76,11 +76,16 @@ export interface FormPago {
 export type ErroresPago = Partial<Record<'periodo' | 'monto' | 'fecha', string>>;
 
 /** RN-02: no se registra un período ya completo ni se paga más que el saldo. */
-export function validarPago(f: FormPago): { ok: true; monto: number } | { ok: false; errores: ErroresPago } {
+export function validarPago(
+  f: FormPago,
+  hoy: Date = new Date(),
+): { ok: true; monto: number } | { ok: false; errores: ErroresPago } {
   const errores: ErroresPago = {};
   const monto = aNumero(f.monto);
   if (!periodoValido(f.periodo.trim())) errores.periodo = 'Usa el formato AAAA-MM';
   if (!fechaValida(f.fecha.trim())) errores.fecha = MSG.fecha;
+  // Un cobro no puede tener fecha posterior a hoy (se cuenta en el mes equivocado).
+  else if (f.fecha.trim() > aISO(hoy)) errores.fecha = 'La fecha del pago no puede ser posterior a hoy';
   if (Number.isNaN(monto)) errores.monto = MSG.numero;
   else if (monto <= 0) errores.monto = MSG.monto;
   else if (f.saldo <= 0) errores.periodo = 'Este período ya está completo';

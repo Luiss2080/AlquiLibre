@@ -167,6 +167,12 @@ Migración 1 = esquema inicial (ya en `src/db/schema.ts`). Cada cambio posterior
 | 2 | 2 | Fecha de fin de contrato para los avisos de vencimiento (nula si es indefinido). |
 | 3 | 3 | Proteger el historial: los pagos ya no se borran en cascada (RN-08). |
 | 4 | 5 | Ajustes: plantilla de mensaje y preferencias de aviso (el PIN va en `expo-secure-store`, no en SQLite). |
+| 5 | CrucePass | Tipo de propiedad, nota y método del pago, y quién lo registró. |
+| 6 | CrucePass 2 | Favoritos, avisos leídos de la bandeja y reclamos de inquilinos (todo con `IF NOT EXISTS`). |
+| 7 | Propuesta v2 | `inquilinos.garantia_devuelta` y `garantia_nota` (RN-11); tablas `actas` (una de entrega y una de devolución por inquilino, `UNIQUE (inquilino_id, tipo)`) y `acta_fotos` (ambiente y foto como data URI, viaja en el respaldo). Triggers: un acta firmada no se actualiza ni cambia sus fotos (RN-12); la restauración los quita y los vuelve a crear. |
+| 8 | SPEC §7 | `propiedades.monto_nuevo` y `monto_desde`: cambio de alquiler programado para el próximo período con la propiedad ocupada (RN-13); se aplica solo al abrir la base y al listar los cobros. |
+
+Las migraciones corren serializadas por base (nunca dos a la vez) y cada una vuelve a leer `user_version` dentro de su transacción, así que reintentar o abrir dos pestañas no las aplica dos veces. La base de cuentas (`alquilibre-cuentas.db`) tiene su propia lista; su migración 2 agrega `perfiles` (foto y color del avatar de cada cuenta).
 
 **Migración 2** (fase 2)
 
@@ -193,6 +199,15 @@ CREATE INDEX idx_pagos_inquilino_id ON pagos(inquilino_id);
 CREATE TABLE ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
 ```
 
+**Migración 6** (CrucePass 2)
+
+```sql
+CREATE TABLE IF NOT EXISTS favoritos (tipo TEXT NOT NULL CHECK (tipo IN ('propiedad','inquilino')), ref_id INTEGER NOT NULL, creado TEXT NOT NULL, PRIMARY KEY (tipo, ref_id));
+CREATE TABLE IF NOT EXISTS avisos_leidos (clave TEXT PRIMARY KEY, leido TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reclamos (id INTEGER PRIMARY KEY AUTOINCREMENT, propiedad_id INTEGER, inquilino_id INTEGER, categoria TEXT NOT NULL, asunto TEXT NOT NULL, detalle TEXT, prioridad TEXT NOT NULL CHECK (prioridad IN ('baja','media','alta')), estado TEXT NOT NULL CHECK (estado IN ('abierto','en_curso','resuelto')), creado TEXT NOT NULL, actualizado TEXT NOT NULL, autor TEXT);
+CREATE INDEX IF NOT EXISTS idx_reclamos_estado ON reclamos(estado);
+```
+
 ## 7. Esquema inicial completo
 
 ```sql
@@ -212,5 +227,9 @@ CREATE TABLE pagos (id INTEGER PRIMARY KEY AUTOINCREMENT, inquilino_id INTEGER N
 - **RN-07** El aviso de vencimiento de contrato se programa 30 y 7 días antes.
 - **RN-08** Un inquilino con pagos no se borra; se da de baja (`fecha_baja`).
 - **RN-09** Bloqueo local con PIN/biometría opcional; el PIN no se guarda en SQLite.
+- **RN-11** Al dar de baja se registra qué pasó con la garantía (retenerla exige motivo).
+- **RN-13** Un cambio de alquiler con la propiedad ocupada aplica desde el próximo período.
+
+La **RN-12** (acta firmada inmutable) sí la cuida la base con triggers, además de la interfaz.
 
 Estas reglas se implementan en `src/lib/` como funciones puras y se prueban de forma automática (ver [PRUEBAS.md](PRUEBAS.md)).

@@ -2,7 +2,7 @@
 
 > Que el dueño sepa quién pagó el alquiler, quién está atrasado y cuándo vence cada contrato.
 
-Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se puede **usar y probar en un teléfono**. Trabajá una fase a la vez y no pases a la siguiente hasta cumplir su criterio de salida.
+Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se puede **usar y probar en un teléfono**. Trabaja una fase a la vez y no pases a la siguiente hasta cumplir su criterio de salida.
 
 ## Resumen
 
@@ -90,11 +90,13 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 
 ## Estado
 
-- [ ] **Fase 1:** Estructura base y navegación
-- [ ] **Fase 2:** Propiedades e inquilinos
-- [ ] **Fase 3:** Pagos y morosos
-- [ ] **Fase 4:** Recibos en PDF
-- [ ] **Fase 5:** Recordatorios y resumen mensual
+Las cinco fases están hechas y probadas en el navegador (celular y tablet) y con pruebas automáticas; la prueba en un teléfono real y el APK quedan para el piloto. Detalle ítem por ítem en [AUDITORIA.md](AUDITORIA.md#cumplimiento-de-documentos).
+
+- [x] **Fase 1:** Estructura base y navegación
+- [x] **Fase 2:** Propiedades e inquilinos
+- [x] **Fase 3:** Pagos y morosos
+- [x] **Fase 4:** Recibos en PDF
+- [x] **Fase 5:** Recordatorios y resumen mensual
 
 ## Dependencias y supuestos
 
@@ -104,18 +106,19 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 
 ## Después del MVP (v1.1 en adelante)
 
-- [ ] Modo oscuro.
-- [ ] Búsqueda y filtros avanzados en las listas.
-- [ ] Estadísticas y gráficos simples en la pantalla de inicio.
-- [ ] Publicación en Google Play (cuenta de desarrollador, pago único de USD 25).
-- [ ] Respaldo y restauración de la base de datos.
-- [ ] Sincronización opcional entre dispositivos (solo si hay demanda real).
+- [x] Modo oscuro (Claro, Oscuro o Sistema en Preferencias) y tamaño de texto ajustable.
+- [x] Búsqueda y filtros avanzados en las listas (historial de pagos con rango, método y orden; reclamos y avisos con filtros).
+- [x] Estadísticas y gráficos simples (pantalla Estadísticas con barras de cobranza, ocupación y métodos de pago; contadores animados en Inicio).
+- [ ] Publicación en Google Play (cuenta de desarrollador, pago único de USD 25). *(Pago y decisión tuyos.)*
+- [x] Respaldo y restauración de los datos (archivo JSON; restaurar eligiendo el archivo o pegando el contenido).
+- [ ] Sincronización opcional entre dispositivos (solo si hay demanda real). *(Necesita un servidor: fuera del alcance offline.)*
+- [x] Bloqueo con PIN y huella, límite de intentos, baja con garantía, actas con fotos y cambio de alquiler programado (de la [propuesta v2](PROPUESTA.md)).
 
 ## Cómo usar este documento
 
 1. [SPEC.md](SPEC.md) define **qué** debe hacer la app (historias, reglas, pantallas, datos).
 2. [PLANNING.md](PLANNING.md) define **cómo** construirla fase por fase (tareas, pruebas, issues).
-3. Al cerrar una fase: marcá el estado acá, actualizá el [CHANGELOG](../CHANGELOG.md) y fusioná la rama a `main`.
+3. Al cerrar una fase: marca el estado acá, actualiza el [CHANGELOG](../CHANGELOG.md) y fusiona la rama a `main`.
 
 ## Trazabilidad: historias por fase
 
@@ -133,19 +136,19 @@ Ruta de desarrollo del MVP, fase por fase. Cada fase termina con algo que se pue
 | Indicador | Cómo se mide | Meta |
 |---|---|---|
 | Avance de tareas | Issues cerrados / 36 | 100 % al lanzar |
-| Historias aceptadas | Casos CP- marcados ✔ / 11 | 100 % |
+| Historias aceptadas | Casos CP- aprobados / 11 | 100 % |
 | Reglas cubiertas | RN con prueba / 7 | 100 % |
 | Ritmo | Días reales vs estimados por fase | Desvío menor al 50 % |
 | Calidad | Errores abiertos al cierre de fase | 0 críticos |
 
 ## Revisión de fin de fase
 
-Antes de pasar a la siguiente fase respondé por escrito (5 minutos):
+Antes de pasar a la siguiente fase responde por escrito (5 minutos):
 
 1. ¿Se cumplieron todos los criterios de salida?
 2. ¿Cuántos días tomó realmente frente a lo estimado?
 3. ¿Qué se recortó o se dejó para después?
-4. ¿Hay algo que cambie el SPEC? Actualizalo antes de seguir.
+4. ¿Hay algo que cambie el SPEC? Actualízalo antes de seguir.
 
 ## Documentos de apoyo
 

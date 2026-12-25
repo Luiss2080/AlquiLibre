@@ -16,6 +16,8 @@ Marcar cada punto en un teléfono Android real (8 o superior). Todo debe funcion
 
 ## 2. Pruebas en el teléfono (APK en un teléfono limpio, sin Expo Go)
 
+> Todos estos pasos ya se recorrieron en el navegador (celular y tablet) y tienen pruebas automáticas; quedan sin marcar porque esta lista es para repetirlos con el APK en un teléfono real.
+
 - [ ] Crear cuenta local, cerrar la app y abrirla: con «Recordarme» entra directo; sin él pide la contraseña.
 - [ ] HU-01: sin propiedades se ve «Agregar propiedad»; un alquiler negativo no guarda y avisa.
 - [ ] HU-02: asignar inquilino a propiedad libre → queda ocupada; asignar otro → pide dar de baja al actual.
@@ -31,7 +33,7 @@ Marcar cada punto en un teléfono Android real (8 o superior). Todo debe funcion
 
 ## 3. Publicar
 
-- [ ] Capturas reales en el README.
+- [x] Capturas reales en el README (tomadas en el navegador; `docs/assets/capturas/`).
 - [ ] Unir las ramas de fase a `main` y crear la etiqueta `v1.0.0`.
 - [ ] Release en GitHub con el APK adjunto.
-- [ ] Pasar ideas pendientes a issues para la v1.1 (Google/Facebook reales, hash de contraseña, selector de fecha, modo oscuro).
+- [ ] Pasar ideas pendientes a issues para la v1.1 (sincronización y Google Play; modo oscuro, selector de fecha y hash con sal ya están hechos) *(con tu cuenta de GitHub: decisión tuya)*.

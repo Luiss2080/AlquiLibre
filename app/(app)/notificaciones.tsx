@@ -1,0 +1,232 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { RefreshControl, Text, View } from 'react-native';
+
+import {
+  Aparece,
+  Aviso,
+  BotonRedondo,
+  Chips,
+  EncabezadoApp,
+  ErrorCarga,
+  EsqueletoLista,
+  FilaDeslizable,
+  Hoja,
+  Pantalla,
+  Pulsa,
+  TituloSeccion,
+  useDialogos,
+} from '../../src/components/ui';
+import { leerBandeja, marcarLeido, marcarNoLeido, marcarTodos } from '../../src/db/bandeja';
+import type { AvisoApp, TipoAviso } from '../../src/lib/bandeja';
+import { volver } from '../../src/lib/navegacion';
+import { vacios } from '../../src/ui/imagenes';
+import { fechaCorta } from '../../src/ui/formato';
+import { colores, espacios } from '../../src/ui/tokens';
+import { useColores } from '../../src/ui/tema';
+
+type Filtro = 'todos' | 'sin_leer' | 'cobros' | 'contratos' | 'reclamos';
+
+const ICONO: Record<TipoAviso, { icono: keyof typeof Ionicons.glyphMap; color: string; fondo: string }> = {
+  moroso: { icono: 'warning', color: colores.peligro, fondo: '#FEE2E2' },
+  cobro: { icono: 'cash', color: colores.acentoOscuro, fondo: '#D1FAE5' },
+  vence: { icono: 'calendar', color: colores.avisoOscuro, fondo: '#FEF3C7' },
+  vencido: { icono: 'calendar-clear', color: colores.peligro, fondo: '#FEE2E2' },
+  reclamo: { icono: 'construct', color: colores.secundario, fondo: colores.azulClaro },
+};
+
+function grupoDe(fecha: string, hoy: string): string {
+  if (fecha === hoy) return 'Hoy';
+  if (fecha > hoy) return 'Próximos días';
+  return fecha.slice(0, 7) === hoy.slice(0, 7) ? 'Este mes' : 'Anteriores';
+}
+
+export default function Notificaciones() {
+  const colores = useColores();
+  const db = useSQLiteContext();
+  const router = useRouter();
+  const dialogos = useDialogos();
+  const [avisos, setAvisos] = useState<AvisoApp[] | null>(null);
+  const [leidos, setLeidos] = useState<Set<string>>(new Set());
+  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [refrescando, setRefrescando] = useState(false);
+
+  const [errorCarga, setErrorCarga] = useState(false);
+  const fallo = (e: unknown) => {
+    console.error(e);
+    setErrorCarga(true);
+  };
+  const cargar = useCallback(async () => {
+    setErrorCarga(false);
+    try {
+      const b = await leerBandeja(db);
+      setAvisos(b.avisos);
+      setLeidos(b.leidos);
+    } catch (e) {
+      fallo(e);
+    }
+  }, [db]);
+  useFocusEffect(
+    useCallback(() => {
+      cargar();
+    }, [cargar]),
+  );
+
+  async function refrescar() {
+    setRefrescando(true);
+    await cargar();
+    setRefrescando(false);
+  }
+
+  async function abrir(a: AvisoApp) {
+    await marcarLeido(db, a.clave);
+    setLeidos((s) => new Set(s).add(a.clave));
+    if (a.reclamoId) router.push({ pathname: '/reclamo/[id]', params: { id: a.reclamoId } });
+    else if (a.inquilinoId) router.push({ pathname: '/inquilino/[id]', params: { id: a.inquilinoId } });
+  }
+
+  async function alternarLeido(a: AvisoApp) {
+    const leido = leidos.has(a.clave);
+    if (leido) await marcarNoLeido(db, a.clave);
+    else await marcarLeido(db, a.clave);
+    await cargar();
+    dialogos.toast({
+      mensaje: leido ? 'Marcado como no leído' : 'Marcado como leído',
+      tipo: 'info',
+      accion: { texto: 'Deshacer', alPresionar: () => (leido ? marcarLeido(db, a.clave) : marcarNoLeido(db, a.clave)).then(cargar) },
+    });
+  }
+
+  async function leerTodos() {
+    if (!avisos) return;
+    const pendientes = avisos.filter((a) => !leidos.has(a.clave)).map((a) => a.clave);
+    if (pendientes.length === 0) return;
+    await marcarTodos(db, pendientes);
+    await cargar();
+    dialogos.toast({
+      mensaje: `${pendientes.length} avisos marcados como leídos`,
+      accion: {
+        texto: 'Deshacer',
+        alPresionar: () => Promise.all(pendientes.map((c) => marcarNoLeido(db, c))).then(cargar),
+      },
+    });
+  }
+
+  const sinLeer = (avisos ?? []).filter((a) => !leidos.has(a.clave)).length;
+  const visibles = (avisos ?? []).filter((a) => {
+    if (filtro === 'sin_leer') return !leidos.has(a.clave);
+    if (filtro === 'cobros') return a.tipo === 'moroso' || a.tipo === 'cobro';
+    if (filtro === 'contratos') return a.tipo === 'vence' || a.tipo === 'vencido';
+    if (filtro === 'reclamos') return a.tipo === 'reclamo';
+    return true;
+  });
+  const hoy = new Date();
+  const hoyIso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+  const grupos = visibles.reduce<Record<string, AvisoApp[]>>((acc, a) => {
+    (acc[grupoDe(a.fecha, hoyIso)] ??= []).push(a);
+    return acc;
+  }, {});
+  const orden = ['Próximos días', 'Hoy', 'Este mes', 'Anteriores'].filter((g) => grupos[g]);
+
+  return (
+    <Pantalla
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colores.secundario} />}
+      encabezado={
+        <EncabezadoApp
+          titulo="Notificaciones"
+          subtitulo={avisos ? (sinLeer ? `${sinLeer} sin leer` : 'Estás al día') : 'Cargando…'}
+          onAtras={() => volver(router)}
+          acciones={<BotonRedondo icono="checkmark-done" etiqueta="Marcar todas como leídas" onPress={leerTodos} />}
+        />
+      }
+    >
+      <Aparece>
+        <Hoja>
+          <Chips<Filtro>
+            etiqueta="Filtrar avisos"
+            valor={filtro}
+            onCambiar={setFiltro}
+            opciones={[
+              { valor: 'todos', texto: 'Todos' },
+              { valor: 'sin_leer', texto: `Sin leer${sinLeer ? ` (${sinLeer})` : ''}`, icono: 'ellipse' },
+              { valor: 'cobros', texto: 'Cobros', icono: 'cash-outline' },
+              { valor: 'contratos', texto: 'Contratos', icono: 'calendar-outline' },
+              { valor: 'reclamos', texto: 'Reclamos', icono: 'construct-outline' },
+            ]}
+          />
+        </Hoja>
+      </Aparece>
+
+      {errorCarga ? (
+        <ErrorCarga onReintentar={cargar} />
+      ) : avisos === null ? (
+        <EsqueletoLista filas={5} />
+      ) : visibles.length === 0 ? (
+        <Aparece indice={1}>
+          <Aviso
+            imagen={vacios.notificaciones}
+            titulo={avisos.length === 0 ? 'No tienes avisos' : 'Nada en este filtro'}
+            mensaje={avisos.length === 0 ? 'Aquí verás morosos, cobros de los próximos días, contratos por vencer y reclamos abiertos.' : 'Prueba con otro filtro.'}
+          />
+        </Aparece>
+      ) : (
+        orden.map((g, n) => (
+          <View key={g} style={{ gap: espacios.m }}>
+            <Aparece indice={n * 3 + 1}>
+              <TituloSeccion titulo={g} subtitulo={`${grupos[g].length} avisos`} />
+            </Aparece>
+            {grupos[g].map((a, i) => {
+              const leido = leidos.has(a.clave);
+              const ic = ICONO[a.tipo];
+              return (
+                <Aparece key={a.clave} indice={n * 3 + i + 2}>
+                  <View className="rounded-boton bg-superficie shadow-fila">
+                    <FilaDeslizable
+                      acciones={[
+                        {
+                          texto: leido ? 'No leído' : 'Leído',
+                          icono: leido ? 'mail-unread-outline' : 'mail-open-outline',
+                          color: colores.secundario,
+                          alPresionar: () => alternarLeido(a),
+                        },
+                      ]}
+                    >
+                      <Pulsa
+                        onPress={() => abrir(a)}
+                        onLongPress={() =>
+                          dialogos.opciones(a.titulo, [
+                            { icono: leido ? 'mail-unread-outline' : 'mail-open-outline', texto: leido ? 'Marcar como no leído' : 'Marcar como leído', onPress: () => alternarLeido(a) },
+                            { icono: 'open-outline', texto: 'Abrir', onPress: () => abrir(a) },
+                          ])
+                        }
+                        accessibilityLabel={`${leido ? '' : 'Sin leer. '}${a.titulo}. ${a.mensaje}`}
+                        style={{ padding: espacios.l, backgroundColor: leido ? colores.superficie : colores.suave }}
+                      >
+                        <View className="flex-row items-start gap-3">
+                          <View className="h-11 w-11 items-center justify-center rounded-icono" style={{ backgroundColor: colores.oscuro ? colores.fondo : ic.fondo }}>
+                            <Ionicons name={ic.icono} size={22} color={ic.color} />
+                          </View>
+                          <View className="flex-1 gap-0.5">
+                            <Text className={`text-15 ${leido ? 'font-semibold text-texto-2' : 'font-extrabold text-tinta'}`} numberOfLines={2}>
+                              {a.titulo}
+                            </Text>
+                            <Text className="text-13.5 leading-18 text-gris">{a.mensaje}</Text>
+                            <Text className="mt-0.5 text-xs text-gris-claro">{fechaCorta(a.fecha)}</Text>
+                          </View>
+                          {!leido ? <View className="mt-1.5 h-2.5 w-2.5 rounded-full bg-secundario" accessibilityElementsHidden /> : null}
+                        </View>
+                      </Pulsa>
+                    </FilaDeslizable>
+                  </View>
+                </Aparece>
+              );
+            })}
+          </View>
+        ))
+      )}
+      {avisos && avisos.length > 0 ? <Text className="text-center text-nota text-gris">Desliza un aviso a la izquierda o mantenlo presionado para más opciones.</Text> : null}
+    </Pantalla>
+  );
+}

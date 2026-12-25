@@ -78,6 +78,13 @@ describe('validarPago (RN-02)', () => {
     expect(validarPago({ ...ok, periodo: '2026-13' }).ok).toBe(false);
     expect(validarPago({ ...ok, fecha: '2026-02-30' }).ok).toBe(false);
   });
+  it('rechaza una fecha de pago posterior a hoy', () => {
+    const hoy = new Date(2026, 11, 8);
+    expect(validarPago(ok, hoy).ok).toBe(true);
+    const r = validarPago({ ...ok, fecha: '2026-12-09' }, hoy);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errores.fecha).toBe('La fecha del pago no puede ser posterior a hoy');
+  });
 });
 
 describe('diasParaVencer', () => {
