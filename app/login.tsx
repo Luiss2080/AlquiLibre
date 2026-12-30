@@ -32,6 +32,7 @@ import { cabeceras, marca } from '../src/ui/imagenes';
 import { ANCHO_HOJA } from '../src/ui/responsive';
 import { espacios } from '../src/ui/tokens';
 import { SoloClaro, useColores } from '../src/ui/tema';
+import { MODO_DEMO } from '../src/modoDemo';
 
 const intentos = contadorIntentos('login');
 
@@ -72,7 +73,7 @@ export default function Login() {
   const [entrando, setEntrando] = useState(false);
 
   useEffect(() => {
-    if (__DEV__)
+    if (MODO_DEMO)
       sembrarCuentasDemo().catch((e) => console.warn('No se sembraron las cuentas de prueba', e));
   }, []);
 
@@ -87,7 +88,7 @@ export default function Login() {
     }
     setEntrando(true);
     try {
-      if (__DEV__) await sembrarCuentasDemo();
+      if (MODO_DEMO) await sembrarCuentasDemo();
       const cuenta = await verificar(usuario, clave);
       if (!cuenta) {
         setEntrando(false);

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colores, radios } from '../../ui/tokens';
 import { useColores } from '../../ui/tema';
 import { Pulsa } from './Pulsa';
+import { MODO_DEMO } from '../../modoDemo';
 
 export type CuentaDemo = {
   /** Texto corto del chip, por ejemplo «Dueña». */
@@ -25,11 +26,11 @@ type Props = {
 
 /**
  * Fila de cuentas de prueba: al tocar una, se rellenan usuario y contraseña (no entra sola).
- * Solo se muestra en desarrollo (__DEV__): en la app publicada no aparece.
+ * Solo se muestra en modo demostración (MODO_DEMO): en la app publicada no aparece.
  */
 export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
   const colores = useColores();
-  if (!__DEV__) return null;
+  if (!MODO_DEMO) return null;
   return (
     <View className="gap-2">
       <View className="flex-row items-center gap-1.5">
