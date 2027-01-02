@@ -25,27 +25,40 @@
 
 ## 🎬 Vista rápida
 
-Capturas reales de la app en el navegador, a tamaño de celular, con datos de ejemplo ficticios.
+<p align="center">
+  <img src="docs/assets/capturas/tablet_inicio.png" width="85%" alt="Inicio de AlquiLibre con el monto cobrado del mes, lo pendiente, los morosos, accesos rápidos a cobrar, inquilino, recibos, historial, reclamos y estadísticas, y los próximos vencimientos" />
+</p>
+
+<sub>Capturas reales con `npx expo start --web` (Chromium headless), sesión de la cuenta de prueba «Dueña» con datos ficticios. Escritorio/tableta a 820×1180; celular a 390×844 (×2).</sub>
+
+| Inmuebles | Inquilinos |
+|---|---|
+| <img src="docs/assets/capturas/tablet_inmuebles.png" alt="Lista de siete inmuebles con filtros Todas, Ocupadas y Libres, inquilino asignado y monto mensual en Bs" /> | <img src="docs/assets/capturas/tablet_inquilinos.png" alt="Inquilinos con contrato vigente, día de cobro y estados Al día, Por vencer y Vencido" /> |
+| **Cobrar alquiler** | **Recibos numerados** |
+| <img src="docs/assets/capturas/tablet_cobrar.png" alt="Pantalla Cobrar alquiler con buscador y la lista de quién paga con su saldo pendiente" /> | <img src="docs/assets/capturas/tablet_recibos.png" alt="Recibos agrupados por mes con número, fecha, método de pago y monto en Bs" /> |
+| **Estadísticas** | **Ajustes** |
+| <img src="docs/assets/capturas/tablet_estadisticas.png" alt="Estadísticas con cobrado, pendiente, promedio mensual, barras por mes, ocupación y métodos de pago" /> | <img src="docs/assets/capturas/tablet_ajustes.png" alt="Ajustes con perfil, preferencias, equipo, avisos de cobro y mensaje de WhatsApp con vista previa" /> |
+
+**Versión móvil (390×844)**
+
+| Inicio | Ficha del inquilino | Cobrar |
+|---|---|---|
+| <img src="docs/assets/capturas/celular_inicio.png" width="260" alt="Inicio en celular con el cobrado del mes, pendiente, morosos y accesos rápidos" /> | <img src="docs/assets/capturas/celular_inquilino.png" width="260" alt="Ficha de Carla Vaca con saldo del mes, datos del contrato, botones Registrar pago y Cobrar por WhatsApp y actas con fotos" /> | <img src="docs/assets/capturas/movil-cobrar.png" width="260" alt="Cobrar alquiler en celular con la lista de inquilinos y su saldo pendiente" /> |
+
+<details>
+<summary>Más capturas (login, tema oscuro, acta)</summary>
 
 <table>
  <tr>
-  <td align="center" valign="top"><img src="docs/assets/capturas/celular_login.png" width="240" alt="Inicio de sesión"><br><sub>Inicio de sesión</sub></td>
-  <td align="center" valign="top"><img src="docs/assets/capturas/celular_inicio.png" width="240" alt="Inicio"><br><sub>Inicio</sub></td>
-  <td align="center" valign="top"><img src="docs/assets/capturas/celular_inquilino.png" width="240" alt="Ficha del inquilino"><br><sub>Ficha del inquilino</sub></td>
- </tr>
- <tr>
-  <td align="center" valign="top"><img src="docs/assets/capturas/celular_acta.png" width="240" alt="Acta con fotos"><br><sub>Acta con fotos</sub></td>
-  <td align="center" valign="top"><img src="docs/assets/capturas/celular_inicio_oscuro.png" width="240" alt="Inicio, tema oscuro"><br><sub>Inicio, tema oscuro</sub></td>
-  <td align="center" valign="top"><img src="docs/assets/capturas/celular_preferencias_oscuro.png" width="240" alt="Preferencias, tema oscuro"><br><sub>Preferencias, tema oscuro</sub></td>
+  <td align="center" valign="top"><img src="docs/assets/capturas/celular_login.png" width="240" alt="Inicio de sesión con acceso rápido de prueba"><br><sub>Inicio de sesión</sub></td>
+  <td align="center" valign="top"><img src="docs/assets/capturas/celular_acta.png" width="240" alt="Acta de entrega con fotos por ambiente"><br><sub>Acta con fotos</sub></td>
+  <td align="center" valign="top"><img src="docs/assets/capturas/celular_inicio_oscuro.png" width="240" alt="Inicio con tema oscuro"><br><sub>Inicio, tema oscuro</sub></td>
  </tr>
 </table>
 
-<table>
- <tr>
-  <td align="center" valign="top"><img src="docs/assets/capturas/tablet_inicio.png" width="420" alt="Tablet: inicio"><br><sub>Tablet: inicio</sub></td>
-  <td align="center" valign="top"><img src="docs/assets/capturas/tablet_inmuebles.png" width="420" alt="Tablet: inmuebles"><br><sub>Tablet: inmuebles</sub></td>
- </tr>
-</table>
+</details>
+
+Flujo principal:
 
 ```text
 Propiedad → inquilino y contrato → acta de entrega → cobro mensual → recibo PDF
@@ -138,6 +151,8 @@ Cuentas de prueba (solo en desarrollo): [docs/CREDENCIALES.md](docs/CREDENCIALES
 
 ## 🧪 Pruebas
 
+Verificado el 01/01/2027: `npx tsc --noEmit` y `npm run lint` terminan sin errores; `npm test` (Jest + jest-expo) ejecuta **160 pruebas en 29 archivos: 159 pasan y 1 falla** (`Aviso muestra título, mensaje y ejecuta la acción` en `src/components/__tests__/componentes.test.tsx`, por tiempo de espera de 5 s; también falla ejecutada sola). El CI de GitHub Actions corre estas mismas comprobaciones.
+
 ```bash
 npm test
 npx tsc --noEmit
@@ -155,6 +170,7 @@ npm run lint
 ## 🚧 Lo que todavía no existe
 
 - Prueba en un teléfono del PDF, el envío por WhatsApp y las notificaciones: la app se verificó en el navegador.
+- Las capturas salen del navegador: en la vista web la ruta directa `/cobrar` abre en blanco (se entra por el botón central «Cobrar»).
 - Copia automática y sincronización entre dispositivos: el respaldo es un archivo JSON que se guarda a mano.
 
 📋 [Roadmap](docs/ROADMAP.md) · [Especificación](docs/SPEC.md) · [Planning](docs/PLANNING.md) · [Datos](docs/DATOS.md) · [Pantallas](docs/PANTALLAS.md) · [Pruebas](docs/PRUEBAS.md) · [Backlog](docs/BACKLOG.md) · [Maquetas](docs/PROMPTS-IMAGENES.md)
